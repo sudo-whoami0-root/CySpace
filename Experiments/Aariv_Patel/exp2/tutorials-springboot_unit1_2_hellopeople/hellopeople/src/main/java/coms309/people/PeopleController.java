@@ -99,5 +99,20 @@ public class PeopleController {
         peopleList.remove(firstName);
         return peopleList;
     }
+
+
+    /**
+     * removes all entries stored --> utilizes delete modification
+     * @Author Aariv Patel
+     * @return empty entry list
+     */
+    @DeleteMapping("/people")
+    public HashMap<String,Person> removeAllPeople(){
+        peopleList.clear();
+        return peopleList;
+    }
+
+
+
 } // end of people controller
 
