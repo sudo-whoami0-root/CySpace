@@ -46,9 +46,7 @@ class WelcomeController {
 
     @GetMapping("/{year}/{name}")
     public String welcome(@PathVariable String year, @PathVariable String name){
-        return timeOfDay(time()) +" and welcome to COMS 3090 your in your " + year + " year " + name + "!";
+        return timeOfDay(time()) +" and welcome to COMS 3090 your  " + year + " year " + name + "!";
     }
-
-
 
 }
