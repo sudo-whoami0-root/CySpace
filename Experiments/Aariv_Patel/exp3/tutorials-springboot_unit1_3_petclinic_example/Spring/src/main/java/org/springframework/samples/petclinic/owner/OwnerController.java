@@ -87,21 +87,32 @@ class OwnerController {
     }
 
 
-    @RequestMapping(method = RequestMethod.PUT, path="/owners/{ownerId}/{first_name}")
-    public Optional<Owners> changeOwner(@PathVariable int ownerId, @PathVariable String first_name){
+    /**
+     * updates a users telephone based off of ID
+     * @param ownerId
+     * @param telephone
+     * @return updated owner profile's telephone number
+     * @Author Aariv Patel
+     */
+    @RequestMapping(method = RequestMethod.PUT, path="/owners/{ownerId}/{telephone}")
+    public Optional<Owners> changeOwner(@PathVariable int ownerId, @PathVariable String telephone){
         Optional<Owners> result  = ownersRepository.findById(ownerId);
 
         if(result.isEmpty()){
             return Optional.empty();
         }
 
-        logger.info("Updated person");
+        logger.info("Updated telephone");
         Owners owner = result.get();
-        owner.setFirstName(first_name);
+        owner.setTelephone(telephone);
         ownersRepository.save(owner);
         return Optional.of(owner);
 
     }
+
+
+
+
 
 
 
