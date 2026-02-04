@@ -90,10 +90,12 @@ class OwnerController {
     @RequestMapping(method = RequestMethod.PUT, path="/owners/{ownerId}/{first_name}")
     public Optional<Owners> changeOwner(@PathVariable int ownerId, @PathVariable String first_name){
         Optional<Owners> result  = ownersRepository.findById(ownerId);
+
         if(result.isEmpty()){
             return Optional.empty();
         }
 
+        logger.info("Updated person");
         Owners owner = result.get();
         owner.setFirstName(first_name);
         ownersRepository.save(owner);
