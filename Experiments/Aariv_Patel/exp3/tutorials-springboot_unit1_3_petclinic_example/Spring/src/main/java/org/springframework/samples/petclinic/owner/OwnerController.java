@@ -73,4 +73,21 @@ class OwnerController {
         return results;
     }
 
+
+    /**
+     * Deletes a owner
+     * @Author Aariv Patel
+     *
+     */
+
+    @RequestMapping(method = RequestMethod.DELETE, path="/owners/{ownerId}")
+    public void deleteOwner(@PathVariable("ownerId") int id){
+        logger.info("Deleted an owner from repository");
+        ownersRepository.deleteById(id);
+    }
+
+
+
+
+
 }
