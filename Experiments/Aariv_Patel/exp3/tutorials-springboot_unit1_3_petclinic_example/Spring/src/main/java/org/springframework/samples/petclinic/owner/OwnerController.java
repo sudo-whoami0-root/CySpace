@@ -73,4 +73,49 @@ class OwnerController {
         return results;
     }
 
+
+    /**
+     * Deletes a owner from the owners repository
+     * @Author Aariv Patel
+     *
+     */
+
+    @RequestMapping(method = RequestMethod.DELETE, path="/owners/{ownerId}")
+    public void deleteOwner(@PathVariable("ownerId") int id){
+        logger.info("Deleted an owner from repository");
+        ownersRepository.deleteById(id);
+    }
+
+
+    /**
+     * updates a users telephone based off of ID
+     * @param ownerId
+     * @param telephone
+     * @return updated owner profile's telephone number
+     * @Author Aariv Patel
+     */
+    @RequestMapping(method = RequestMethod.PUT, path="/owners/{ownerId}/{telephone}")
+    public Optional<Owners> changeOwner(@PathVariable int ownerId, @PathVariable String telephone){
+        Optional<Owners> result  = ownersRepository.findById(ownerId);
+
+        if(result.isEmpty()){
+            return Optional.empty();
+        }
+
+        logger.info("Updated telephone");
+        Owners owner = result.get();
+        owner.setTelephone(telephone);
+        ownersRepository.save(owner);
+        return Optional.of(owner);
+
+    }
+
+
+
+
+
+
+
+
+
 }
