@@ -32,21 +32,21 @@ public class UserController {
     }
 
     @PutMapping("/users/{oldUsername}")
-    public User changeUsername(@PathVariable String oldUsername,
-                               @RequestBody User user) {
-
+    public User changeUsername(@PathVariable String oldUsername, @RequestBody User user) {
         if (!users.containsKey(oldUsername)) {
             return null;
         }
-
         String newUsername = user.getUsername();
-
         users.remove(oldUsername);
         users.put(newUsername, user);
-
         return user;
     }
 
+    /**
+     * delete mapping
+     * @param username
+     * @return
+     */
     @DeleteMapping("/users/{username}")
     public String deleteUser(@PathVariable String username){
         users.remove(username);
