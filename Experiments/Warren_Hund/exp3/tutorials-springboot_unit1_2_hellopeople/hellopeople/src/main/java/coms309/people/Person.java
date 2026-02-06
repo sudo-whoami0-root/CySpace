@@ -4,6 +4,9 @@ package coms309.people;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.uti.ArrayList;
+import java.util.List;
+
 
 /**
  * Provides the Definition/Structure for the people row
@@ -14,6 +17,10 @@ import lombok.Setter;
 @Setter // Similarly for setters as well
 @NoArgsConstructor // Default constructor
 public class Person {
+    private List<ClassEnrollment> classes = new ArrayList<>();private String classNum;
+
+    public List<ClassEnrollment> getClasses() { return classes; }
+    public void setClasses(List<ClassEnrollment> classes) { this.classes = classes; }
 
     private int  id;
     private int vists;
@@ -37,6 +44,29 @@ public class Person {
         this.telephone = telephone;
     }
 
+    public static ClassEnrollment{
+
+
+        private String section;
+        private String meetingTime;
+
+        public ClassEnrollment(String classNum, String section, String meetingTime) {
+            this.classNum = classNum;
+            this.section = section;
+            this.meetingTime = meetingTime;
+        }
+        public String getClassNum() { return classNum; }
+        public void setClassCode(String classNum) { this.classNum = classNum; }
+
+        public String getSection() { return section; }
+        public void setSection(String section) { this.section = section; }
+
+        public String getMeetingTime() { return meetingTime; }
+        public void setMeetingTime(String meetingTime) { this.meetingTime = meetingTime; }
+
+    }
+
+    }
 
     /**
      * Getter and Setters below are technically redundant and can be removed.

@@ -23,6 +23,7 @@ public class PeopleController {
     // Springboot system.
     HashMap<Integer, Person> peopleList = new  HashMap<>();
     private final AtomicInteger nextId = new AtomicInteger(1);
+
     //CRUDL (create/read/update/delete/list)
     // use POST, GET, PUT, DELETE, GET methods for CRUDL
 
@@ -163,5 +164,198 @@ public class PeopleController {
         if (removed == null) throw new PersonNotFoundException(id);
         return "Deleted person with id=" + id;
     }
+
+
+
+    // Expansion of Demo 2
+    private Person.ClassEnrollment findEnrollment(Person p, String classNum, String section) {
+        if (p.getClasses() == null) return null;
+        for (Person.ClassEnrollment e : p.getClasses()) {
+            if (e == null) continue;
+            String cn = e.getClassNum();
+            String sec = e.getSection();
+            if (classCode.equals(cn) && section.equals(sec)) return e;
+        }
+        return null;
+    }
+
+    @PostMapping("/people/{id}/classes")
+    public Person addClasses(@PathVariable int id, @RequestBody List<Person.ClassEnrollment> newClasses) {
+        Person p = peopleList.get(id);
+        if (p == null) throw new PersonNotFoundException(id);
+
+        if (newClasses == null) {
+            throw new IllegalArgumentException("classes list is required");
+        }
+
+        if (p.getClasses() == null) {
+            p.setClasses(new ArrayList<>());
+        }
+
+        for (Person.ClassEnrollment e : newClasses) {
+            if (e == null) continue;
+
+            String cn = norm(e.getClassNum());
+            String sec = norm(e.getSection());
+            String mt = e.getMeetingTime();
+
+            if (isBlank(cn) || isBlank(sec) || isBlank(mt)) {
+                throw new IllegalArgumentException("Each class needs classNum, section, and meetingTime");
+            }
+
+            Person.ClassEnrollment existing = findEnrollment(p, cn, sec);
+            if (existing == null) {
+                p.getClasses().add(new Person.ClassEnrollment(cn, sec, mt.trim()));
+            } else {
+                existing.setMeetingTime(mt.trim()); // simple update if already exists
+            }
+        }
+        return p;
+    }
+
+    @GetMapping("/people/{id}/classes")
+    public List<Person.ClassEnrollment> getClasses(@PathVariable int id) {
+        Person p = peopleList.get(id);
+        if (p == null) throw new PersonNotFoundException(id);
+
+        if (p.getClasses() == null) return new ArrayList<>();
+        return p.getClasses();
+    }
+
+    static class UpdateMeetingTimeRequest {
+        public String meetingTime;
+    }
+
+    @PutMapping("/people/{id}/classes/{classNum}/{section}")
+    public Person.ClassEnrollment updateClass(@PathVariable int id,
+                                              @PathVariable String classNum,
+                                              @PathVariable String section,
+                                              @RequestBody UpdateMeetingTimeRequest req) {
+        Person p = peopleList.get(id);
+        if (p == null) throw new PersonNotFoundException(id);
+
+        String cn = norm(classNum);
+        String sec = norm(section);
+
+        if (req == null || isBlank(req.meetingTime)) {
+            throw new IllegalArgumentException("meetingTime is required");
+        }
+
+        Person.ClassEnrollment e = findEnrollment(p, cn, sec);
+        if (e == null) {
+            throw new IllegalArgumentException("Enrollment not found for " + cn + " section " + sec);
+        }
+
+        e.setMeetingTime(req.meetingTime.trim());
+        return e;
+    }
+    @PatchMapping("/people/{id}/classes/{classNum}/{section}")
+    public Person.ClassEnrollment patchClass(@PathVariable int id,
+                                             @PathVariable String classNum,
+                                             @PathVariable String section,
+                                             @RequestParam String meetingTime) {
+        Person p = peopleList.get(id);
+        if (p == null) throw new PersonNotFoundException(id);
+
+        String cn = norm(classNum);
+        String sec = norm(section);
+
+        if (isBlank(meetingTime)) throw new IllegalArgumentException("meetingTime is required");
+
+        Person.ClassEnrollment e = findEnrollment(p, cn, sec);
+        if (e == null) {
+            throw new IllegalArgumentException("Enrollment not found for " + cn + " section " + sec);
+        }
+
+        e.setMeetingTime(meetingTime.trim());
+        return e;
+    }
+    @DeleteMapping("/people/{id}/classes/{classNum}/{section}")
+    public String deleteClass(@PathVariable int id,
+                              @PathVariable String classNum,
+                              @PathVariable String section) {
+        Person p = peopleList.get(id);
+        if (p == null) throw new PersonNotFoundException(id);
+
+        String cn = norm(classNum);
+        String sec = norm(section);
+
+        if (p.getClasses() == null) return "Nothing to delete";
+
+        for (int i = 0; i < p.getClasses().size(); i++) {
+            Person.ClassEnrollment e = p.getClasses().get(i);
+            if (e == null) continue;
+
+            String eCn = norm(e.getClassNum());
+            String eSec = norm(e.getSection());
+
+            if (cn.equals(eCn) && sec.equals(eSec)) {
+                p.getClasses().remove(i);
+                return "Deleted " + cn + " section " + sec + " for person id=" + id;
+            }
+        }
+        return "Enrollment not found";
+    }
+    @GetMapping("/people/{id}/classmates")
+    public MatchResult classmates(@PathVariable int id) {
+        Person me = peopleList.get(id);
+        if (me == null) throw new PersonNotFoundException(id);
+
+        MatchResult out = new MatchResult();
+
+        List<Person.ClassEnrollment> mine = me.getClasses();
+        if (mine == null || mine.isEmpty()) return out;
+
+
+        HashMap<String, String> myClassToSection = new HashMap<>();
+        HashSet<String> myClasses = new HashSet<>();
+
+        for (Person.ClassEnrollment e : mine) {
+            if (e == null) continue;
+
+            String cn = norm(e.getClassNum());
+            String sec = norm(e.getSection());
+
+            if (isBlank(cn) || isBlank(sec)) continue;
+
+            myClasses.add(cn);
+            myClassToSection.put(cn, sec);
+        }
+        for (Person other : peopleList.values()) {
+            if (other == null) continue;
+            if (other.getId() == id) continue;
+
+            List<Person.ClassEnrollment> theirs = other.getClasses();
+            if (theirs == null || theirs.isEmpty()) continue;
+
+            boolean anySameClass = false;
+            boolean anySameSection = false;
+
+            for (Person.ClassEnrollment e : theirs) {
+                if (e == null) continue;
+
+                String cn = norm(e.getClassNum());
+                String sec = norm(e.getSection());
+
+                if (isBlank(cn) || isBlank(sec)) continue;
+
+                if (myClasses.contains(cn)) {
+                    anySameClass = true;
+
+                    String mySec = myClassToSection.get(cn);
+                    if (mySec != null && mySec.equals(sec)) {
+                        anySameSection = true;
+                        break;
+                    }
+                }
+            }
+
+            if (anySameSection) out.sameSection.add(other);
+            else if (anySameClass) out.sameClassDifferentSection.add(other);
+        }
+
+        return out;
+    }
+}
 } // end of people controller
 
