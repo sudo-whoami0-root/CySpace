@@ -110,7 +110,7 @@ public class MainActivity extends AppCompatActivity {
             public void onClick(View v) {
                 LoginActivity.birthday = null;
                 LoginActivity.grade = null;
-                LoginActivity.password = null;
+                LoginActivity.password = null;      //set variables to null
                 LoginActivity.username = null;
                 Intent intent = new Intent(MainActivity.this, MainActivity.class);
                 startActivity(intent);
