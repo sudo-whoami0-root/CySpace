@@ -43,8 +43,12 @@ public class MainActivity extends AppCompatActivity {
 
     private TextView messageText;   // define message textview variable
     private TextView usernameText;  // define username textview variable
+    private TextView gradeText;
+    private TextView birthdayText;
     private Button loginButton;     // define login button variable
     private Button signupButton;    // define signup button variable
+    private Button logoutButton;
+    private Bundle extras;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,19 +58,28 @@ public class MainActivity extends AppCompatActivity {
         /* initialize UI elements */
         messageText = findViewById(R.id.main_msg_txt);      // link to message textview in the Main activity XML
         usernameText = findViewById(R.id.main_username_txt);// link to username textview in the Main activity XML
+        gradeText = findViewById(R.id.main_grade_txt);
+        birthdayText = findViewById(R.id.main_birthday_txt);
         loginButton = findViewById(R.id.main_login_btn);    // link to login button in the Main activity XML
         signupButton = findViewById(R.id.main_signup_btn);  // link to signup button in the Main activity XML
+        logoutButton = findViewById(R.id.main_logout_button);
 
         /* extract data passed into this activity from another activity */
-        Bundle extras = getIntent().getExtras();
+        extras = getIntent().getExtras();
         if(extras == null) {
             messageText.setText("Home Page");
-            usernameText.setVisibility(View.INVISIBLE);             // set username text invisible initially
+            usernameText.setVisibility(View.INVISIBLE);
+            gradeText.setVisibility(View.INVISIBLE);     // set text invisible initially
+            birthdayText.setVisibility(View.INVISIBLE);
+            logoutButton.setVisibility(View.INVISIBLE);
         } else {
             messageText.setText("Welcome");
             usernameText.setText(extras.getString("USERNAME")); // this will come from LoginActivity
+            gradeText.setText("Your Grade: " + extras.getString("GRADE"));
+            birthdayText.setText("Your Birthday: " + extras.getString("BIRTHDAY"));
             loginButton.setVisibility(View.INVISIBLE);              // set login button invisible
-            signupButton.setVisibility(View.INVISIBLE);             // set signup button invisible
+            signupButton.setVisibility(View.INVISIBLE);     // set signup button invisible
+            logoutButton.setVisibility(View.VISIBLE);
         }
 
         /* click listener on login button pressed */
@@ -87,6 +100,19 @@ public class MainActivity extends AppCompatActivity {
 
                 /* when signup button is pressed, use intent to switch to Signup Activity */
                 Intent intent = new Intent(MainActivity.this, SignupActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        /* click listener on logout button pressed */
+        logoutButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                LoginActivity.birthday = null;
+                LoginActivity.grade = null;
+                LoginActivity.password = null;
+                LoginActivity.username = null;
+                Intent intent = new Intent(MainActivity.this, MainActivity.class);
                 startActivity(intent);
             }
         });
