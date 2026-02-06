@@ -7,8 +7,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import java.util.Random;
 
 import org.w3c.dom.Text;
+
+import java.util.Random;
 
 /*
 
@@ -38,9 +41,11 @@ import org.w3c.dom.Text;
 
  */
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
     private TextView messageText;   // define message textview variable
+    private Button button;
+    private Random rand = new Random();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,5 +55,21 @@ public class MainActivity extends AppCompatActivity {
         /* initialize UI elements */
         messageText = findViewById(R.id.main_msg_txt);      // link to message textview in the Main activity XML
         messageText.setText("Hello World");
+        messageText.setVisibility(View.INVISIBLE);
+        button = findViewById(R.id.myButton);
+        button.setOnClickListener(this);
+
+    }
+
+    @Override
+    public void onClick(View view) {
+        int color = rand.nextInt();
+        if(messageText.getVisibility() == View.INVISIBLE) {
+            messageText.setVisibility(View.VISIBLE);
+            messageText.setTextColor(color);
+        }
+        else{
+            messageText.setVisibility(View.INVISIBLE);
+        }
     }
 }

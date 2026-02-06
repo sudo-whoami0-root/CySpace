@@ -13,7 +13,7 @@ import lombok.Setter;
 @Getter // Lombok Shortcut for generating getter methods (Matches variable names set ie firstName -> getFirstName)
 @Setter // Similarly for setters as well
 @NoArgsConstructor // Default constructor
-public class Person {
+public class Person implements Comparable<Person>{
 
     private String firstName;
 
@@ -70,6 +70,11 @@ public class Person {
 
     public void setTelephone(String telephone) {
         this.telephone = telephone;
+    }
+
+    @Override
+    public int compareTo(Person other){
+        return this.firstName.compareToIgnoreCase(other.firstName);
     }
 
     @Override
