@@ -37,7 +37,7 @@
     </Button>
 
     <Button
-        android:id="@+id/counter_back_btn"
+        android:id="@+id/button_num_equals"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"

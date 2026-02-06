@@ -13,25 +13,27 @@ import lombok.Setter;
 @Getter // Lombok Shortcut for generating getter methods (Matches variable names set ie firstName -> getFirstName)
 @Setter // Similarly for setters as well
 @NoArgsConstructor // Default constructor
-public class Person {
+public class User implements Comparable<User>{
+
+    private String username;
 
     private String firstName;
 
     private String lastName;
 
-    private String address;
+    private String email;
 
-    private String telephone;
 
 //    public Person(){
 //
 //    }
 
-    public Person(String firstName, String lastName, String address, String telephone){
+    public User(String firstName, String lastName, String username, String email){
         this.firstName = firstName;
         this.lastName = lastName;
-        this.address = address;
-        this.telephone = telephone;
+        this.username = username;
+        this.email = email;
+
     }
 
 
@@ -56,27 +58,38 @@ public class Person {
         this.lastName = lastName;
     }
 
-    public String getAddress() {
-        return this.address;
+    public String getUsername() {
+        return this.username;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
-    public String getTelephone() {
-        return this.telephone;
+    public String getEmail() {
+        return this.email;
     }
 
-    public void setTelephone(String telephone) {
-        this.telephone = telephone;
+    public void setTelephone(String email) {
+        this.email = email;
+    }
+
+
+    /**
+     * override the comparable method to compare values of usernames
+     * @param other
+     * @return
+     */
+    @Override
+    public int compareTo(User other){
+        return this.username.compareToIgnoreCase(other.username);
     }
 
     @Override
     public String toString() {
         return firstName + " " 
                + lastName + " "
-               + address + " "
-               + telephone;
+               + username + " "
+               + email;
     }
 }

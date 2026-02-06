@@ -26,7 +26,7 @@ public class CounterActivity extends AppCompatActivity {
         numberTxt = findViewById(R.id.number);
         increaseBtn = findViewById(R.id.counter_increase_btn);
         decreaseBtn = findViewById(R.id.counter_decrease_btn);
-        backBtn = findViewById(R.id.counter_back_btn);
+        backBtn = findViewById(R.id.button_num_equals);
 
         /* when increase btn is pressed, counter++, reset number textview */
         increaseBtn.setOnClickListener(new View.OnClickListener() {
