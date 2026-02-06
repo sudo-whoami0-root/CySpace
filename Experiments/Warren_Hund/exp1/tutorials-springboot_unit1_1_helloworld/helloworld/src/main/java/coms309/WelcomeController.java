@@ -10,7 +10,7 @@ class WelcomeController {
 
     HashSet<String> names = new HashSet<>();
 
-
+// Hello
     @GetMapping("/")
     public String welcome() {
         return "Welcome to Warren's coms 3090 homepage";
