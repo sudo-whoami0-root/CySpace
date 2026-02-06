@@ -50,6 +50,17 @@ public class MainActivity extends AppCompatActivity {
         /* initialize UI elements */
         messageText = findViewById(R.id.main_msg_txt);      // link to message textview in the Main activity XML
         messageText.setText("Hello World");
-        messageText.setVisibility(INVISIBLE);
+
+        Button toggleButton = findViewById(R.id.toggle_button);
+        toggleButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (messageText.getVisibility() == View.VISIBLE) {
+                    messageText.setVisibility(View.INVISIBLE);
+                } else {
+                    messageText.setVisibility(View.VISIBLE);
+                }
+            }
+        });
     }
 }
