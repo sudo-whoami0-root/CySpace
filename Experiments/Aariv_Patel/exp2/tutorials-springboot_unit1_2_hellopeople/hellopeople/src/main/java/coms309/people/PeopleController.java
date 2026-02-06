@@ -1,11 +1,11 @@
 package coms309.people;
 
+import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties;
 import org.springframework.web.bind.annotation.*;
 
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
+
 
 /**
  * Controller used to showcase Create and Read from a LIST
@@ -111,6 +111,27 @@ public class PeopleController {
         peopleList.clear();
         return peopleList;
     }
+
+
+    //helper method to populate a List of all people objects
+    private List<Person> populateList(){
+        List<Person> outputArr = new ArrayList<>();
+        for(Person p : peopleList.values()){
+            outputArr.add(p);
+        }
+        return outputArr;
+    }
+
+
+    @GetMapping("/peopleSorted")
+    public List<Person> sortedPeople(){
+        List<Person> array = populateList();
+        Collections.sort(array);
+        return array;
+    }
+
+
+
 
 
 
