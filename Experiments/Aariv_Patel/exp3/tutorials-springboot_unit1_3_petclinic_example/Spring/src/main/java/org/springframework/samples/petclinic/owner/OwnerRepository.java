@@ -17,6 +17,7 @@ package org.springframework.samples.petclinic.owner;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import java.util.List;
 
 /**
  * Repository class for <code>Owners</code> domain objects All method names are compliant with Spring Data naming
@@ -30,5 +31,6 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface OwnerRepository extends JpaRepository<Owners, Integer> {
-
+    public List<Owners> findByLastName(String name);
+    public List<Owners> findByEmail(String email);
 }

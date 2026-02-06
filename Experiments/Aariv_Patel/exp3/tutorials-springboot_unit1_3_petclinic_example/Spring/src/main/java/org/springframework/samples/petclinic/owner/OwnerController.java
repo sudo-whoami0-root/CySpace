@@ -47,10 +47,10 @@ class OwnerController {
      // function just to create dummy data
     @RequestMapping(method = RequestMethod.GET, path = "/owner/create")
     public String createDummyData() {
-        Owners o1 = new Owners(1, "John", "Doe", "404 Not found", "some numbers");
-        Owners o2 = new Owners(2, "Jane", "Doe", "Its a secret", "you wish");
-        Owners o3 = new Owners(3, "Some", "Pleb", "Right next to the Library", "515-345-41213");
-        Owners o4 = new Owners(4, "Chad", "Champion", "Reddit memes corner", "420-420-4200");
+        Owners o1 = new Owners(1, "John", "Doe", "404 Not found", "some numbers", "helloworld@gmail.com");
+        Owners o2 = new Owners(2, "Jane", "Doe", "Its a secret", "you wish","goodbyeworld@gmail.com");
+        Owners o3 = new Owners(3, "Some", "Pleb", "Right next to the Library", "515-345-41213","helloworld@gmail.com");
+        Owners o4 = new Owners(4, "Chad", "Champion", "Reddit memes corner", "420-420-4200","helloworld@gmail.com");
         ownersRepository.save(o1);
         ownersRepository.save(o2);
         ownersRepository.save(o3);
@@ -109,6 +109,29 @@ class OwnerController {
         return Optional.of(owner);
 
     }
+
+    /**
+     * filters by last names
+     * @param lastName
+     * @return
+     */
+
+    @RequestMapping(method = RequestMethod.GET, path="/filt")
+    public List<Owners> filteredOwners(@RequestParam("FilterLastName") String lastName){
+        return ownersRepository.findByLastName(lastName);
+    }
+
+    /**
+     * filters similar email addresses
+     * @param email
+     * @return a list of owners with a certain email address
+     */
+    @RequestMapping(method = RequestMethod.GET, path = "/owner")
+    public List<Owners> filteredEmails(@RequestParam("email")String email){
+        return ownersRepository.findByEmail(email);
+    }
+
+
 
 
 

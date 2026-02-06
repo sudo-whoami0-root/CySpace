@@ -62,16 +62,22 @@ public class Owners {
     @NotFound(action = NotFoundAction.IGNORE)
     private String telephone;
 
+    @Column(name = "email")
+    @NotFound(action=NotFoundAction.IGNORE)
+    private String email;
+
+
     public Owners(){
         
     }
 
-    public Owners(int id, String firstName, String lastName, String address, String telephone){
+    public Owners(int id, String firstName, String lastName, String address, String telephone, String email){
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.address = address;
         this.telephone = telephone;
+        this.email = email;
     }
 
     public Integer getId() {
@@ -118,6 +124,11 @@ public class Owners {
         this.telephone = telephone;
     }
 
+    public String getEmail(){return email;}
+
+    public void setEmail(String email){this.email = email;}
+
+
     @Override
     public String toString() {
         return new ToStringCreator(this)
@@ -127,6 +138,7 @@ public class Owners {
                 .append("lastName", this.getLastName())
                 .append("firstName", this.getFirstName())
                 .append("address", this.address)
-                .append("telephone", this.telephone).toString();
+                .append("telephone", this.telephone)
+                .append("email", this.getEmail()).toString();
     }
 }
