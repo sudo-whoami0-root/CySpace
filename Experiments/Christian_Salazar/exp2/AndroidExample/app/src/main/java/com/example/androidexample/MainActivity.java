@@ -59,7 +59,17 @@ public class MainActivity extends AppCompatActivity {
             messageText.setText("Intent Example");
         } else {
             String number = extras.getString("NUM");  // this will come from LoginActivity
-            messageText.setText("The number was " + number);
+            String time = extras.getString("TIME");
+
+            if (number != null && time != null) {
+                int totalSeconds = Integer.parseInt(time);
+                int mins = totalSeconds / 60;
+                int secs = totalSeconds % 60;
+                messageText.setText("Number: " + number + "\nYou spent: " + String.format("%02d:%02d", mins, secs) + "Counting");
+            } else {
+                messageText.setText("Intent Example");
+            }
+
         }
 
         /* click listener on counter button pressed */
@@ -72,5 +82,6 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
     }
 }
