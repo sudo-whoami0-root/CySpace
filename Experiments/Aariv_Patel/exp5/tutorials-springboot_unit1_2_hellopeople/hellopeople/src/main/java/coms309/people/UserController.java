@@ -1,10 +1,8 @@
 package coms309.people;
 
-import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties;
 import org.springframework.web.bind.annotation.*;
 
 
-import java.sql.Array;
 import java.util.*;
 
 
@@ -15,7 +13,7 @@ import java.util.*;
  */
 
 @RestController
-public class PeopleController {
+public class UserController {
 
     // Note that there is only ONE instance of PeopleController in 
     // Springboot system.
