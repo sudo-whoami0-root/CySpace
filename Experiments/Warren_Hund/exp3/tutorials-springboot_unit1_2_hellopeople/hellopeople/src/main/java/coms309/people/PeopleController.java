@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.HashSet;
 
 
 /**
@@ -139,7 +140,7 @@ public class PeopleController {
         // keep id + visits consistent
         int existingVisits = peopleList.get(id).getVists();
         p.setId(id);
-        p.setVisits(existingVisits);
+        p.setVists(existingVisits);
 
         peopleList.put(id, p);
         return p;
@@ -168,13 +169,25 @@ public class PeopleController {
 
 
     // Expansion of Demo 2
+    static class MatchResult {
+        public List<Person> sameSection = new ArrayList<>();
+        public List<Person> sameClassDifferentSection = new ArrayList<>();
+    }
+    private boolean isBlank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    private String norm(String s) {
+        if (s == null) return null;
+        return s.trim().toUpperCase();
+    }
     private Person.ClassEnrollment findEnrollment(Person p, String classNum, String section) {
         if (p.getClasses() == null) return null;
         for (Person.ClassEnrollment e : p.getClasses()) {
             if (e == null) continue;
             String cn = e.getClassNum();
             String sec = e.getSection();
-            if (classCode.equals(cn) && section.equals(sec)) return e;
+            if (classNum.equals(cn) && section.equals(sec)) return e;
         }
         return null;
     }
@@ -207,7 +220,7 @@ public class PeopleController {
             if (existing == null) {
                 p.getClasses().add(new Person.ClassEnrollment(cn, sec, mt.trim()));
             } else {
-                existing.setMeetingTime(mt.trim()); // simple update if already exists
+                existing.setMeetingTime(mt.trim());
             }
         }
         return p;
@@ -356,6 +369,7 @@ public class PeopleController {
 
         return out;
     }
+
 }
-} // end of people controller
+// end of people controller
 
