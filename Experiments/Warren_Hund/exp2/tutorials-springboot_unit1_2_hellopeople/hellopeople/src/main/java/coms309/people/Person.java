@@ -15,6 +15,9 @@ import lombok.Setter;
 @NoArgsConstructor // Default constructor
 public class Person {
 
+    private int  id;
+    private int vists;
+
     private String firstName;
 
     private String lastName;
@@ -72,11 +75,22 @@ public class Person {
         this.telephone = telephone;
     }
 
+    public void setVisits(int vists) {
+        this.vists = vists;
+    }
+    public int getVists() {
+return this.vists;
+    }
     @Override
     public String toString() {
-        return firstName + " " 
+        return firstName + " "
                + lastName + " "
                + address + " "
-               + telephone;
+               + telephone + " "
+                + id + " "
+                + vists;
     }
+
+
+
 }
