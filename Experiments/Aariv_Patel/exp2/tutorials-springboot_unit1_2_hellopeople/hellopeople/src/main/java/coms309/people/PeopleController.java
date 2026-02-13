@@ -130,6 +130,16 @@ public class PeopleController {
         return array;
     }
 
+    /**
+     * Flipps the boolean using a PATCH
+     */
+    @PatchMapping("/people/{firstName}/toggle")
+    public Person toggleBoolean(@PathVariable String firstName){
+        Person p = peopleList.get(firstName);
+        p.setActive(!p.getStatus());
+        return p;
+    }
+
 
 
 
