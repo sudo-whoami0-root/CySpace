@@ -93,4 +93,14 @@ public class PersonController {
         PersonRepository.deleteById(id);
         return success;
     }
+
+
+    //created to get a person based off of first name
+    @GetMapping(path="/person/{name}")
+    Person getPerson(@PathVariable String name){
+        return PersonRepository.findPersonByName(name);
+    }
+
+
+
 }

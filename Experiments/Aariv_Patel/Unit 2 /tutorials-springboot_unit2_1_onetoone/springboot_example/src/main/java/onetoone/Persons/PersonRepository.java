@@ -13,6 +13,9 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
     
     Person findById(int id);
 
+    // implemented by Aariv Patel
+    Person findPersonByName(String name);
+
     @Transactional
     void deleteById(int id);
 
