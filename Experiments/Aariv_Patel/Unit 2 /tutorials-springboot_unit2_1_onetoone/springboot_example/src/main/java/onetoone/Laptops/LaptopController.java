@@ -77,10 +77,13 @@ public class LaptopController {
      * gets laptop by the number of cpu cores
      */
 
-    @GetMapping(path="/laptops/{gigs}")
+    @GetMapping(path="/laptop/{gigs}")
     Laptop findByRam(@PathVariable int gigs){
         return laptopRepository.findByRam(gigs);
     }
+
+
+
 
 
 
