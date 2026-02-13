@@ -12,6 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 public interface LaptopRepository extends JpaRepository<Laptop, Long> {
     Laptop findById(int id);
 
+    //added by aariv patel
+    Laptop findLaptopByCpuCores(int cores);
+
+    Laptop findByRam(int ram);
+
+
     @Transactional
     void deleteById(int id);
 }

@@ -72,4 +72,18 @@ public class LaptopController {
         laptopRepository.deleteById(id);
         return success;
     }
+
+    /**
+     * gets laptop by the number of cpu cores
+     */
+
+    @GetMapping(path="/laptops/{gigs}")
+    Laptop findByRam(@PathVariable int gigs){
+        return laptopRepository.findByRam(gigs);
+    }
+
+
+
+
+
 }
