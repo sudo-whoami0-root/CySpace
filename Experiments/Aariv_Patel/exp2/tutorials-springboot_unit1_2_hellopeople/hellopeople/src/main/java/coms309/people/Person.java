@@ -23,15 +23,18 @@ public class Person implements Comparable<Person>{
 
     private String telephone;
 
+    private boolean isNew;
+
 //    public Person(){
 //
 //    }
 
-    public Person(String firstName, String lastName, String address, String telephone){
+    public Person(String firstName, String lastName, String address, String telephone, boolean isNew){
         this.firstName = firstName;
         this.lastName = lastName;
         this.address = address;
         this.telephone = telephone;
+        this.isNew = isNew;
     }
 
 
@@ -72,6 +75,12 @@ public class Person implements Comparable<Person>{
         this.telephone = telephone;
     }
 
+    public boolean getStatus(){return isNew;}
+
+    public void setActive(boolean bol){this.isNew = bol;}
+
+    //public void setStatus(boolean status){this.isNew = status;}
+
     @Override
     public int compareTo(Person other){
         return this.firstName.compareToIgnoreCase(other.firstName);
@@ -82,6 +91,7 @@ public class Person implements Comparable<Person>{
         return firstName + " " 
                + lastName + " "
                + address + " "
-               + telephone;
+               + telephone + " "
+               + isNew;
     }
 }
