@@ -25,10 +25,12 @@ public class User {
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
-    private String name;
-    private String emailId;
-    private boolean ifActive;
+    private int studentId;
+    private String firstName;
+    private String lastName;
+    private String username;
+    private String email;
+    private String password;
 
     /*
      * @OneToOne creates a relation between the current entity/table(Laptop) with the entity/table defined below it(User)
@@ -40,55 +42,57 @@ public class User {
     @JoinColumn(name = "laptop_id")
     private Laptop laptop;
 
-    public User(String name, String emailId) {
-        this.name = name;
-        this.emailId = emailId;
-        this.ifActive = true;
+    public User(String firstName, String lastName, int studentID, String email, String password, String username) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.studentId = studentID;
+        this.email = email;
+        this.password = password;
+        this.username = username;
     }
 
-    public User() {
-    }
+
 
     // =============================== Getters and Setters for each field ================================== //
 
     public int getId(){
-        return id;
+        return studentId;
     }
 
     public void setId(int id){
-        this.id = id;
+        this.studentId = id;
     }
 
-    public String getName(){
-        return name;
+    public String getFirstName(){
+        return firstName;
     }
 
-    public void setName(String name){
-        this.name = name;
+    public void setFirstName(String name){
+        this.firstName = name;
     }
 
-    public String getEmailId(){
-        return emailId;
+    public String getLastName(){
+        return lastName;
     }
 
-    public void setEmailId(String emailId){
-        this.emailId = emailId;
+    public void setLastName(String name){
+        this.lastName = name;
     }
 
-    public boolean getIsActive(){
-        return ifActive;
+    public String getEmail(){
+        return email;
     }
 
-    public void setIfActive(boolean ifActive){
-        this.ifActive = ifActive;
+    public void setEmail(String emailId){
+        this.email = emailId;
     }
 
-    public Laptop getLaptop(){
-        return laptop;
-    }
+    public String getUsername(){return username;}
 
-    public void setLaptop(Laptop laptop){
-        this.laptop = laptop;
-    }
+    public void setUsername(String newUserName){this.username = newUserName;}
+
+    public String getPassword(){return password;}
+
+    public void setPassword(String password){this.password = password;}
     
 }
