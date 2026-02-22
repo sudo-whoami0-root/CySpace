@@ -11,11 +11,11 @@ import java.util.Optional;
  * 
  */ 
 
-public interface UserRepository extends JpaRepository<User, Integer> {
-    User findByStudentId(int id);
+public interface UserRepository extends JpaRepository<User, Long> {
+    User findById(int id);
 
     @Transactional
-    void deleteByStudentId(int id);
+    void deleteById(int id);
 
 
     Optional<User> findByUsernameAndPassword(String username, String password);
