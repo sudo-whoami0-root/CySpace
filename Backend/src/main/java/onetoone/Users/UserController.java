@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.*;
 
 
 /**
@@ -20,36 +21,36 @@ public class UserController {
     UserRepository userRepository;
 
 
-
     private String success = "{\"message\":\"success\"}";
     private String failure = "{\"message\":\"failure\"}";
 
     @GetMapping(path = "/users")
-    List<User> getAllUsers(){
+    List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
     @GetMapping(path = "/users/{id}")
-    User getUserById( @PathVariable int id){
+    User getUserById(@PathVariable int id) {
         return userRepository.findById(id);
     }
 
     @PostMapping(path = "/users")
-    String createUser(@RequestBody User user){
+    String createUser(@RequestBody User user) {
         if (user == null)
             return failure;
         userRepository.save(user);
         return success;
     }
 // Finds a users profile by email and password
+
+
     @GetMapping("/users/search")
-    public User getUserByUsernameAndPassword(
+    public ResponseEntity<User> getUserByUsernameAndPassword(
             @RequestParam String username,
             @RequestParam String password
-
-    ){
-
+    ) {
         return userRepository.findByUsernameAndPassword(username, password)
-                .orElse(null); // returns null if not found
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.<User>notFound().build());
     }
 }
