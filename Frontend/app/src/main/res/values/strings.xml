@@ -81,4 +81,130 @@
         <item>1951</item>
         <item>1950</item>
     </string-array>
+    <string-array name="majors_array">
+        <item>Accounting</item>
+        <item>Actuarial Science</item>
+        <item>Advertising</item>
+        <item>Aerospace Engineering</item>
+        <item>Agricultural and Life Sciences Education</item>
+        <item>Agricultural and Rural Policy Studies</item>
+        <item>Agricultural Business</item>
+        <item>Agricultural Communication</item>
+        <item>Agricultural Engineering</item>
+        <item>Agricultural Studies</item>
+        <item>Agricultural Systems Technology</item>
+        <item>Agronomy</item>
+        <item>Animal Science</item>
+        <item>Anthropology</item>
+        <item>Architecture</item>
+        <item>Art</item>
+        <item>Art History</item>
+        <item>Athletic Training</item>
+        <item>Biochemistry</item>
+        <item>Bioinformatics and Computational Biology</item>
+        <item>Biological Systems Engineering</item>
+        <item>Biology</item>
+        <item>Biomedical Engineering</item>
+        <item>Business Administration</item>
+        <item>Business Analytics</item>
+        <item>Business Economics</item>
+        <item>Chemical Engineering</item>
+        <item>Chemistry</item>
+        <item>Civil Engineering</item>
+        <item>Classical Studies</item>
+        <item>Climate Science</item>
+        <item>Communication Studies</item>
+        <item>Community and Regional Planning</item>
+        <item>Computer Engineering</item>
+        <item>Computer Science</item>
+        <item>Construction Engineering</item>
+        <item>Criminal Justice</item>
+        <item>Culinary Food Science</item>
+        <item>Cyber Security Engineering</item>
+        <item>Dairy Science</item>
+        <item>Data Science</item>
+        <item>Diet and Exercise</item>
+        <item>Dietetics</item>
+        <item>Digital Storytelling</item>
+        <item>Early Childcare Education and Programming</item>
+        <item>Early Childhood Education</item>
+        <item>Earth Science</item>
+        <item>Economics</item>
+        <item>Education Studies</item>
+        <item>Electrical Engineering</item>
+        <item>Elementary Education</item>
+        <item>English</item>
+        <item>Entrepreneurship</item>
+        <item>Environmental Engineering</item>
+        <item>Environmental Science</item>
+        <item>Environmental Studies</item>
+        <item>Event Management</item>
+        <item>Family and Consumer Sciences Education and Studies</item>
+        <item>Fashion Design and Merchandising</item>
+        <item>Finance</item>
+        <item>Financial Counseling and Planning</item>
+        <item>Food Science</item>
+        <item>Forestry</item>
+        <item>French</item>
+        <item>Game Design</item>
+        <item>Genetics</item>
+        <item>Geology</item>
+        <item>German</item>
+        <item>Global Resource Systems</item>
+        <item>Graphic Design</item>
+        <item>Healthcare Management</item>
+        <item>History</item>
+        <item>Horticulture</item>
+        <item>Hospitality Management</item>
+        <item>Human Development and Family Studies</item>
+        <item>Human Resource Management</item>
+        <item>Illustration</item>
+        <item>Industrial Design</item>
+        <item>Industrial Engineering</item>
+        <item>Industrial Technology</item>
+        <item>Integrated Health Sciences</item>
+        <item>Interdisciplinary Design</item>
+        <item>Interior Design</item>
+        <item>International Agriculture</item>
+        <item>International Studies</item>
+        <item>Journalism and Mass Communication</item>
+        <item>K-12/Secondary Education</item>
+        <item>Kinesiology and Health</item>
+        <item>Landscape Architecture</item>
+        <item>Liberal Studies</item>
+        <item>Linguistics</item>
+        <item>Management</item>
+        <item>Management Information Systems</item>
+        <item>Marketing</item>
+        <item>Materials Engineering</item>
+        <item>Mathematics</item>
+        <item>Mechanical Engineering</item>
+        <item>Meteorology</item>
+        <item>Microbiology</item>
+        <item>Music</item>
+        <item>Nursing, RN-to-BSN</item>
+        <item>Nutritional Science</item>
+        <item>Open option</item>
+        <item>Performing Arts</item>
+        <item>Philosophy</item>
+        <item>Physics</item>
+        <item>Political Science</item>
+        <item>Psychology</item>
+        <item>Public Relations</item>
+        <item>Religious Studies</item>
+        <item>Scientific Illustration and Visualization</item>
+        <item>Seed Science</item>
+        <item>Sociology</item>
+        <item>Software Engineering</item>
+        <item>Spanish</item>
+        <item>Sports Media and Communication</item>
+        <item>Statistics</item>
+        <item>Supply Chain Management</item>
+        <item>U.S. Latino/a Studies</item>
+        <item>Undecided - Health and Human Sciences</item>
+        <item>Undecided -- Engineering</item>
+        <item>Wildlife and Fisheries Conservation and Ecology</item>
+        <item>Women’s and Gender Studies</item>
+        <item>World Languages and Cultures</item>
+    </string-array>
 </resources>

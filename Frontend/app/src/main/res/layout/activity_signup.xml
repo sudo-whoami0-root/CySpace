@@ -39,6 +39,28 @@
                 android:layout_height="85dp" />
 
             <EditText
+                android:id="@+id/signup_firstname_edt"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:layout_gravity="center"
+                android:hint="Enter First Name Here"></EditText>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="40dp" />
+
+            <EditText
+                android:id="@+id/signup_lastname_edt"
+                android:layout_width="300dp"
+                android:layout_height="50dp"
+                android:layout_gravity="center"
+                android:hint="Enter Last Name Here"></EditText>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="40dp" />
+
+            <EditText
                 android:id="@+id/signup_username_edt"
                 android:layout_width="300dp"
                 android:layout_height="50dp"
@@ -50,26 +72,51 @@
                 android:layout_height="40dp" />
 
             <EditText
-                android:id="@+id/signup_password_edt"
+                android:id="@+id/signup_email_edt"
                 android:layout_width="300dp"
                 android:layout_height="50dp"
                 android:layout_gravity="center"
-                android:hint="Enter Password Here"></EditText>
+                android:hint="Enter Email Here"></EditText>
 
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="40dp" />
 
             <EditText
-                android:id="@+id/signup_confirm_password"
+                android:id="@+id/signup_password_edt"
                 android:layout_width="300dp"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
                 android:layout_gravity="center"
-                android:hint="Confirm Password Here"></EditText>
+                android:ems="10"
+                android:hint="Enter Password Here"
+                android:inputType="textPassword"
+                android:textSize="18sp" />
 
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="40dp" />
+
+            <EditText
+                android:id="@+id/signup_confirm_password_edt"
+                android:layout_width="300dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:ems="10"
+                android:hint="Confirm Password Here"
+                android:inputType="textPassword"
+                android:textSize="18sp" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="40dp" />
+
+            <TextView
+                android:id="@+id/textView5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Enter Birth Date Here"
+                android:textSize="18sp" />
 
             <LinearLayout
                 android:id="@+id/calendar_layout"
@@ -90,6 +137,29 @@
                     android:layout_height="wrap_content" />
 
             </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="40dp" />
+
+            <TextView
+                android:id="@+id/textView6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Enter Major Here"
+                android:textSize="18sp" />
+
+            <Spinner
+                android:id="@+id/majorSelection"
+                android:layout_width="300dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:entries="@array/majors_array" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="40dp" />
 
         </LinearLayout>
     </ScrollView>
