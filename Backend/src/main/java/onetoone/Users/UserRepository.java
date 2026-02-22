@@ -9,11 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
  * 
  */ 
 
-public interface UserRepository extends JpaRepository<User, Long> {
-    User findById(int id);
+public interface UserRepository extends JpaRepository<User, Integer> {
+    User findByStudentId(int id);
 
     @Transactional
-    void deleteById(int id);
+    void deleteByStudentId(int id);
 
 
 }
