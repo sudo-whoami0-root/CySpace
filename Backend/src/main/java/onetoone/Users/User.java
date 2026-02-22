@@ -10,6 +10,7 @@ import jakarta.persistence.OneToOne;
 
 import onetoone.Laptops.Laptop;
 
+
 /**
  * 
  * @author Vivek Bengre
