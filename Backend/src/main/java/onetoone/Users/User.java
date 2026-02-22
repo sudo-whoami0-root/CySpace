@@ -5,10 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
 
-import onetoone.Laptops.Laptop;
 
 /**
  * 
@@ -38,9 +35,8 @@ public class User {
      * in the database (more info : https://www.baeldung.com/jpa-cascade-types)
      * @JoinColumn defines the ownership of the foreign key i.e. the user table will have a field called laptop_id
      */
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "laptop_id")
-    private Laptop laptop;
+
+
 
     public User(String firstName, String lastName, int studentID, String email, String password, String username) {
         this.firstName = firstName;
@@ -49,6 +45,10 @@ public class User {
         this.email = email;
         this.password = password;
         this.username = username;
+    }
+
+    public User(){
+
     }
 
 
