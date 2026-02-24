@@ -43,6 +43,20 @@ public class UserController {
         return success;
     }
 
+    //roundtrip1 update account - aariv patel
+    @PutMapping("/users/{id}")
+    User updateUser(@PathVariable int id, @RequestBody User req){
+        User user = userRepository.findById(id);
+        if(user == null){
+            return null;
+        }
+        //resets the id back to its original
+        req.setId(id);
+        userRepository.save(req);
+        return userRepository.findById(id);
+    }
+
+
     //Helper method to search for a user by email and password
     private Optional<User> findUser(String username, String password){
         return userRepository.findByUsernameAndPassword(username,password);
