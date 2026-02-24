@@ -44,6 +44,13 @@ public class LoginActivity extends AppCompatActivity {
             APIHandler api = new APIHandler(this);
             api.login(username, password,
                     response -> {
+                        try {
+                            int userId = response.getInt("id");
+                            getSharedPreferences("auth", MODE_PRIVATE)
+                                    .edit().putInt("userId", userId).apply();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
                         Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, HomeActivity.class));
                     },
