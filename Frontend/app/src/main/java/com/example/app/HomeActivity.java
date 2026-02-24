@@ -1,10 +1,15 @@
 package com.example.app;
 
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.Menu;
+import android.widget.Button;
+import android.widget.Toast;
 
 import com.example.app.databinding.ActivityMainBinding;
+import com.example.app.network.APIHandler;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.navigation.NavigationView;
@@ -49,6 +54,30 @@ public class HomeActivity extends AppCompatActivity {
             NavigationUI.setupWithNavController(navigationView, navController);
         }
 
+        /* Delete Account Button - Move to different page later */
+        int userId = getSharedPreferences("auth", MODE_PRIVATE).getInt("userId", -1);
+
+        Button deleteBtn = findViewById(R.id.deleteAcctBtn);
+        deleteBtn.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                    .setTitle("Delete Account")
+                    .setMessage("Are you sure you want to delete your account?")
+                    .setPositiveButton("Yes", (dialog, which) -> {
+                        APIHandler api = new APIHandler(this);
+                        api.delete(userId,
+                                response -> {
+                                    Toast.makeText(this, "Account deleted", Toast.LENGTH_SHORT).show();
+                                    startActivity(new Intent(this, MainActivity.class));
+                                },
+                                error -> {
+                                    Toast.makeText(this, "Failed to delete account", Toast.LENGTH_SHORT).show();
+                                });
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
+
+        //Bottom Navigation Bar
         BottomNavigationView bottomNavigationView = binding.appBarHome.contentHome.bottomNavView;
         if (bottomNavigationView != null) {
             mAppBarConfiguration = new AppBarConfiguration.Builder(
@@ -58,6 +87,7 @@ public class HomeActivity extends AppCompatActivity {
             NavigationUI.setupWithNavController(bottomNavigationView, navController);
         }
     }
+
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
