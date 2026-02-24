@@ -1,0 +1,42 @@
+package com.example.app.network;
+
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.Volley;
+import android.content.Context;
+import org.json.JSONObject;
+
+public class APIHandler {
+    private static final String BASE_URL = "http://coms-3090-006.class.las.iastate.edu:8080/users";
+    private final RequestQueue queue;
+
+    public APIHandler(Context context) {
+        queue = Volley.newRequestQueue(context);
+    }
+
+    // CREATE
+    public void create(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, BASE_URL + "/", body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    // READ
+    public void get(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, BASE_URL + "/" + id, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    // UPDATE
+    public void update(int id, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, BASE_URL + "/" + id, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    // DELETE
+    public void delete(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, BASE_URL + "/" + id, null, onSuccess, onError);
+        queue.add(request);
+    }
+}
