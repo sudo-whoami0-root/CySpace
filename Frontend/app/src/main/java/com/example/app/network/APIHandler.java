@@ -16,25 +16,26 @@ public class APIHandler {
         queue = Volley.newRequestQueue(context);
     }
 
-    // CREATE
+    //CREATE
     public void create(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, BASE_URL + "/", body, onSuccess, onError);
         queue.add(request);
     }
 
-    // READ
-    public void get(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, BASE_URL + "/" + id, null, onSuccess, onError);
+    //READ / login
+    public void login(String username, String password, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = BASE_URL + "/search?username=" + username + "&password=" + password;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
         queue.add(request);
     }
 
-    // UPDATE
+    //UPDATE
     public void update(int id, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, BASE_URL + "/" + id, body, onSuccess, onError);
         queue.add(request);
     }
 
-    // DELETE
+    //DELETE
     public void delete(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, BASE_URL + "/" + id, null, onSuccess, onError);
         queue.add(request);

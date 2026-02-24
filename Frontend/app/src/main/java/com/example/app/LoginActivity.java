@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.app.network.APIHandler;
+
 public class LoginActivity extends AppCompatActivity {
 
     @Override
@@ -25,10 +27,10 @@ public class LoginActivity extends AppCompatActivity {
             return insets;
         });
 
-        EditText usernameField = findViewById(R.id.editTextText2);
-        EditText passwordField = findViewById(R.id.editTextTextPassword2);
-        Button loginBtn = findViewById(R.id.button3);
-        Button backBtn = findViewById(R.id.button4);
+        EditText usernameField = findViewById(R.id.username_edit);
+        EditText passwordField = findViewById(R.id.password_edit);
+        Button loginBtn = findViewById(R.id.loginBtn);
+        Button backBtn = findViewById(R.id.backBtn);
 
         loginBtn.setOnClickListener(v -> {
             String username = usernameField.getText().toString().trim();
@@ -39,19 +41,19 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            /* Replace with Backend API call to validate user credentials */
-            if (username.equals("admin") && password.equals("adminPassword")) {
-                Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
-                Intent intent = new Intent(this, HomeActivity.class);
-                startActivity(intent);
-            } else {
-                Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
-            }
+            APIHandler api = new APIHandler(this);
+            api.login(username, password,
+                    response -> {
+                        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
+                        startActivity(new Intent(this, HomeActivity.class));
+                    },
+                    error -> {
+                        Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
+                    });
         });
 
         backBtn.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MainActivity.class);
-            startActivity(intent);
+            startActivity(new Intent(this, MainActivity.class));
         });
     }
 }
