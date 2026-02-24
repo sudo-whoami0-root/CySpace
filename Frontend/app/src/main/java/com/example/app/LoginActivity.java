@@ -42,7 +42,7 @@ public class LoginActivity extends AppCompatActivity {
             /* Replace with Backend API call to validate user credentials */
             if (username.equals("admin") && password.equals("adminPassword")) {
                 Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
-                Intent intent = new Intent(this, MainActivity.class);
+                Intent intent = new Intent(this, HomeActivity.class);
                 startActivity(intent);
             } else {
                 Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();

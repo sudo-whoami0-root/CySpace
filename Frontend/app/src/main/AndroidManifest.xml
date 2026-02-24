@@ -12,6 +12,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.App">
         <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:label="@string/title_activity_home"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.App.NoActionBar"
+            tools:targetApi="24" />
+        <activity
             android:name=".LoginActivity"
             android:exported="false" />
         <activity
@@ -25,9 +32,7 @@
         </activity>
         <activity
             android:name=".SignUpActivity"
-            android:exported="true">
-
-        </activity>
+            android:exported="true"></activity>
     </application>
 
 </manifest>
