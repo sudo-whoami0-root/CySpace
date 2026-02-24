@@ -49,6 +49,7 @@ public class UserController {
         if(user == null){
             return null;
         }
+        req.setId(id);
         userRepository.save(req);
         return userRepository.findById(id);
     }
