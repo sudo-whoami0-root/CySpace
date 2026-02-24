@@ -32,10 +32,10 @@ class Main {
     @Bean
     CommandLineRunner initUser(UserRepository userRepository) {
         return args -> {
-            User user1 = new User("John", "Doe", 123456789, "jon@iastate.edu","password", "jondoe1234");
-            User user2 = new User("Jane", "Doo", 293845708, "janed@iastate.edu","password2", "janed1239");
-            userRepository.save(user1);
-            userRepository.save(user2);
+//            User user1 = new User("John", "Doe", 123456789, "jon@iastate.edu","password", "jondoe1234");
+//            User user2 = new User("Jane", "Doo", 293845708, "janed@iastate.edu","password2", "janed1239");
+//            userRepository.save(user1);
+//            userRepository.save(user2);
         };
     }
 

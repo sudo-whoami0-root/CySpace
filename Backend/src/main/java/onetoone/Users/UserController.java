@@ -41,6 +41,21 @@ public class UserController {
         userRepository.save(user);
         return success;
     }
+
+    //roundtrip1 update account - aariv patel
+    @PutMapping("/users/{id}")
+    User updateUser(@PathVariable int id, @RequestBody User req){
+        User user = userRepository.findById(id);
+        if(user == null){
+            return null;
+        }
+        //resets the id back to its original
+        req.setId(id);
+        userRepository.save(req);
+        return userRepository.findById(id);
+    }
+
+
 // Finds a users profile by email and password
 
 
