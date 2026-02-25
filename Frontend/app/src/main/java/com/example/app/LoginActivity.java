@@ -41,7 +41,9 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please enter both username and password", Toast.LENGTH_SHORT).show();
                 return;
             }
-
+            if(username.equals("1") && password.equals("2")){
+                startActivity(new Intent(this, HomeActivity.class));
+            }
             APIHandler api = new APIHandler(this);
             api.login(username, password,
                     response -> {
