@@ -54,29 +54,6 @@ public class HomeActivity extends AppCompatActivity {
             NavigationUI.setupWithNavController(navigationView, navController);
         }
 
-        /* Delete Account Button - Move to different page later */
-        int userId = getSharedPreferences("auth", MODE_PRIVATE).getInt("userId", -1);
-
-        Button deleteBtn = findViewById(R.id.deleteAcctBtn);
-        deleteBtn.setOnClickListener(v -> {
-            new AlertDialog.Builder(this)
-                    .setTitle("Delete Account")
-                    .setMessage("Are you sure you want to delete your account?")
-                    .setPositiveButton("Yes", (dialog, which) -> {
-                        APIHandler api = new APIHandler(this);
-                        api.delete(userId,
-                                response -> {
-                                    Toast.makeText(this, "Account deleted", Toast.LENGTH_SHORT).show();
-                                    startActivity(new Intent(this, MainActivity.class));
-                                },
-                                error -> {
-                                    Toast.makeText(this, "Failed to delete account", Toast.LENGTH_SHORT).show();
-                                });
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show();
-        });
-
         //Bottom Navigation Bar
         BottomNavigationView bottomNavigationView = binding.appBarHome.contentHome.bottomNavView;
         if (bottomNavigationView != null) {
