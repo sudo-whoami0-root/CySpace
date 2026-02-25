@@ -1,18 +1,18 @@
 package onetoone.Users;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.*;
 
 
 /**
- * 
+ *
  * @author Vivek Bengre
- * 
- */ 
+ *
+ */
 
 @RestController
 public class UserController {
@@ -41,9 +41,25 @@ public class UserController {
         userRepository.save(user);
         return success;
     }
-// Finds a users profile by email and password
 
+    //roundtrip1 update account - aariv patel
+    @PutMapping("/users/{id}")
+    User updateUser(@PathVariable int id, @RequestBody User req){
+        User user = userRepository.findById(id);
+        if(user == null){
+            return null;
+        }
+        req.setId(id);
+        userRepository.save(req);
+        return userRepository.findById(id);
+    }
 
+    //Helper method to search for a user by email and password
+    private Optional<User> findUser(String username, String password){
+        return userRepository.findByUsernameAndPassword(username, password);
+    }
+
+    //Finds a users profile by username and password
     @GetMapping("/users/search")
     public ResponseEntity<User> getUserByUsernameAndPassword(
             @RequestParam String username,
@@ -53,4 +69,19 @@ public class UserController {
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.<User>notFound().build());
     }
+
+    //Deletes a users account by username and password
+    @DeleteMapping("/users")
+    public ResponseEntity<Void> deleteUser(@RequestParam String username, @RequestParam String password){
+        Optional<User> optional = findUser(username, password);
+
+        if(optional.isEmpty()){
+            return ResponseEntity.notFound().build();
+        }
+        User user = optional.get();
+        userRepository.delete(user);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
