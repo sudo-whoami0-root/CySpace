@@ -59,6 +59,11 @@
       <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
 
+    <!-- Email (JavaMailSender) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+    </dependency>
   </dependencies>
 
   <build>
@@ -69,6 +74,6 @@
       </plugin>
     </plugins>
   </build>
-  
+
 
 </project>
