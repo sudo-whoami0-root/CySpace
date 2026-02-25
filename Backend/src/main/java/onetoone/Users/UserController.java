@@ -89,6 +89,18 @@ public class UserController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+
+
+
+
+
+
+
+
+
+
     /*
     Methods to clear and repopulate database for testing
      */
@@ -149,13 +161,24 @@ public class UserController {
         u6.setEmail("janed@iastate.edu");
         u6.setPassword("password2");
 
+        User u7 = new User();
+        u7.setFirstName("Cy");
+        u7.setLastName("Cardinal");
+        u7.setUsername("CySpace");
+        u7.setEmail("cySpace123@gmail.com");
+        u7.setPassword("cyspacePassword321");
+
+
         userRepository.save(u1);
         userRepository.save(u2);
         userRepository.save(u3);
         userRepository.save(u4);
         userRepository.save(u5);
         userRepository.save(u6);
+        userRepository.save(u7);
 
         return ResponseEntity.ok(userRepository.findAll());
     }
+
+    // end of helper tools for db
 }
