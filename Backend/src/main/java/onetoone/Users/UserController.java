@@ -3,9 +3,12 @@ package onetoone.Users;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.persistence.EntityManager;
+
 
 
 /**
@@ -19,6 +22,9 @@ public class UserController {
 
     @Autowired
     UserRepository userRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
 
     private String success = "{\"message\":\"success\"}";
@@ -71,7 +77,7 @@ public class UserController {
     }
 
     //Deletes a users account by username and password
-    @DeleteMapping("/users")
+    @DeleteMapping("/allusers")
     public ResponseEntity<Void> deleteUser(@RequestParam String username, @RequestParam String password){
         Optional<User> optional = findUser(username, password);
 
@@ -87,10 +93,12 @@ public class UserController {
     Methods to clear and repopulate database for testing
      */
     // Deletes all users from Database
+    @Transactional
     @DeleteMapping("users/clear")
     public ResponseEntity<String> clearUsersTable(){
         userRepository.deleteAll();
-        return ResponseEntity.ok("User tables cleared");
+        entityManager.createNativeQuery("ALTER TABLE user AUTO_INCREMENT = 1").executeUpdate();
+        return ResponseEntity.ok("User tables cleared, auto increment reset");
     }
 
     // Clears tables and repopulates data base
