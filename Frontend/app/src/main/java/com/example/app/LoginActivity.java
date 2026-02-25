@@ -2,6 +2,7 @@ package com.example.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -46,16 +47,17 @@ public class LoginActivity extends AppCompatActivity {
                     response -> {
                         try {
                             int userId = response.getInt("id");
+                            Log.d("LOGIN", "userId saved: " + userId);
                             getSharedPreferences("auth", MODE_PRIVATE)
                                     .edit().putInt("userId", userId).apply();
                         } catch (Exception e) {
-                            e.printStackTrace();
+                            Log.e("LOGIN", "Failed to get id: " + e.getMessage());
                         }
                         Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, HomeActivity.class));
                     },
                     error -> {
-                        Toast.makeText(this, "Invalid username or password", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Error: " + error.toString(), Toast.LENGTH_LONG).show();
                     });
         });
 
