@@ -77,7 +77,7 @@ public class UserController {
     }
 
     //Deletes a users account by username and password
-    @DeleteMapping("/allusers")
+    @DeleteMapping("/users")
     public ResponseEntity<Void> deleteUser(@RequestParam String username, @RequestParam String password){
         Optional<User> optional = findUser(username, password);
 
