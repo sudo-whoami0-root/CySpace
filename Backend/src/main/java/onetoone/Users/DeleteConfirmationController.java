@@ -38,7 +38,7 @@ public class DeleteConfirmationController {
 
     @PostMapping("/users/delete/request")
     public ResponseEntity<String> requestDelete(@RequestParam String username) {
-        deleteTokenRepository.deleteByExpireSysoTime(System.currentTimeMillis()); // Deletes Expired Tokens from Data Base
+        deleteTokenRepository.deleteByExpireSysoTimeLessThan(System.currentTimeMillis()); // Deletes Expired Tokens from Data Base
 
 
 
@@ -55,10 +55,10 @@ public class DeleteConfirmationController {
         long expiresAtMs = System.currentTimeMillis() + (expirationTimeMinutes * 60L * 1000L);
 
         //Remove any tokens the user may have so only newest tokens
-        deleteTokenRepository.deleteByUserId(user.getId());
+        deleteTokenRepository.deleteByUser(user);
 
         // save the new token to Data Base
-        deleteTokenRepository.save(new DeleteToken(user.getId(), token, expiresAtMs));
+        deleteTokenRepository.save(new DeleteToken(user, token, expiresAtMs));
 
         // send confirmation email
         emailService.sendEmail(
@@ -90,15 +90,15 @@ public class DeleteConfirmationController {
 
         //Find the user associated to the token
 
-        Optional<User> userOpt = Optional.ofNullable(userRepository.findById(dt.getUserId()));
+       User user = dt.getUser();
         // check if user exists
-        if(userOpt.isEmpty())
+        if(user == null || userRepository.findById(user.getId()) == null)
         {
             deleteTokenRepository.delete(dt); // clear token
             return ResponseEntity.status(404).body("User not found");
         }
 
-        userRepository.delete(userOpt.get()); // delete user
+        userRepository.delete(user); // delete user
 
         deleteTokenRepository.delete(dt); // delete token
 
@@ -114,15 +114,9 @@ public class DeleteConfirmationController {
     // Generates a 6 digit string token, Creates a new token if a token is not unique, if it takes more than 10 attempts then throw an error
     private String generate6DigitUniqueToken() {
         String token;
-        int attempts = 0;
+
         do {
             token = generate6DigitToken();
-            attempts++;
-
-            if (attempts > 10) {
-                throw new RuntimeException("Could not generate a unique token, Took more than 10 attempts");
-            }
-
         } while (deleteTokenRepository.existsByToken(token));
         return token;
     }
