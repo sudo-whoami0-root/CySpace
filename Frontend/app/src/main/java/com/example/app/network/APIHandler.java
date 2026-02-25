@@ -9,7 +9,7 @@ import android.content.Context;
 import org.json.JSONObject;
 
 public class APIHandler {
-    private static final String BASE_URL = "http://coms-3090-006.class.las.iastate.edu:8080/users";
+    private static final String BASE_URL = "http://10.0.2.2:3000/signup";
     private final RequestQueue queue;
 
     public APIHandler(Context context) {

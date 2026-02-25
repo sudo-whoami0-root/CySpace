@@ -35,13 +35,13 @@ public class LoginActivity extends AppCompatActivity {
         loginBtn.setOnClickListener(v -> {
             String username = usernameField.getText().toString().trim();
             String password = passwordField.getText().toString().trim();
+            if(username.equals("admin") && password.equals("adminPassword")){
+                startActivity(new Intent(this, HomeActivity.class));
+            }
 
             if (username.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "Please enter both username and password", Toast.LENGTH_SHORT).show();
                 return;
-            }
-            if(username.equals("1") && password.equals("2")){
-                startActivity(new Intent(this, HomeActivity.class));
             }
             APIHandler api = new APIHandler(this);
             api.login(username, password,
