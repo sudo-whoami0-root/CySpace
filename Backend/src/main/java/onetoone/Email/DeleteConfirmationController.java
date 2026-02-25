@@ -1,7 +1,6 @@
-package onetoone.Users;
-import onetoone.Email.DeleteToken;
-import onetoone.Email.DeleteTokenRepository;
-import onetoone.Email.EmailService;
+package onetoone.Email;
+import onetoone.Users.User;
+import onetoone.Users.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
