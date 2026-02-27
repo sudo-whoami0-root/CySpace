@@ -40,4 +40,10 @@ public class APIHandler {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, BASE_URL + "/" + id, null, onSuccess, onError);
         queue.add(request);
     }
+    //FETCH
+    public void fetch(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = BASE_URL + "/" + id;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
 }

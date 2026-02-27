@@ -51,7 +51,7 @@
                 android:layout_width="300dp"
                 android:layout_height="50dp"
                 android:layout_gravity="center"
-                android:hint="Enter First Name Here"></EditText>
+                android:hint="Edit First Name Here"></EditText>
 
             <Space
                 android:layout_width="match_parent"
@@ -62,7 +62,7 @@
                 android:layout_width="300dp"
                 android:layout_height="50dp"
                 android:layout_gravity="center"
-                android:hint="Enter Last Name Here"></EditText>
+                android:hint="Edit Last Name Here"></EditText>
 
             <Space
                 android:layout_width="match_parent"
@@ -73,7 +73,7 @@
                 android:layout_width="300dp"
                 android:layout_height="50dp"
                 android:layout_gravity="center"
-                android:hint="Enter Username Here"></EditText>
+                android:hint="Edit Username Here"></EditText>
 
             <Space
                 android:layout_width="match_parent"
@@ -84,7 +84,7 @@
                 android:layout_width="300dp"
                 android:layout_height="50dp"
                 android:layout_gravity="center"
-                android:hint="Enter Email Here"></EditText>
+                android:hint="Edit Email Here"></EditText>
 
             <Space
                 android:layout_width="match_parent"
@@ -96,7 +96,7 @@
                 android:layout_height="48dp"
                 android:layout_gravity="center"
                 android:ems="10"
-                android:hint="Enter Password Here"
+                android:hint="Edit Password Here"
                 android:inputType="textPassword"
                 android:textSize="18sp" />
 
@@ -123,7 +123,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="Enter Major Here"
+                android:text="Edit Major Here"
                 android:textSize="18sp" />
 
             <Spinner

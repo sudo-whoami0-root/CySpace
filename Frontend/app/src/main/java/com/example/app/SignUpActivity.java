@@ -42,7 +42,7 @@ public class SignUpActivity extends AppCompatActivity {
     private int selectedDay;
     private int selectedMonth;
     private int selectedYear;
-    private static int index = 0;
+    public static int index = 0;
 
 
 
@@ -72,6 +72,7 @@ public class SignUpActivity extends AppCompatActivity {
         calendar.set(Calendar.MONTH, 0);
         calendar.set(Calendar.DAY_OF_MONTH, 1);
         calendarSelect.setDate(calendar.getTimeInMillis());
+        selectedYear = calendar.get(Calendar.YEAR);
 
         yearSelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -109,11 +110,16 @@ public class SignUpActivity extends AppCompatActivity {
         signupButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                Calendar checkDate = Calendar.getInstance();
+                int currentYear = checkDate.get(Calendar.YEAR);
                 if(!(confirmPassswordEditText.getText().toString().equals(passwordEditText.getText().toString()))){
                     Toast.makeText(getApplicationContext(), "Passwords Don't Match", Toast.LENGTH_LONG).show();
                 }
                 else if(firstnameEditText.getText().toString().trim().isEmpty() || lastnameEditText.getText().toString().trim().isEmpty() || passwordEditText.getText().toString().trim().isEmpty() || usernameEditText.getText().toString().trim().isEmpty() || emailEditText.getText().toString().trim().isEmpty() || major.trim().isEmpty()){
                     Toast.makeText(getApplicationContext(), "One Or More Fields Empty", Toast.LENGTH_LONG).show();
+                }
+                else if(currentYear - selectedYear < 16){
+                    Toast.makeText(getApplicationContext(), "Age Doesn't Meet App Requirements", Toast.LENGTH_LONG).show();
                 }
                 else {
                     JSONObject newUser = null;
