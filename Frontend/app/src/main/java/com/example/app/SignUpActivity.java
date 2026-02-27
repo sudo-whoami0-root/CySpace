@@ -42,6 +42,7 @@ public class SignUpActivity extends AppCompatActivity {
     private int selectedDay;
     private int selectedMonth;
     private int selectedYear;
+    private static int index = 0;
 
 
 
@@ -63,9 +64,9 @@ public class SignUpActivity extends AppCompatActivity {
         lastnameEditText = findViewById(R.id.signup_lastname_edt);
         emailEditText = findViewById(R.id.signup_email_edt);
         yearSelect = findViewById(R.id.yearSelection);
-        majorSelect = findViewById(R.id.majorSelection);
+        majorSelect = findViewById(R.id.signup_majorSelection);
         calendarSelect = findViewById(R.id.calendarView);
-        signupButton = findViewById(R.id.signup_button);
+        signupButton = findViewById(R.id.editButton);
         calendar = Calendar.getInstance();
         calendar.set(Calendar.YEAR, 2026);
         calendar.set(Calendar.MONTH, 0);
@@ -118,20 +119,14 @@ public class SignUpActivity extends AppCompatActivity {
                     JSONObject newUser = null;
                     try {
                         newUser = new JSONObject();
-                        JSONObject fullName = new JSONObject();
-                        fullName.put("firstName", firstnameEditText.getText().toString());
-                        fullName.put("lastName", lastnameEditText.getText().toString());
-                        newUser.put("fullName", fullName);
+                        newUser.put("id", index);
+                        newUser.put("firstName", firstnameEditText.getText().toString());
+                        newUser.put("lastName", lastnameEditText.getText().toString());
                         newUser.put("username", usernameEditText.getText().toString());
                         newUser.put("email", emailEditText.getText().toString());
                         newUser.put("password", passwordEditText.getText().toString());
-                        JSONObject birthDate = new JSONObject();
-                        birthDate.put("day", selectedDay);
-                        birthDate.put("month", selectedMonth);
-                        birthDate.put("year", selectedYear);
-                        newUser.put("birthDate", birthDate);
                         newUser.put("major", major);
-
+                        index++;
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
