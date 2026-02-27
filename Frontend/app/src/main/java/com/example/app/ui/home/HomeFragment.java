@@ -46,8 +46,13 @@ public class HomeFragment extends Fragment {
                     .setTitle("Delete Account")
                     .setMessage("Are you sure you want to delete your account?")
                     .setPositiveButton("Yes", (dialog, which) -> {
+                        String username = requireActivity().getSharedPreferences("auth", requireActivity().MODE_PRIVATE)
+                                .getString("username", "");
+                        String password = requireActivity().getSharedPreferences("auth", requireActivity().MODE_PRIVATE)
+                                .getString("password", "");
+
                         APIHandler api = new APIHandler(requireContext());
-                        api.delete(userId,
+                        api.deleteByCredentials(username, password,
                                 response -> {
                                     Toast.makeText(requireContext(), "Account deleted", Toast.LENGTH_SHORT).show();
                                     startActivity(new Intent(requireContext(), MainActivity.class));

@@ -4,6 +4,7 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import android.content.Context;
 import org.json.JSONObject;
@@ -44,6 +45,13 @@ public class APIHandler {
     public void fetch(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = BASE_URL + "/" + id;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    //DELETE by credentials
+    public void deleteByCredentials(String username, String password, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = BASE_URL + "?username=" + username + "&password=" + password;
+        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
         queue.add(request);
     }
 }
