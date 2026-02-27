@@ -18,10 +18,12 @@ import com.example.app.MainActivity;
 import com.example.app.R;
 import com.example.app.databinding.FragmentHomeBinding;
 import com.example.app.network.APIHandler;
+import com.example.app.EditActivity;
 
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
+    private Button editButton;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -38,6 +40,7 @@ public class HomeFragment extends Fragment {
                 .getInt("userId", -1);
 
         Button deleteBtn = root.findViewById(R.id.deleteAcctBtn);
+        editButton = root.findViewById(R.id.editAcctbtn);
         deleteBtn.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Delete Account")
@@ -55,6 +58,16 @@ public class HomeFragment extends Fragment {
                     })
                     .setNegativeButton("Cancel", null)
                     .show();
+        });
+
+        editButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                /* when login button is pressed, use intent to switch to Login Activity */
+                Intent intent = new Intent(requireContext(), EditActivity.class);
+                startActivity(intent);
+            }
         });
 
         return root;
