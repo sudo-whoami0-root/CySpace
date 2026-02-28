@@ -54,4 +54,11 @@ public class APIHandler {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
         queue.add(request);
     }
+
+    //DELETE by credentials
+    public void deleteByCredentials(String username, String password, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = BASE_URL + "?username=" + username + "&password=" + password;
+        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
+        queue.add(request);
+    }
 }
