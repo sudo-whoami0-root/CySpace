@@ -42,7 +42,6 @@ public class SignUpActivity extends AppCompatActivity {
     private int selectedDay;
     private int selectedMonth;
     private int selectedYear;
-    public static int index = 0;
 
 
 
@@ -125,14 +124,12 @@ public class SignUpActivity extends AppCompatActivity {
                     JSONObject newUser = null;
                     try {
                         newUser = new JSONObject();
-                        newUser.put("id", index);
                         newUser.put("firstName", firstnameEditText.getText().toString());
                         newUser.put("lastName", lastnameEditText.getText().toString());
                         newUser.put("username", usernameEditText.getText().toString());
                         newUser.put("email", emailEditText.getText().toString());
                         newUser.put("password", passwordEditText.getText().toString());
                         newUser.put("major", major);
-                        index++;
                     } catch (Exception e) {
                         e.printStackTrace();
                     }

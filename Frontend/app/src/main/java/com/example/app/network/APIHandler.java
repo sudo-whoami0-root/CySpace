@@ -19,7 +19,7 @@ public class APIHandler {
 
     //CREATE
     public void create(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, BASE_URL + "/", body, onSuccess, onError);
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, BASE_URL, body, onSuccess, onError);
         queue.add(request);
     }
 
