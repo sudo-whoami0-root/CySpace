@@ -49,9 +49,15 @@ public class LoginActivity extends AppCompatActivity {
                     response -> {
                         try {
                             int userId = response.getInt("id");
+                            String savedUsername = response.getString("username");
+                            String savedPassword = response.getString("password");
                             Log.d("LOGIN", "userId saved: " + userId);
                             getSharedPreferences("auth", MODE_PRIVATE)
-                                    .edit().putInt("userId", userId).apply();
+                                    .edit()
+                                    .putInt("userId", userId)
+                                    .putString("username", savedUsername)
+                                    .putString("password", savedPassword)
+                                    .apply();
                         } catch (Exception e) {
                             Log.e("LOGIN", "Failed to get id: " + e.getMessage());
                         }
