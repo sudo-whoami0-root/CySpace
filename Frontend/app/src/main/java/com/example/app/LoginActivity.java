@@ -36,9 +36,6 @@ public class LoginActivity extends AppCompatActivity {
         loginBtn.setOnClickListener(v -> {
             String username = usernameField.getText().toString().trim();
             String password = passwordField.getText().toString().trim();
-            if(username.equals("admin") && password.equals("adminPassword")){
-                startActivity(new Intent(this, HomeActivity.class));
-            }
 
             if (username.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "Please enter both username and password", Toast.LENGTH_SHORT).show();
@@ -57,6 +54,9 @@ public class LoginActivity extends AppCompatActivity {
                                     .putInt("userId", userId)
                                     .putString("username", savedUsername)
                                     .putString("password", savedPassword)
+                                    .putString("firstName", response.getString("firstName"))
+                                    .putString("lastName", response.getString("lastName"))
+                                    .putString("email", response.getString("email"))
                                     .apply();
                         } catch (Exception e) {
                             Log.e("LOGIN", "Failed to get id: " + e.getMessage());

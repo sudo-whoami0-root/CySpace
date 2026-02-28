@@ -1,6 +1,7 @@
 package com.example.app;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
@@ -30,8 +31,8 @@ public class EditActivity extends AppCompatActivity {
     private EditText emailEditText;
     private Spinner majorSelect;
     private Button editButton;
-    private JSONObject currentAccount;
     private String major;
+    private int id;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -53,31 +54,20 @@ public class EditActivity extends AppCompatActivity {
         editButton = findViewById(R.id.editButton);
         ArrayAdapter<String> adapter = (ArrayAdapter<String>) majorSelect.getAdapter();
         APIHandler api = new APIHandler(getApplicationContext());
-        api.fetch(SignUpActivity.index - 1,
-                new Response.Listener<JSONObject>() {
-                    @Override
-                    public void onResponse(JSONObject response) {
-                        currentAccount = response;
-                        try{
-                            usernameEditText.setText(currentAccount.getString("username"));
-                            passwordEditText.setText(currentAccount.getString("password"));
-                            emailEditText.setText(currentAccount.getString("email"));
-                            firstnameEditText.setText(currentAccount.getString("firstName"));
-                            lastnameEditText.setText(currentAccount.getString("lastName"));
-                            int spinnerPosition = adapter.getPosition(currentAccount.getString("major"));
-                            majorSelect.setSelection(spinnerPosition);
-                        } catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e("MockoonTest", "Error: " + error.toString());
-                    }
-                }
-        );
+        SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
+
+        try{
+            usernameEditText.setText(prefs.getString("username", ""));
+            passwordEditText.setText(prefs.getString("password", ""));
+            emailEditText.setText(prefs.getString("email", ""));
+            firstnameEditText.setText(prefs.getString("firstName", ""));
+            lastnameEditText.setText(prefs.getString("lastName", ""));
+            int spinnerPosition = adapter.getPosition(prefs.getString("major", ""));
+            majorSelect.setSelection(spinnerPosition);
+            id = prefs.getInt("userId", -1);
+        } catch (Exception e){
+            e.printStackTrace();
+        }
 
         majorSelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -101,7 +91,6 @@ public class EditActivity extends AppCompatActivity {
                     JSONObject editUser = null;
                     try {
                         editUser = new JSONObject();
-                        editUser.put("id", SignUpActivity.index - 1);
                         editUser.put("firstName", firstnameEditText.getText().toString());
                         editUser.put("lastName", lastnameEditText.getText().toString());
                         editUser.put("username", usernameEditText.getText().toString());
@@ -112,7 +101,7 @@ public class EditActivity extends AppCompatActivity {
                         e.printStackTrace();
                     }
                     APIHandler api = new APIHandler(getApplicationContext());
-                    api.update(SignUpActivity.index - 1, editUser,
+                    api.update(id, editUser,
                             new Response.Listener<JSONObject>() {
                                 @Override
                                 public void onResponse(JSONObject response) {
