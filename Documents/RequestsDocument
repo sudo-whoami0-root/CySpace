@@ -1,0 +1,244 @@
+Users
+Get all users
+
+Method: GET
+
+Path: /users
+
+Query params: none
+
+Body: none
+
+Example request:
+
+GET http://localhost:8080/users
+
+Responses:
+
+200 OK → JSON array of users
+
+[
+  {
+    "id": 49,
+    "firstName": "Cy",
+    "lastName": "Cardinal",
+    "username": "CySpace",
+    "email": "cySpace123@gmail.com",
+    "password": "cyspacePassword321"
+  }
+]
+Get user by id
+
+Method: GET
+
+Path: /users/{id}
+
+Path params:
+
+id (number)
+
+Body: none
+
+Example request:
+
+GET http://localhost:8080/users/49
+
+Responses:
+
+200 OK → JSON user object (or null depending on backend behavior if not found)
+
+Create user
+
+Method: POST
+
+Path: /users
+
+Query params: none
+
+Body: JSON user object
+
+Example request:
+
+POST http://localhost:8080/users
+
+Body:
+
+{
+  "firstName": "Cy",
+  "lastName": "Cardinal",
+  "username": "CySpace",
+  "email": "cySpace123@gmail.com",
+  "password": "cyspacePassword321"
+}
+
+Responses:
+
+200 OK → {"message":"success"}
+
+200 OK → {"message":"failure"} (if request body user is null)
+
+Update user by id
+
+Method: PUT
+
+Path: /users/{id}
+
+Path params:
+
+id (number)
+
+Body: JSON user object (fields to store)
+
+Example request:
+
+PUT http://localhost:8080/users/49
+
+Body:
+
+{
+  "firstName": "Cy",
+  "lastName": "Cardinal",
+  "username": "CySpace",
+  "email": "cySpace123@gmail.com",
+  "password": "newPassword"
+}
+
+Responses:
+
+200 OK → JSON updated user object
+
+200 OK → null (if user id not found)
+
+Search user by username + password (login-like lookup)
+
+Method: GET
+
+Path: /users/search
+
+Query params:
+
+username (string)
+
+password (string)
+
+Body: none
+
+Example request:
+
+GET http://localhost:8080/users/search?username=CySpace&password=cyspacePassword321
+
+Responses:
+
+200 OK → JSON user object
+
+404 Not Found → empty body
+
+Delete user by username + password
+
+Method: DELETE
+
+Path: /users
+
+Query params:
+
+username (string)
+
+password (string)
+
+Body: none
+
+Example request:
+
+DELETE http://localhost:8080/users?username=CySpace&password=cyspacePassword321
+
+Responses:
+
+204 No Content → success
+
+404 Not Found → user not found / credentials incorrect
+
+Testing Utilities
+Clear all users and reset auto-increment
+
+Method: DELETE
+
+Path: users/clear (note: no leading slash in backend mapping, but call it as below)
+
+Query params: none
+
+Body: none
+
+Example request:
+
+DELETE http://localhost:8080/users/clear
+
+Responses:
+
+200 OK → "User tables cleared, auto increment reset"
+
+Repopulate database with seed users
+
+Method: POST
+
+Path: /users/repopulate
+
+Query params: none
+
+Body: none
+
+Example request:
+
+POST http://localhost:8080/users/repopulate
+
+Responses:
+
+200 OK → JSON array of all users after seeding
+
+Delete Account 2FA (Email Confirmation)
+Request deletion (send confirmation code email)
+
+Method: POST
+
+Path: /users/delete/request
+
+Query params:
+
+username (string)
+
+Body: none
+
+Example request:
+
+POST http://localhost:8080/users/delete/request?username=CySpace
+
+Responses:
+
+200 OK → "Confirmation email sent"
+
+404 Not Found → "User not found"
+
+Confirm deletion (submit token to delete account)
+
+Method: POST
+
+Path: /users/delete/confirm
+
+Query params:
+
+token (string; 6 digits)
+
+Body: none
+
+Example request:
+
+POST http://localhost:8080/users/delete/confirm?token=123456
+
+Responses:
+
+200 OK → "User Deleted"
+
+400 Bad Request → "Invalid Token"
+
+401 Unauthorized → "Token has expired"
+
+404 Not Found → "User not found"
