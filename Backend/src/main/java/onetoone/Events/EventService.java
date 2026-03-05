@@ -23,7 +23,7 @@ public class EventService {
 
     //lists event by respective id in db
     public Events getEventByID(long id){
-        return eventsRepository.findByEvent_id(id);
+        return eventsRepository.findByEventId(id);
     }
 
     //creates event (post)
@@ -39,7 +39,7 @@ public class EventService {
 
     //update event (put)
     public Events updateEvent(long id, Events ev){
-        Events event = eventsRepository.findByEvent_id(id);
+        Events event = eventsRepository.findByEventId(id);
         if(event == null){
             return null;
         }
@@ -48,14 +48,14 @@ public class EventService {
             return null;
         }
 
-        ev.setEvent_id(id);
+        ev.setEventId(id);
         eventsRepository.save(ev);
-        return eventsRepository.findByEvent_id(id);
+        return eventsRepository.findByEventId(id);
     }
 
     //delete event (del)
     public String deleteEvent(long id){
-        Events event = eventsRepository.findByEvent_id(id);
+        Events event = eventsRepository.findByEventId(id);
         if(event == null){
             return "This event does not exist, try another ID";
         }
@@ -81,7 +81,7 @@ public class EventService {
 
     // add users to the attending list
     public String addAttendees(long eventId, int userId){
-        Events event = eventsRepository.findByEvent_id(eventId);
+        Events event = eventsRepository.findByEventId(eventId);
         if(event == null){
             return "Event does not exist, try another event";
         }
@@ -100,7 +100,7 @@ public class EventService {
 
     //removes attendee
     public String removeAttendee(long eventId, int userId){
-        Events event = eventsRepository.findByEvent_id(eventId);
+        Events event = eventsRepository.findByEventId(eventId);
         if(event == null){
             return "Event does not exist, try another event";
         }

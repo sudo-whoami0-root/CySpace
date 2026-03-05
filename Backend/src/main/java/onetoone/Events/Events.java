@@ -12,7 +12,8 @@ import java.util.List;
 public class Events {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long event_id;
+    @Column(name = "event_id")
+    private long eventId;
 
     @Column(nullable = false)
     private String title;
@@ -66,12 +67,12 @@ public class Events {
 
 
 
-    public long getEvent_id(){
-        return event_id;
+    public long getEventId(){
+        return eventId;
     }
 
-    public void setEvent_id(long id){
-        this.event_id = id;
+    public void setEventId(long id){
+        this.eventId = id;
     }
 
     public String getTitle(){

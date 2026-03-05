@@ -7,8 +7,7 @@ import java.util.Optional;
 
 
 public interface EventsRepository extends JpaRepository<Events, Long> {
-    //finds the event by its ID number
-    Events findByEvent_id(long id);
+    Events findByEventId(long id);
 
     List<Events> findByCategory(Category cat);
     List<Events> findByTitleContainingIgnoreCase(String title);
