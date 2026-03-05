@@ -23,7 +23,7 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Header row with + button -->
+            <!-- Header row with buttons -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -71,18 +71,43 @@
                         android:lineSpacingMultiplier="0.9" />
                 </FrameLayout>
 
-                <!-- + Create button -->
-                <TextView
-                    android:id="@+id/btnCreateEvent"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                <!-- Buttons row -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="end|center_vertical"
-                    android:background="@drawable/bg_tab_social_active"
-                    android:gravity="center"
-                    android:text="+"
-                    android:textColor="@color/black"
-                    android:textSize="24sp"
-                    android:textStyle="bold" />
+                    android:orientation="horizontal">
+
+                    <!-- RSVP envelope button -->
+                    <FrameLayout
+                        android:id="@+id/btnViewAttending"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_tab_academic_active">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_rsvp_envelope" />
+                    </FrameLayout>
+
+                    <View
+                        android:layout_width="8dp"
+                        android:layout_height="0dp" />
+
+                    <!-- + Create button -->
+                    <TextView
+                        android:id="@+id/btnCreateEvent"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/bg_tab_social_active"
+                        android:gravity="center"
+                        android:text="+"
+                        android:textColor="@color/black"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </FrameLayout>
 
             <TextView

@@ -18,22 +18,36 @@ import androidx.fragment.app.DialogFragment;
 import com.example.app.R;
 import com.example.app.model.Event;
 
-public class RsvpDialogFragment extends DialogFragment {
+public class EventsRsvpDialogFragment extends DialogFragment {
 
+    private static final String ARG_ID = "id";
     private static final String ARG_TITLE = "title";
     private static final String ARG_DESC = "description";
     private static final String ARG_DATE = "date";
     private static final String ARG_TIME = "time";
     private static final String ARG_LOCATION = "location";
+    private static final String ARG_CATEGORY = "category";
 
-    public static RsvpDialogFragment newInstance(Event event) {
-        RsvpDialogFragment frag = new RsvpDialogFragment();
+    public interface OnRsvpConfirmedListener {
+        void onRsvpConfirmed(Event event);
+    }
+
+    private OnRsvpConfirmedListener rsvpListener;
+
+    public void setOnRsvpConfirmedListener(OnRsvpConfirmedListener listener) {
+        this.rsvpListener = listener;
+    }
+
+    public static EventsRsvpDialogFragment newInstance(Event event) {
+        EventsRsvpDialogFragment frag = new EventsRsvpDialogFragment();
         Bundle args = new Bundle();
+        args.putString(ARG_ID, event.getId());
         args.putString(ARG_TITLE, event.getTitle());
         args.putString(ARG_DESC, event.getDescription());
         args.putString(ARG_DATE, event.getDate());
         args.putString(ARG_TIME, event.getTime());
         args.putString(ARG_LOCATION, event.getLocation());
+        args.putString(ARG_CATEGORY, event.getCategory());
         frag.setArguments(args);
         return frag;
     }
@@ -59,11 +73,13 @@ public class RsvpDialogFragment extends DialogFragment {
         Bundle args = getArguments();
         if (args == null) { dismiss(); return; }
 
+        String id = args.getString(ARG_ID, "");
         String title = args.getString(ARG_TITLE, "");
         String desc = args.getString(ARG_DESC, "");
         String date = args.getString(ARG_DATE, "");
         String time = args.getString(ARG_TIME, "");
         String location = args.getString(ARG_LOCATION, "");
+        String category = args.getString(ARG_CATEGORY, "");
 
         LinearLayout detailView = view.findViewById(R.id.detailView);
         LinearLayout successView = view.findViewById(R.id.successView);
@@ -92,6 +108,12 @@ public class RsvpDialogFragment extends DialogFragment {
         view.setOnClickListener(v -> dismiss());
 
         btnLockIn.setOnClickListener(v -> {
+            // Notify fragment
+            if (rsvpListener != null) {
+                Event event = new Event(id, title, desc, date, time, location, 0, category);
+                rsvpListener.onRsvpConfirmed(event);
+            }
+
             detailView.setVisibility(View.GONE);
             successView.setVisibility(View.VISIBLE);
 

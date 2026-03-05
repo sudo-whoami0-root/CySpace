@@ -7,19 +7,16 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
 import com.example.app.model.Event;
 import com.example.app.model.EventData;
-import com.example.app.ui.events.RsvpDialogFragment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +27,7 @@ public class EventsFragment extends Fragment {
     private String selectedTab = "academic";
     private String searchQuery = "";
     private final List<Event> userEvents = new ArrayList<>();
+    private final List<Event> attendingEvents = new ArrayList<>();
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -42,19 +40,6 @@ public class EventsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Create event button
-        binding.btnCreateEvent.setOnClickListener(v -> {
-            EventsCreateDialogFragment dialog = new EventsCreateDialogFragment();
-            dialog.setOnEventCreatedListener(event -> {
-                userEvents.add(event);
-                refreshEvents();
-            });
-            dialog.show(getParentFragmentManager(), "create");
-        });
-
-
-
-        // Tab clicks
         binding.tabAcademic.setOnClickListener(v -> {
             selectedTab = "academic";
             updateTabs();
@@ -67,7 +52,6 @@ public class EventsFragment extends Fragment {
             refreshEvents();
         });
 
-        // Search
         binding.searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
@@ -75,6 +59,24 @@ public class EventsFragment extends Fragment {
                 refreshEvents();
             }
             @Override public void afterTextChanged(Editable s) {}
+        });
+
+        binding.btnCreateEvent.setOnClickListener(v -> {
+            EventsCreateDialogFragment dialog = new EventsCreateDialogFragment();
+            dialog.setOnEventCreatedListener(event -> {
+                userEvents.add(event);
+                refreshEvents();
+            });
+            dialog.show(getParentFragmentManager(), "create");
+        });
+
+        binding.btnViewAttending.setOnClickListener(v -> {
+            EventsAttendingDialogFragment dialog = new EventsAttendingDialogFragment();
+            dialog.setAttendingEvents(attendingEvents);
+            dialog.setOnRsvpRemovedListener(eventId -> {
+                attendingEvents.removeIf(e -> e.getId().equals(eventId));
+            });
+            dialog.show(getParentFragmentManager(), "attending");
         });
 
         updateTabs();
@@ -128,11 +130,23 @@ public class EventsFragment extends Fragment {
         time.setText(event.getTime());
 
         card.setOnClickListener(v -> {
-            RsvpDialogFragment.newInstance(event)
-                    .show(getParentFragmentManager(), "rsvp");
+            EventsRsvpDialogFragment dialog = EventsRsvpDialogFragment.newInstance(event);
+            dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
+                if (!isAlreadyAttending(confirmedEvent.getId())) {
+                    attendingEvents.add(confirmedEvent);
+                }
+            });
+            dialog.show(getParentFragmentManager(), "rsvp");
         });
 
         binding.eventsContainer.addView(card);
+    }
+
+    private boolean isAlreadyAttending(String eventId) {
+        for (Event e : attendingEvents) {
+            if (e.getId().equals(eventId)) return true;
+        }
+        return false;
     }
 
     @Override
