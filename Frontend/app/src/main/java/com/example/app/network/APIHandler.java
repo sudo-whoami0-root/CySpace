@@ -17,6 +17,8 @@ public class APIHandler {
         queue = Volley.newRequestQueue(context);
     }
 
+    /* ACCOUNT API HANDLING */
+
     //CREATE
     public void create(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, BASE_URL, body, onSuccess, onError);
@@ -52,6 +54,33 @@ public class APIHandler {
     public void fetch(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = BASE_URL + "/" + id;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    /* EVENTS API HANDLING */
+
+    public void getEvents(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, AppConfig.EVENTS_URL, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void createEvent(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void deleteEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void rsvpToEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void removeRsvp(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
         queue.add(request);
     }
 }
