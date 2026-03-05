@@ -1,33 +1,119 @@
 package com.example.app.ui.events;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 
+import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
-import com.example.app.databinding.FragmentHomeBinding;
+import com.example.app.model.Event;
+import com.example.app.model.EventData;
 
 public class EventsFragment extends Fragment {
 
     private FragmentEventsBinding binding;
+    private String selectedTab = "academic";
+    private String searchQuery = "";
 
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        EventsViewModel eventsViewModel =
-                new ViewModelProvider(this).get(EventsViewModel.class);
-
         binding = FragmentEventsBinding.inflate(inflater, container, false);
-        View root = binding.getRoot();
+        return binding.getRoot();
+    }
 
-        final TextView textView = binding.textEvents;
-        eventsViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
-        return root;
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // Tab clicks
+        binding.tabAcademic.setOnClickListener(v -> {
+            selectedTab = "academic";
+            updateTabs();
+            refreshEvents();
+        });
+
+        binding.tabSocial.setOnClickListener(v -> {
+            selectedTab = "social";
+            updateTabs();
+            refreshEvents();
+        });
+
+        // Search
+        binding.searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
+                searchQuery = s.toString();
+                refreshEvents();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        updateTabs();
+        refreshEvents();
+    }
+
+    private void updateTabs() {
+        if (selectedTab.equals("academic")) {
+            binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);
+            binding.tabAcademic.setTextColor(Color.WHITE);
+            binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);
+            binding.tabSocial.setTextColor(Color.BLACK);
+        } else {
+            binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);
+            binding.tabSocial.setTextColor(Color.BLACK);
+            binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);
+            binding.tabAcademic.setTextColor(Color.BLACK);
+        }
+    }
+
+    private void refreshEvents() {
+        binding.eventsContainer.removeAllViews();
+        String query = searchQuery.toLowerCase().trim();
+
+        for (Event event : EventData.getMockEvents()) {
+            if (!event.getCategory().equals(selectedTab)) continue;
+            if (!query.isEmpty()) {
+                boolean matchesTitle = event.getTitle().toLowerCase().contains(query);
+                boolean matchesDesc = event.getDescription().toLowerCase().contains(query);
+                if (!matchesTitle && !matchesDesc) continue;
+            }
+            addEventCard(event);
+        }
+    }
+
+    private void addEventCard(Event event) {
+        View card = LayoutInflater.from(requireContext())
+                .inflate(R.layout.item_event_card, binding.eventsContainer, false);
+
+        TextView title = card.findViewById(R.id.eventTitle);
+        TextView desc = card.findViewById(R.id.eventDescription);
+        TextView date = card.findViewById(R.id.eventDate);
+        TextView time = card.findViewById(R.id.eventTime);
+
+        title.setText(event.getTitle());
+        desc.setText(event.getDescription());
+        date.setText(event.getDate());
+        time.setText(event.getTime());
+
+        card.setOnClickListener(v -> {
+            // TODO: open RSVP dialog
+            // RsvpDialogFragment.newInstance(event)
+            //     .show(getParentFragmentManager(), "rsvp");
+        });
+
+        binding.eventsContainer.addView(card);
     }
 
     @Override
