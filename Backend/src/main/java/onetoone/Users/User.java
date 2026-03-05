@@ -100,5 +100,13 @@ public class User {
     public String getPassword(){return password;}
 
     public void setPassword(String password){this.password = password;}
+
+    public List<Events> getEvents(){
+        return events;
+    }
+
+    public void setEvents(List<Events> events){
+        this.events = events;
+    }
     
 }

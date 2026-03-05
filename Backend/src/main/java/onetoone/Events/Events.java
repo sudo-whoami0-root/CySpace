@@ -39,6 +39,9 @@ public class Events {
     @Column(nullable = false)
     private int attending;
 
+    @Column(nullable = false)
+    private Category category;
+
     @ManyToMany
     @JoinTable(
             name = "event_attendees",
@@ -47,7 +50,7 @@ public class Events {
     )
     private List<User> attendees = new ArrayList<>();
 
-    public Events(String title, String description, String date, String location, Visibility visibility,String time, String creator, int attending){
+    public Events(String title, String description, String date, String location, Visibility visibility,String time, String creator, int attending, Category category){
         this.title = title;
         this.description = description;
         this.date = date;
@@ -56,6 +59,7 @@ public class Events {
         this.creator = creator;
         this.attending = attending;
         this.time = time;
+        this.category = category;
     }
 
     public Events(){}
@@ -64,6 +68,10 @@ public class Events {
 
     public long getEvent_id(){
         return event_id;
+    }
+
+    public void setEvent_id(long id){
+        this.event_id = id;
     }
 
     public String getTitle(){
@@ -136,6 +144,14 @@ public class Events {
 
     public void setAttendees(List<User> attendees){
         this.attendees = attendees;
+    }
+
+    public Category getCategory(){
+        return category;
+    }
+
+    public void setCategory(Category cat){
+        this.category = cat;
     }
 
 
