@@ -19,12 +19,17 @@ import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
 import com.example.app.model.Event;
 import com.example.app.model.EventData;
+import com.example.app.ui.events.RsvpDialogFragment;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class EventsFragment extends Fragment {
 
     private FragmentEventsBinding binding;
     private String selectedTab = "academic";
     private String searchQuery = "";
+    private final List<Event> userEvents = new ArrayList<>();
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -36,6 +41,18 @@ public class EventsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Create event button
+        binding.btnCreateEvent.setOnClickListener(v -> {
+            EventsCreateDialogFragment dialog = new EventsCreateDialogFragment();
+            dialog.setOnEventCreatedListener(event -> {
+                userEvents.add(event);
+                refreshEvents();
+            });
+            dialog.show(getParentFragmentManager(), "create");
+        });
+
+
 
         // Tab clicks
         binding.tabAcademic.setOnClickListener(v -> {
@@ -82,7 +99,10 @@ public class EventsFragment extends Fragment {
         binding.eventsContainer.removeAllViews();
         String query = searchQuery.toLowerCase().trim();
 
-        for (Event event : EventData.getMockEvents()) {
+        List<Event> allEvents = new ArrayList<>(EventData.getMockEvents());
+        allEvents.addAll(userEvents);
+
+        for (Event event : allEvents) {
             if (!event.getCategory().equals(selectedTab)) continue;
             if (!query.isEmpty()) {
                 boolean matchesTitle = event.getTitle().toLowerCase().contains(query);
@@ -95,7 +115,7 @@ public class EventsFragment extends Fragment {
 
     private void addEventCard(Event event) {
         View card = LayoutInflater.from(requireContext())
-                .inflate(R.layout.item_event_card, binding.eventsContainer, false);
+                .inflate(R.layout.events_item_card, binding.eventsContainer, false);
 
         TextView title = card.findViewById(R.id.eventTitle);
         TextView desc = card.findViewById(R.id.eventDescription);
@@ -108,9 +128,8 @@ public class EventsFragment extends Fragment {
         time.setText(event.getTime());
 
         card.setOnClickListener(v -> {
-            // TODO: open RSVP dialog
-            // RsvpDialogFragment.newInstance(event)
-            //     .show(getParentFragmentManager(), "rsvp");
+            RsvpDialogFragment.newInstance(event)
+                    .show(getParentFragmentManager(), "rsvp");
         });
 
         binding.eventsContainer.addView(card);

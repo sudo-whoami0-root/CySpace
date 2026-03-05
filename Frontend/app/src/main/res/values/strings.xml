@@ -239,4 +239,21 @@
     <string name="events_card_hint">Click to view details &amp; RSVP</string>
     <string name="events_search_hint">SEARCH EVENTS...</string>
 
+    <!--Events RSVP Banner-->
+    <string name="events_preview_label">EVENT PREVIEW</string>
+    <string name="events_lock_in">LOCK IT IN </string>
+    <string name="events_close">CLOSE</string>
+    <string name="events_seat_saved">SEAT SAVED!</string>
+    <string name="events_see_you_at">BE THERE OR BE SQUARE!</string>
+
+    <!--Events Create Banner -->
+    <string name="events_create_title">CREATE EVENT</string>
+    <string name="events_hint_title">Event title…</string>
+    <string name="events_hint_description">Description…</string>
+    <string name="events_hint_date">Date (e.g. March 15, 2026)…</string>
+    <string name="events_hint_time">Time (e.g. 2:00 PM - 5:00 PM)…</string>
+    <string name="events_hint_location">Location…</string>
+    <string name="events_post">POST IT</string>
+    <string name="events_cancel">CANCEL</string>
+
 </resources>

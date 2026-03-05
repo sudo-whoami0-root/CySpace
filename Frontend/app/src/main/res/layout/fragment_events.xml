@@ -23,17 +23,67 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- ══════ HEADER ══════ -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/events_header"
-                android:textAllCaps="true"
-                android:textColor="@color/black"
-                android:textSize="28sp"
-                android:textStyle="bold|italic"
-                android:letterSpacing="-0.04"
-                android:lineSpacingMultiplier="0.9" />
+            <!-- Header row with + button -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <!-- Stacked text shadow header -->
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/events_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/isu_gold"
+                        android:textSize="28sp"
+                        android:textStyle="bold|italic"
+                        android:letterSpacing="-0.04"
+                        android:lineSpacingMultiplier="0.9" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/events_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/CycloneRed"
+                        android:textSize="28sp"
+                        android:textStyle="bold|italic"
+                        android:letterSpacing="-0.04"
+                        android:lineSpacingMultiplier="0.9" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/events_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/black"
+                        android:textSize="28sp"
+                        android:textStyle="bold|italic"
+                        android:letterSpacing="-0.04"
+                        android:lineSpacingMultiplier="0.9" />
+                </FrameLayout>
+
+                <!-- + Create button -->
+                <TextView
+                    android:id="@+id/btnCreateEvent"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="@drawable/bg_tab_social_active"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="@color/black"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -48,7 +98,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <!-- ══════ SEARCH BAR ══════ -->
+            <!-- ====== SEARCH BAR ====== -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -81,7 +131,7 @@
                     android:singleLine="true" />
             </FrameLayout>
 
-            <!-- ══════ TABS ══════ -->
+            <!-- ====== TABS ====== -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -123,12 +173,13 @@
                     android:letterSpacing="0.05" />
             </LinearLayout>
 
-            <!-- ══════ EVENT CARDS CONTAINER ══════ -->
+            <!-- ====== EVENT CARDS CONTAINER ====== -->
             <LinearLayout
                 android:id="@+id/eventsContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:clipChildren="false"
                 android:orientation="vertical" />
 
             <Space
