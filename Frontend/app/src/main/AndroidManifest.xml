@@ -39,6 +39,9 @@
         <activity
             android:name=".DeleteActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.organizations.OrganizationsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -23,11 +23,13 @@ import com.example.app.R;
 import com.example.app.databinding.FragmentHomeBinding;
 import com.example.app.network.APIHandler;
 import com.example.app.EditActivity;
+import com.example.app.ui.organizations.OrganizationsActivity;
 
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
     private Button editButton;
+    private Button organizationsButton;
     private String username;
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -44,6 +46,7 @@ public class HomeFragment extends Fragment {
                 .getInt("userId", -1);
         Button deleteBtn = root.findViewById(R.id.deleteAcctBtn);
         editButton = root.findViewById(R.id.editAcctbtn);
+        organizationsButton = root.findViewById(R.id.organizationsBtn);
         APIHandler api = new APIHandler(getContext());
         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", requireActivity().MODE_PRIVATE);
         username = prefs.getString("username", "");
@@ -61,10 +64,14 @@ public class HomeFragment extends Fragment {
                         new Response.ErrorListener() {
                             @Override
                             public void onErrorResponse(VolleyError error) {
-                                    if (error.networkResponse != null) {
-                                        String body = new String(error.networkResponse.data);
-                                        Log.e("SERVER_ERROR", body);
-                                    }
+                                Log.e("VOLLEY", "Error class: " + error.getClass().getSimpleName());
+
+                                if (error.networkResponse != null) {
+                                    Log.e("VOLLEY", "Status code: " + error.networkResponse.statusCode);
+                                    Log.e("VOLLEY", "Body: " + new String(error.networkResponse.data));
+                                } else {
+                                    Log.e("VOLLEY", "No network response (timeout or connection issue)");
+                                }
                             }
 
                         }
@@ -76,8 +83,15 @@ public class HomeFragment extends Fragment {
             @Override
             public void onClick(View v) {
 
-                /* when login button is pressed, use intent to switch to Login Activity */
+                /* when editAccount button is pressed, use intent to switch to Edit Activity */
                 Intent intent = new Intent(requireContext(), EditActivity.class);
+                startActivity(intent);
+            }
+        });
+        organizationsButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(requireContext(), OrganizationsActivity.class);
                 startActivity(intent);
             }
         });
