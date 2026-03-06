@@ -49,9 +49,15 @@ public class APIHandler {
     }
 
     //DELETE by credentials
-    public void deleteByCredentials(String username, String password, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
-        String url = BASE_URL + "?username=" + username + "&password=" + password;
-        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
+    public void deleteRequestByCredentials(String username, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = BASE_URL + "/delete/request?username=" + username;
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void deleteConfirmByCredentials(String token, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = BASE_URL + "/delete/confirm?token=" + token;
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
         queue.add(request);
     }
 }
