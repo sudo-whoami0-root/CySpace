@@ -106,5 +106,10 @@ public class APIHandler {
         StringRequest request = new StringRequest(Request.Method.DELETE, AppConfig.ORGANIZATIONS_URL + "/" + orgId, onSuccess, onError);
         queue.add(request);
     }
+
+    public void updateOrganization(String orgId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, AppConfig.ORGANIZATIONS_URL + "/" + orgId, body, onSuccess, onError);
+        queue.add(request);
+    }
 }
 

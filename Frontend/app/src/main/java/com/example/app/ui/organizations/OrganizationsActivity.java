@@ -48,7 +48,6 @@ public class OrganizationsActivity extends AppCompatActivity {
                     api.createOrganization(body,
                             response -> loadOrganizations(),
                             error -> {
-                                // Optional fallback
                                 Toast.makeText(this, "Failed to create organization", Toast.LENGTH_SHORT).show();
                             }
                     );
@@ -89,30 +88,34 @@ public class OrganizationsActivity extends AppCompatActivity {
         description.setText(org.optString("description", ""));
 
         card.setOnClickListener(v -> {
-            try {
-                String orgId = org.getString("id");
-                String orgName = org.getString("name");
 
-                DeleteOrganizationDialogFragment dialog = new DeleteOrganizationDialogFragment();
-                dialog.setOrganization(orgId, orgName);
+            EditOrganizationDialogFragment dialog = new EditOrganizationDialogFragment();
+            dialog.setOrganization(org);
 
-                dialog.setOnOrganizationDeleteListener(id -> {
+            dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {
+
+                @Override
+                public void onEdit(String id, JSONObject updatedOrg) {
+
+                    api.updateOrganization(id, updatedOrg,
+                            response -> loadOrganizations(),
+                            error -> Toast.makeText(OrganizationsActivity.this,
+                                    "Failed to update organization",
+                                    Toast.LENGTH_SHORT).show());
+                }
+
+                @Override
+                public void onDelete(String id) {
+
                     api.deleteOrganization(id,
-                            response -> {
-                                // Refresh UI after deletion
-                                loadOrganizations();
-                            },
-                            error -> {
-                                // Optional error feedback
-                                Toast.makeText(this, "Failed to delete organization", Toast.LENGTH_SHORT).show();
-                            });
-                });
+                            response -> loadOrganizations(),
+                            error -> Toast.makeText(OrganizationsActivity.this,
+                                    "Failed to delete organization",
+                                    Toast.LENGTH_SHORT).show());
+                }
+            });
 
-                dialog.show(getSupportFragmentManager(), "delete_org");
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            dialog.show(getSupportFragmentManager(), "edit_org");
         });
 
         container.addView(card);
