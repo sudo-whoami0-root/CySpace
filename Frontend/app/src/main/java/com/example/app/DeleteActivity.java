@@ -46,10 +46,10 @@ public class DeleteActivity extends AppCompatActivity {
         enterUsername.setText(prefs.getString("username", ""));
         username = enterUsername.getText().toString();
         APIHandler api = new APIHandler(getApplicationContext());
-        token = enterCode.getText().toString();
 
         deleteButton.setOnClickListener(v -> {
-            new AlertDialog.Builder(getApplicationContext())
+            token = enterCode.getText().toString();
+            new AlertDialog.Builder(DeleteActivity.this)
                     .setTitle("Delete Account")
                     .setMessage("Are you sure you want to delete your account?")
                     .setPositiveButton("Yes", (dialog, which) -> {
