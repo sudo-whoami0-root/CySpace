@@ -1,5 +1,6 @@
 package com.example.app.network;
 
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
@@ -82,6 +83,11 @@ public class APIHandler {
     public void deleteRequestByCredentials (String username, Response.Listener<String> onSuccess, Response.ErrorListener onError){
         String url = BASE_URL + "/delete/request?username=" + username;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                15000,  //15 seconds
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+        ));
         queue.add(request);
     }
 

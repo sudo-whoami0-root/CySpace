@@ -64,10 +64,14 @@ public class HomeFragment extends Fragment {
                         new Response.ErrorListener() {
                             @Override
                             public void onErrorResponse(VolleyError error) {
-                                    if (error.networkResponse != null) {
-                                        String body = new String(error.networkResponse.data);
-                                        Log.e("SERVER_ERROR", body);
-                                    }
+                                Log.e("VOLLEY", "Error class: " + error.getClass().getSimpleName());
+
+                                if (error.networkResponse != null) {
+                                    Log.e("VOLLEY", "Status code: " + error.networkResponse.statusCode);
+                                    Log.e("VOLLEY", "Body: " + new String(error.networkResponse.data));
+                                } else {
+                                    Log.e("VOLLEY", "No network response (timeout or connection issue)");
+                                }
                             }
 
                         }
