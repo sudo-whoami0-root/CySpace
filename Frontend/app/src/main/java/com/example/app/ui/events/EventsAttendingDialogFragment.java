@@ -24,7 +24,7 @@ import java.util.List;
 public class EventsAttendingDialogFragment extends DialogFragment {
 
     public interface OnRsvpRemovedListener {
-        void onRsvpRemoved(String eventId);
+        void onRsvpRemoved(int eventId);
     }
 
     private List<Event> attendingEvents = new ArrayList<>();
@@ -116,7 +116,7 @@ public class EventsAttendingDialogFragment extends DialogFragment {
             hint.setOnClickListener(v -> {
                 attendingEvents.remove(event);
                 if (listener != null) {
-                    listener.onRsvpRemoved(event.getId());
+                    listener.onRsvpRemoved(event.getEventId());
                 }
                 refreshList(container, emptyText);
             });
