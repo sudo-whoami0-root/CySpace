@@ -3,10 +3,13 @@ package com.example.app.network;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import android.content.Context;
+
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class APIHandler {
@@ -76,17 +79,31 @@ public class APIHandler {
         //DELETE by credentials
         
     }
-    public void deleteRequestByCredentials (String
-                                                    username, Response.Listener < String > onSuccess, Response.ErrorListener onError){
+    public void deleteRequestByCredentials (String username, Response.Listener<String> onSuccess, Response.ErrorListener onError){
         String url = BASE_URL + "/delete/request?username=" + username;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
         queue.add(request);
     }
 
-    public void deleteConfirmByCredentials (String
-                                                    token, Response.Listener < String > onSuccess, Response.ErrorListener onError){
+    public void deleteConfirmByCredentials (String token, Response.Listener<String> onSuccess, Response.ErrorListener onError){
         String url = BASE_URL + "/delete/confirm?token=" + token;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getOrganizations(Response.Listener<JSONArray> listener, Response.ErrorListener errorListener) {
+        String url = AppConfig.ORGANIZATIONS_URL;
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, listener, errorListener);
+        queue.add(request);
+    }
+
+    public void createOrganization(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.ORGANIZATIONS_URL, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void deleteOrganization(String orgId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        StringRequest request = new StringRequest(Request.Method.DELETE, AppConfig.ORGANIZATIONS_URL + "/" + orgId, onSuccess, onError);
         queue.add(request);
     }
 }
