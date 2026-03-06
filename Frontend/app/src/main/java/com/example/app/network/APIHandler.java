@@ -8,7 +8,8 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import android.content.Context;
 import org.json.JSONObject;
-
+import com.android.volley.toolbox.JsonArrayRequest;
+import org.json.JSONArray;
 public class APIHandler {
     private static final String BASE_URL = AppConfig.BASE_URL;
     private final RequestQueue queue;
@@ -59,8 +60,10 @@ public class APIHandler {
 
     /* EVENTS API HANDLING */
 
-    public void getEvents(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, AppConfig.EVENTS_URL, null, onSuccess, onError);
+    public void getEvents(Response.Listener<JSONArray> onSuccess,
+                          Response.ErrorListener onError) {
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET,
+                AppConfig.EVENTS_URL, null, onSuccess, onError);
         queue.add(request);
     }
 
@@ -69,17 +72,24 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+    public void deleteEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
         queue.add(request);
     }
 
-    public void rsvpToEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+    public void updateEvent(int eventId, JSONObject body,
+                            Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT,
+                AppConfig.EVENTS_URL + "/" + eventId, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void rsvpToEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
         queue.add(request);
     }
 
-    public void removeRsvp(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+    public void removeRsvp(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
         queue.add(request);
     }

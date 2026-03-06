@@ -84,13 +84,24 @@ import java.util.List;
                 dialog.setOnEventCreatedListener(event -> {
                     // Send to backend
                     try {
+
+                        String username = requireContext()
+                                .getSharedPreferences("auth",
+                                        android.content.Context.MODE_PRIVATE)
+                                .getString("username", "");
+                        if (username.isEmpty()) return;
+
                         JSONObject body = new JSONObject();
                         body.put("title", event.getTitle());
                         body.put("description", event.getDescription());
                         body.put("date", event.getDate());
                         body.put("time", event.getTime());
                         body.put("location", event.getLocation());
-                        body.put("category", event.getCategory());
+                        body.put("category", event.getCategory().name());
+                        body.put("visibility", "PUBLIC");
+                        body.put("creator", username);
+                        body.put("attending", 0);
+                        body.put("attendees", new JSONArray());
 
                         api.createEvent(body,
                                 response -> loadEventsFromBackend(),
@@ -112,8 +123,9 @@ import java.util.List;
                 dialog.setAttendingEvents(attendingEvents);
                 dialog.setOnRsvpRemovedListener(eventId -> {
                     api.removeRsvp(eventId,
-                            response -> attendingEvents.removeIf(e -> e.getId().equals(eventId)),
-                            error -> attendingEvents.removeIf(e -> e.getId().equals(eventId))
+                            response -> attendingEvents.removeIf(e -> e.getEventId() ==
+                                    eventId),
+                            error -> attendingEvents.removeIf(e -> e.getEventId() == eventId)
                     );
                 });
                 dialog.show(getParentFragmentManager(), "attending");
@@ -128,22 +140,10 @@ import java.util.List;
                     response -> {
                         try {
                             backendEvents.clear();
-                            JSONArray events = response.has("events")
-                                    ? response.getJSONArray("events")
-                                    : new JSONArray();
-
-                            for (int i = 0; i < events.length(); i++) {
-                                JSONObject obj = events.getJSONObject(i);
-                                backendEvents.add(new Event(
-                                        obj.optString("id", ""),
-                                        obj.optString("title", ""),
-                                        obj.optString("description", ""),
-                                        obj.optString("date", ""),
-                                        obj.optString("time", ""),
-                                        obj.optString("location", ""),
-                                        obj.optInt("attending", 0),
-                                        obj.optString("category", "academic")
-                                ));
+                            for (int i = 0; i < response.length(); i++) {
+                                Event event =
+                                        Event.fromJson(response.getJSONObject(i));
+                                if (event != null) backendEvents.add(event);
                             }
                             refreshEvents();
                         } catch (Exception e) {
@@ -180,7 +180,7 @@ import java.util.List;
             String query = searchQuery.toLowerCase().trim();
 
             for (Event event : backendEvents) {
-                if (!event.getCategory().equals(selectedTab)) continue;
+                if (!event.getCategory().name().equalsIgnoreCase(selectedTab)) continue;
                 if (!query.isEmpty()) {
                     boolean matchesTitle = event.getTitle().toLowerCase().contains(query);
                     boolean matchesDesc = event.getDescription().toLowerCase().contains(query);
@@ -205,25 +205,66 @@ import java.util.List;
             time.setText(event.getTime());
 
             card.setOnClickListener(v -> {
-                EventsRsvpDialogFragment dialog = EventsRsvpDialogFragment.newInstance(event);
+                EventsRsvpDialogFragment dialog =
+                        EventsRsvpDialogFragment.newInstance(event);
+
                 dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
-                    if (!isAlreadyAttending(confirmedEvent.getId())) {
-                        // Send RSVP to backend
-                        api.rsvpToEvent(confirmedEvent.getId(),
+                    if (!isAlreadyAttending(confirmedEvent.getEventId())) {
+                        api.rsvpToEvent(confirmedEvent.getEventId(),
                                 response -> attendingEvents.add(confirmedEvent),
-                                error -> attendingEvents.add(confirmedEvent) // add locally anyway
+                                error -> attendingEvents.add(confirmedEvent)
                         );
                     }
                 });
+
+                dialog.setOnEventDeletedListener(eventId -> {
+                    android.util.Log.d("DELETE", "Deleting event: " + eventId);
+                    api.deleteEvent(eventId,
+                            response -> loadEventsFromBackend(),
+                            error -> loadEventsFromBackend()
+                    );
+                });
+
+                dialog.setOnEventEditedListener((eventId, currentEvent) -> {
+                    EventsCreateDialogFragment editDialog =
+                            EventsCreateDialogFragment.newInstanceForEdit(currentEvent);
+                    editDialog.setOnEventCreatedListener(updatedEvent -> {
+                        try {
+                            String username = requireContext()
+                                    .getSharedPreferences("auth",
+                                            android.content.Context.MODE_PRIVATE)
+                                    .getString("username", "");
+                            JSONObject body = new JSONObject();
+                            body.put("title", updatedEvent.getTitle());
+                            body.put("description", updatedEvent.getDescription());
+                            body.put("date", updatedEvent.getDate());
+                            body.put("time", updatedEvent.getTime());
+                            body.put("location", updatedEvent.getLocation());
+                            body.put("category", updatedEvent.getCategory().name());
+                            body.put("visibility", "PUBLIC");
+                            body.put("creator", username);
+                            body.put("attending", 0);
+                            body.put("attendees", new JSONArray());
+                            api.updateEvent(eventId, body,
+                                    response -> loadEventsFromBackend(),
+                                    error -> loadEventsFromBackend()
+                            );
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    });
+                    editDialog.show(getParentFragmentManager(), "edit");
+                });
+
                 dialog.show(getParentFragmentManager(), "rsvp");
             });
 
             binding.eventsContainer.addView(card);
         }
 
-        private boolean isAlreadyAttending(String eventId) {
+        private boolean isAlreadyAttending(int eventId) {
             for (Event e : attendingEvents) {
-                if (e.getId().equals(eventId)) return true;
+                if (e.getEventId() == eventId) return true;
             }
             return false;
         }
