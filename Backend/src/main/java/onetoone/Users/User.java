@@ -1,14 +1,12 @@
 package onetoone.Users;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.CascadeType;
+import onetoone.Events.Events;
 
-
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -34,6 +32,10 @@ public class User {
     private String password;
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private onetoone.Email.DeleteToken deleteToken;
+
+    @JsonIgnore
+    @ManyToMany(mappedBy = "attendees")
+    private List<Events> events = new ArrayList<>();
 
     /*
      * @OneToOne creates a relation between the current entity/table(Laptop) with the entity/table defined below it(User)
@@ -100,5 +102,13 @@ public class User {
     public String getPassword(){return password;}
 
     public void setPassword(String password){this.password = password;}
+
+    public List<Events> getEvents(){
+        return events;
+    }
+
+    public void setEvents(List<Events> events){
+        this.events = events;
+    }
     
 }

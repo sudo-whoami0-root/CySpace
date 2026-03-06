@@ -41,6 +41,7 @@ public class APIHandler {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, BASE_URL + "/" + id, null, onSuccess, onError);
         queue.add(request);
     }
+
     //FETCH
     public void fetch(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = BASE_URL + "/" + id;
@@ -48,16 +49,45 @@ public class APIHandler {
         queue.add(request);
     }
 
-    //DELETE by credentials
-    public void deleteRequestByCredentials(String username, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+    /* EVENTS API HANDLING */
+
+    public void getEvents(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, AppConfig.EVENTS_URL, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void createEvent(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void deleteEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void rsvpToEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void removeRsvp(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
+        //DELETE by credentials
+        
+    }
+    public void deleteRequestByCredentials (String
+                                                    username, Response.Listener < String > onSuccess, Response.ErrorListener onError){
         String url = BASE_URL + "/delete/request?username=" + username;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
         queue.add(request);
     }
 
-    public void deleteConfirmByCredentials(String token, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+    public void deleteConfirmByCredentials (String
+                                                    token, Response.Listener < String > onSuccess, Response.ErrorListener onError){
         String url = BASE_URL + "/delete/confirm?token=" + token;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
         queue.add(request);
     }
 }
+

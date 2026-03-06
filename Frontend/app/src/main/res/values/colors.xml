@@ -3,5 +3,16 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="CycloneRed">#C8102E</color>
+    <color name="isu_gold">#F1BE48</color>
+    <color name="app_bg">#FAF8F7</color>
+    <color name="black_70">#B3000000</color>
+    <color name="gray_200">#E5E7EB</color>
+    <color name="gray_400">#9CA3AF</color>
+    <color name="gray_500">#6B7280</color>
+    <color name="gray_700">#374151</color>
+    <color name="gray_800">#1F2937</color>
+
+
+
 
 </resources>
