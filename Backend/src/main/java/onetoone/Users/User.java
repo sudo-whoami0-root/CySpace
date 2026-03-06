@@ -7,7 +7,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.CascadeType;
-
+import jakarta.persistence.ManyToMany;
+import java.util.HashSet;
+import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 
@@ -41,7 +44,8 @@ public class User {
      * in the database (more info : https://www.baeldung.com/jpa-cascade-types)
      * @JoinColumn defines the ownership of the foreign key i.e. the user table will have a field called laptop_id
      */
-
+    @ManyToMany(mappedBy = "members")
+    private Set<onetoone.Organizations.Organization> organizations = new HashSet<>();
 
 
     public User(String firstName, String lastName, int studentID, String email, String password, String username) {
@@ -100,5 +104,12 @@ public class User {
     public String getPassword(){return password;}
 
     public void setPassword(String password){this.password = password;}
-    
+
+    public Set<onetoone.Organizations.Organization> getOrganizations() {
+        return organizations;
+    }
+
+    public void setOrganizations(Set<onetoone.Organizations.Organization> organizations) {
+        this.organizations = organizations;
+    }
 }
