@@ -15,7 +15,7 @@ uniqueConstraints  = {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
 
-        private long id; // Primary key for token
+        private long id; // Primary key for tokenF
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private onetoone.Users.User user;
