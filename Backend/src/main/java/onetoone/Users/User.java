@@ -1,6 +1,7 @@
 package onetoone.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
 import onetoone.Events.Events;
@@ -44,7 +45,7 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private onetoone.Email.DeleteToken deleteToken;
 
-    @JsonIgnore
+    @JsonIgnoreProperties("attendees")
     @ManyToMany(mappedBy = "attendees")
     private List<Events> events = new ArrayList<>();
 
