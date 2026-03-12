@@ -51,8 +51,17 @@ public class UserController {
 
     @PostMapping(path = "/users")
     String createUser(@RequestBody User user) {
-        if (user == null)
+        if (user == null) {
             return failure;
+        }
+
+        if(userRepository.findByUsername(user.getUsername()).isPresent()){
+            return failure;
+        }
+
+
+
+
         userRepository.save(user);
         return success;
     }
