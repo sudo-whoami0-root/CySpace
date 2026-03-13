@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import jakarta.transaction.Transactional;
+import onetoone.Organizations.Organization;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -95,6 +96,7 @@ public class UserController {
     }
 
     //Deletes a users account by username and password
+    @Transactional
     @DeleteMapping("/users")
     public ResponseEntity<Void> deleteUser(@RequestParam String username, @RequestParam String password){
         Optional<User> optional = findUser(username, password);
@@ -102,7 +104,23 @@ public class UserController {
         if(optional.isEmpty()){
             return ResponseEntity.notFound().build();
         }
+
         User user = optional.get();
+        List<Organization> createdOrgs = organizationRepository.findByCreator(user);
+
+
+        if(!createdOrgs.isEmpty()){
+            organizationRepository.deleteAll(createdOrgs);
+        }
+
+        entityManager.createNativeQuery("DELETE FROM organization_members WHERE user_id = ?1")
+                .setParameter(1, user.getId())
+                .executeUpdate();
+        entityManager.createNativeQuery("DELETE FROM event_attendees WHERE student_id = ?1")
+                .setParameter(1, user.getId())
+                .executeUpdate();
+
+
         userRepository.delete(user);
 
         return ResponseEntity.noContent().build();

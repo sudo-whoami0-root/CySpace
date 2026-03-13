@@ -41,6 +41,7 @@ public class Events {
     private int attending;
 
     @Column(nullable = false)
+
     private Category category;
 
     @ManyToMany

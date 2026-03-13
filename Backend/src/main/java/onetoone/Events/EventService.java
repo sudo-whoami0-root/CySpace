@@ -95,6 +95,7 @@ public class EventService {
         if(event.getAttendees().contains(user)){return "User already exists";}
 
         event.getAttendees().add(user);
+        event.setAttending(event.getAttending() + 1);
         eventsRepository.save(event);
         return "Success, user was added to event: " + user.getFirstName();
     }
@@ -114,6 +115,7 @@ public class EventService {
         if(!event.getAttendees().contains(user)){return "This user is not in the event";}
 
         event.getAttendees().remove(user);
+        event.setAttending(Math.max(0, event.getAttending() - 1));
         eventsRepository.save(event);
         return "attendee successfully removed";
     }
