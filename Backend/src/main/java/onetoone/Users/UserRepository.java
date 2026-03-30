@@ -18,6 +18,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
     void deleteById(int id);
 
 
+
+
+
     Optional<User> findByUsernameAndPassword(String username, String password);
 
     Optional<User> findByUsername(String username);
