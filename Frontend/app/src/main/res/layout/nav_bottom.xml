@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:background="#C8102E"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:id="@+id/navContainer"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+
+        android:orientation="horizontal"
+        android:weightSum="3"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- Hangout Tab -->
+        <LinearLayout
+            android:id="@+id/tabHangout"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:clickable="true"
+            android:focusable="true">
+
+            <FrameLayout
+                android:id="@+id/iconContainerHangout"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:clipChildren="false">
+
+                <View
+                    android:id="@+id/activeBgHangout"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/nav_active_bg"
+                    android:visibility="gone"/>
+
+                <ImageView
+                    android:id="@+id/iconHangout"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/selector_hangout"/>
+
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/labelHangout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+
+                android:text="hangout"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"/>
+
+        </LinearLayout>
+
+        <!-- Home Tab -->
+        <LinearLayout
+            android:id="@+id/tabHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:clickable="true"
+            android:focusable="true">
+
+            <FrameLayout
+                android:id="@+id/iconContainerHome"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:clipChildren="false">
+
+                <View
+                    android:id="@+id/activeBgHome"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/nav_active_bg"
+                    android:visibility="gone"/>
+
+                <ImageView
+                    android:id="@+id/iconHome"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/selector_home"/>
+
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/labelHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+
+                android:text="home"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"/>
+
+        </LinearLayout>
+
+        <!-- Events Tab -->
+        <LinearLayout
+            android:id="@+id/tabEvents"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:clickable="true"
+            android:focusable="true">
+
+            <FrameLayout
+                android:id="@+id/iconContainerEvents"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:clipChildren="false">
+
+                <View
+                    android:id="@+id/activeBgEvents"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/nav_active_bg"
+                    android:visibility="gone"/>
+
+                <ImageView
+                    android:id="@+id/iconEvents"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/selector_events"/>
+
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/labelEvents"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+
+                android:text="events"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
