@@ -38,20 +38,21 @@ public class EventService {
         return ev;
     }
 
-    //update event (put)
-    public Events updateEvent(long id, Events ev){
+    //update event (PATCH)
+    public Events updateEvent(long id, Events req){
         Events event = eventsRepository.findByEventId(id);
-        if(event == null){
-            return null;
-        }
 
-        if(ev == null){
-            return null;
-        }
+        if(event == null || req == null) return null;
 
-        ev.setEventId(id);
-        eventsRepository.save(ev);
-        return eventsRepository.findByEventId(id);
+        if(req.getTitle() != null) event.setTitle(req.getTitle());
+        if(req.getDescription() != null) event.setDescription(req.getDescription());
+        if(req.getDate() != null) event.setDate(req.getDate());
+        if(req.getTime() != null) event.setTime(req.getTime());
+        if(req.getLocation() != null) event.setLocation(req.getLocation());
+        if(req.getVisibility() != null) event.setVisibility(req.getVisibility());
+        if(req.getCategory() != null) event.setCategory(req.getCategory());
+
+        return eventsRepository.save(event);
     }
 
     //delete event (del)
