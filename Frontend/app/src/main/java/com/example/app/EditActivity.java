@@ -114,7 +114,7 @@ public class EditActivity extends AppCompatActivity {
                             new Response.ErrorListener() {
                                 @Override
                                 public void onErrorResponse(VolleyError error) {
-                                    Log.e("EDIT", "Error: " + error.toString());
+                                    Log.e("MockoonTest", "Error: " + error.toString());
                                 }
                             }
                     );
