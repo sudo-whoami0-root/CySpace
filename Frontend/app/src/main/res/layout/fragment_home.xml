@@ -34,19 +34,6 @@
         app:layout_constraintTop_toBottomOf="@+id/text_home" />
 
     <Button
-        android:id="@+id/organizationsBtn"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="160dp"
-        android:layout_marginTop="56dp"
-        android:layout_marginEnd="161dp"
-        android:backgroundTint="@color/CycloneRed"
-        android:text="Organizations"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/text_home" />
-
-    <Button
         android:id="@+id/deleteAcctBtn"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

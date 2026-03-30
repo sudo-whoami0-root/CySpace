@@ -19,17 +19,6 @@ import com.example.app.model.Event;
 
 public class EventsCreateDialogFragment extends DialogFragment {
 
-    private static final String ARG_EVENT_ID = "eventId";
-    private static final String ARG_TITLE = "title";
-    private static final String ARG_DESC = "desc";
-    private static final String ARG_DATE = "date";
-    private static final String ARG_TIME = "time";
-    private static final String ARG_LOCATION = "location";
-    private static final String ARG_CATEGORY = "category";
-
-
-
-
     public interface OnEventCreatedListener {
         void onEventCreated(Event event);
     }
@@ -70,18 +59,6 @@ public class EventsCreateDialogFragment extends DialogFragment {
         TextView btnCancel = view.findViewById(R.id.btnCancelCreate);
         ImageView btnClose = view.findViewById(R.id.btnCloseCreate);
 
-        Bundle args = getArguments();
-        if (args != null) {
-            inputTitle.setText(args.getString(ARG_TITLE, ""));
-            inputDesc.setText(args.getString(ARG_DESC, ""));
-            inputDate.setText(args.getString(ARG_DATE, ""));
-            inputTime.setText(args.getString(ARG_TIME, ""));
-            inputLocation.setText(args.getString(ARG_LOCATION, ""));
-            selectedCategory = args.getString(ARG_CATEGORY,
-                    "ACADEMIC").toLowerCase();
-            btnPost.setText("SAVE CHANGES");
-        }
-
         // Category tab switching
         tabAcademic.setOnClickListener(v -> {
             selectedCategory = "academic";
@@ -118,14 +95,15 @@ public class EventsCreateDialogFragment extends DialogFragment {
             }
 
             Event event = new Event(
-                    -1,
+                    String.valueOf(System.currentTimeMillis()),
                     title,
                     desc.isEmpty() ? "No description." : desc,
                     date.isEmpty() ? "TBD" : date,
                     time.isEmpty() ? "TBD" : time,
                     location.isEmpty() ? "TBD" : location,
                     0,
-                    Event.Category.valueOf(selectedCategory.toUpperCase())            );
+                    selectedCategory
+            );
 
             if (listener != null) {
                 listener.onEventCreated(event);
@@ -145,20 +123,5 @@ public class EventsCreateDialogFragment extends DialogFragment {
                 .setDuration(300)
                 .setInterpolator(new OvershootInterpolator(0.8f))
                 .start();
-    }
-
-    //EDIT Events
-    public static EventsCreateDialogFragment newInstanceForEdit(Event event) {
-        EventsCreateDialogFragment frag = new EventsCreateDialogFragment();
-        Bundle args = new Bundle();
-        args.putInt(ARG_EVENT_ID, event.getEventId());
-        args.putString(ARG_TITLE, event.getTitle());
-        args.putString(ARG_DESC, event.getDescription());
-        args.putString(ARG_DATE, event.getDate());
-        args.putString(ARG_TIME, event.getTime());
-        args.putString(ARG_LOCATION, event.getLocation());
-        args.putString(ARG_CATEGORY, event.getCategory().name());
-        frag.setArguments(args);
-        return frag;
     }
 }

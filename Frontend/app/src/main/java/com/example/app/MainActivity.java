@@ -25,9 +25,6 @@ public class MainActivity extends AppCompatActivity {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         setContentView(R.layout.activity_main);
 
-        // TODO: dev skip — remove before release
-//        startActivity(new Intent(this, HomeActivity.class)); finish(); return;
-
         signupButton = findViewById(R.id.signupButton);
 
         signupButton.setOnClickListener(new View.OnClickListener() {
@@ -44,12 +41,6 @@ public class MainActivity extends AppCompatActivity {
         loginBtn.setOnClickListener(v -> {
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
-        });
-
-        // DEV ONLY: skip login
-        Button devHomeBtn = findViewById(R.id.devHomeButton);
-        devHomeBtn.setOnClickListener(v -> {
-            startActivity(new Intent(this, HomeActivity.class));
         });
     }
 }

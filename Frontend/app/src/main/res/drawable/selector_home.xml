@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Icon when the tab is active/selected -->
-    <item android:drawable="@drawable/home_active" android:state_selected="true" />
-    <!-- Default icon when inactive -->
-    <item android:drawable="@drawable/home_inactive" />
-</selector>

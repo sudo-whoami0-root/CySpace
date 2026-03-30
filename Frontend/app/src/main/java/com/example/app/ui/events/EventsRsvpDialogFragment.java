@@ -41,32 +41,15 @@ public class EventsRsvpDialogFragment extends DialogFragment {
     public static EventsRsvpDialogFragment newInstance(Event event) {
         EventsRsvpDialogFragment frag = new EventsRsvpDialogFragment();
         Bundle args = new Bundle();
-        args.putInt(ARG_ID, event.getEventId());
+        args.putString(ARG_ID, event.getId());
         args.putString(ARG_TITLE, event.getTitle());
         args.putString(ARG_DESC, event.getDescription());
         args.putString(ARG_DATE, event.getDate());
         args.putString(ARG_TIME, event.getTime());
         args.putString(ARG_LOCATION, event.getLocation());
-        args.putString(ARG_CATEGORY, event.getCategory().name());        frag.setArguments(args);
+        args.putString(ARG_CATEGORY, event.getCategory());
+        frag.setArguments(args);
         return frag;
-    }
-
-    public interface OnEventDeletedListener {
-        void onEventDeleted(int eventId);
-    }
-    private OnEventDeletedListener deleteListener;
-
-    public void setOnEventDeletedListener(OnEventDeletedListener listener) {
-        this.deleteListener = listener;
-    }
-
-    public interface OnEventEditedListener {
-        void onEventEdited(int eventId, Event updatedEvent);
-    }
-    private OnEventEditedListener editListener;
-
-    public void setOnEventEditedListener(OnEventEditedListener listener) {
-        this.editListener = listener;
     }
 
     @Override
@@ -90,7 +73,7 @@ public class EventsRsvpDialogFragment extends DialogFragment {
         Bundle args = getArguments();
         if (args == null) { dismiss(); return; }
 
-        int id = args.getInt(ARG_ID, -1);
+        String id = args.getString(ARG_ID, "");
         String title = args.getString(ARG_TITLE, "");
         String desc = args.getString(ARG_DESC, "");
         String date = args.getString(ARG_DATE, "");
@@ -109,22 +92,6 @@ public class EventsRsvpDialogFragment extends DialogFragment {
         TextView btnLockIn = view.findViewById(R.id.btnLockIn);
         TextView btnCloseSecondary = view.findViewById(R.id.btnCloseSecondary);
         ImageView btnClose = view.findViewById(R.id.btnClose);
-        TextView btnDelete = view.findViewById(R.id.btnDeleteEvent);
-        btnDelete.setOnClickListener(v -> {
-            if (deleteListener != null) deleteListener.onEventDeleted(id);
-            dismiss();
-        });
-        TextView btnEdit = view.findViewById(R.id.btnEditEvent);
-        btnEdit.setOnClickListener(v -> {
-            dismiss();
-            if (editListener != null) {
-                // rebuild event from args to pass back
-                Event current = new Event(id, title, desc, date, time, location,
-                        0,
-                        Event.Category.valueOf(category));
-                editListener.onEventEdited(id, current);
-            }
-        });
 
         dialogTitle.setText(title);
         dialogDesc.setText("\"" + desc + "\"");
@@ -134,7 +101,8 @@ public class EventsRsvpDialogFragment extends DialogFragment {
         String shortLoc = location.contains(",")
                 ? location.substring(0, location.indexOf(","))
                 : location;
-        successLocation.setText("SEE YOU AT " + shortLoc.toUpperCase() + "!");
+        successLocation.setText(getString(R.string.events_see_you_at, shortLoc.toUpperCase()));
+
         btnClose.setOnClickListener(v -> dismiss());
         btnCloseSecondary.setOnClickListener(v -> dismiss());
         view.setOnClickListener(v -> dismiss());
@@ -142,7 +110,7 @@ public class EventsRsvpDialogFragment extends DialogFragment {
         btnLockIn.setOnClickListener(v -> {
             // Notify fragment
             if (rsvpListener != null) {
-                Event event = new Event(id, title, desc, date, time, location, 0, Event.Category.valueOf(category));
+                Event event = new Event(id, title, desc, date, time, location, 0, category);
                 rsvpListener.onRsvpConfirmed(event);
             }
 

@@ -1,67 +1,30 @@
 package com.example.app.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 public class Event {
-    private int eventId;
+    private String id;
     private String title;
     private String description;
     private String date;
     private String time;
     private String location;
-    public enum Visibility {
-        PUBLIC, PRIVATE
-    }
-    private Visibility visibility;
-    private String creator;
-    private List<String> attendees;
     private int attending;
-    public enum Category {
-        SOCIAL, ACADEMIC
-    }
-    private Category category;
+    private String category;
 
-    // Constructors
-
-    public Event(int eventId, String title, String description, String date,
-                 String time, String location, Visibility visibility, String creator,
-                 List<String> attendees, int attending, Category category)
-    {
-        this.eventId = eventId;
-        this.title = title;
-        this.description = description;
-        this.date = date;
-        this.time = time;
-        this.location = location;
-        this.visibility = visibility;
-        this.creator = creator;
-        this.attending = attending;
-        this.category = category;
-        this.attendees = attendees;
-    }
-
-    // Simplified constructor (for RSVP dialog, mock data, etc.)
-    public Event(int eventId, String title, String description, String date,
-                 String time, String location, int attending, Category category) {
-        this.eventId = eventId;
+    public Event(String id, String title, String description, String date,
+                 String time, String location, int attending, String category) {
+        this.id = id;
         this.title = title;
         this.description = description;
         this.date = date;
         this.time = time;
         this.location = location;
         this.attending = attending;
-        this.visibility = Visibility.PUBLIC;
-        this.creator = "";
-        this.attendees = new ArrayList<>();
         this.category = category;
     }
 
     // Getters and setters
-    public int getEventId() {
-        return eventId;
+    public String getId() {
+        return id;
     }
 
     public String getTitle() {
@@ -84,66 +47,16 @@ public class Event {
         return location;
     }
 
-    public Visibility getVisibility() {
-        return visibility;
-    }
-
-    public String getCreator() {
-        return creator;
-    }
-
     public int getAttending() {
         return attending;
     }
 
-    public Category getCategory() {
+    public String getCategory() {
         return category;
-    }
-
-    public List<String> getAttendees() {
-        return attendees;
-    }
-
-    public void setAttendees(List<String> attendees) {
-        this.attendees = attendees;
     }
 
     public String getShortLocation() {
         int comma = location.indexOf(',');
         return (comma > 0) ? location.substring(0, comma) : location;
-    }
-
-    public static Event fromJson(JSONObject obj) {
-        try {
-            List<String> attendeeList = new ArrayList<>();
-            JSONArray arr = obj.optJSONArray("attendees");
-            if (arr != null) {
-                for (int j = 0; j < arr.length(); j++) {
-                    attendeeList.add(arr.getString(j));
-                }
-            }
-
-            Visibility visibility = Visibility.PUBLIC;
-            try { visibility = Visibility.valueOf(obj.optString("visibility", "PUBLIC")); } catch (Exception ignored) {}
-
-            Category category = Category.SOCIAL;
-            try { category = Category.valueOf(obj.optString("category", "SOCIAL")); } catch (Exception ignored) {}
-
-            return new Event(
-                    obj.optInt("eventId", 0),
-                    obj.optString("title", ""),
-                    obj.optString("description", ""),
-                    obj.optString("date", ""),
-                    obj.optString("time", ""),
-                    obj.optString("location", ""),
-                    visibility,
-                    obj.optString("creator", ""),
-                    attendeeList,
-                    obj.optInt("attending", 0),
-                    category
-            );
-        } catch (Exception e) {
-            return null;
-        }
     }
 }
