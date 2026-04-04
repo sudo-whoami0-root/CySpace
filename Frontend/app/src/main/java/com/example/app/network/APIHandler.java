@@ -1,14 +1,19 @@
 package com.example.app.network;
 
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
+import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import android.content.Context;
-import org.json.JSONObject;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+import com.android.volley.toolbox.JsonArrayRequest;
+import org.json.JSONArray;
 public class APIHandler {
     private static final String BASE_URL = AppConfig.BASE_URL;
     private final RequestQueue queue;
@@ -16,8 +21,6 @@ public class APIHandler {
     public APIHandler(Context context) {
         queue = Volley.newRequestQueue(context);
     }
-
-    /* ACCOUNT API HANDLING */
 
     //CREATE
     public void create(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
@@ -44,12 +47,6 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteByCredentials(String username, String password, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
-        String url = BASE_URL + "?username=" + username + "&password=" + password;
-        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
-        queue.add(request);
-    }
-
     //FETCH
     public void fetch(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = BASE_URL + "/" + id;
@@ -59,8 +56,10 @@ public class APIHandler {
 
     /* EVENTS API HANDLING */
 
-    public void getEvents(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, AppConfig.EVENTS_URL, null, onSuccess, onError);
+    public void getEvents(Response.Listener<JSONArray> onSuccess,
+                          Response.ErrorListener onError) {
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET,
+                AppConfig.EVENTS_URL, null, onSuccess, onError);
         queue.add(request);
     }
 
@@ -69,18 +68,64 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+    public void deleteEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
         queue.add(request);
     }
 
-    public void rsvpToEvent(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+    public void updateEvent(int eventId, JSONObject body,
+                            Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT,
+                AppConfig.EVENTS_URL + "/" + eventId, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void rsvpToEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
         queue.add(request);
     }
 
-    public void removeRsvp(String eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+    public void removeRsvp(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
+        //DELETE by credentials
+        
+    }
+    public void deleteRequestByCredentials (String username, Response.Listener<String> onSuccess, Response.ErrorListener onError){
+        String url = BASE_URL + "/delete/request?username=" + username;
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                15000,  //15 seconds
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+        ));
+        queue.add(request);
+    }
+
+    public void deleteConfirmByCredentials (String token, Response.Listener<String> onSuccess, Response.ErrorListener onError){
+        String url = BASE_URL + "/delete/confirm?token=" + token;
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getOrganizations(Response.Listener<JSONArray> listener, Response.ErrorListener errorListener) {
+        String url = AppConfig.ORGANIZATIONS_URL;
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, listener, errorListener);
+        queue.add(request);
+    }
+
+    public void createOrganization(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.ORGANIZATIONS_URL, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void deleteOrganization(String orgId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        StringRequest request = new StringRequest(Request.Method.DELETE, AppConfig.ORGANIZATIONS_URL + "/" + orgId, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void updateOrganization(String orgId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, AppConfig.ORGANIZATIONS_URL + "/" + orgId, body, onSuccess, onError);
         queue.add(request);
     }
 }
+

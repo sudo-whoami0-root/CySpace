@@ -1,13 +1,23 @@
 package onetoone.Users;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
+import onetoone.Events.Events;
+
+import java.util.ArrayList;
+import java.util.List;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.CascadeType;
-
+import jakarta.persistence.ManyToMany;
+import java.util.HashSet;
+import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 
 
@@ -35,13 +45,18 @@ public class User {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private onetoone.Email.DeleteToken deleteToken;
 
+    @JsonIgnoreProperties("attendees")
+    @ManyToMany(mappedBy = "attendees")
+    private List<Events> events = new ArrayList<>();
+
     /*
      * @OneToOne creates a relation between the current entity/table(Laptop) with the entity/table defined below it(User)
      * cascade is responsible propagating all changes, even to children of the class Eg: changes made to laptop within a user object will be reflected
      * in the database (more info : https://www.baeldung.com/jpa-cascade-types)
      * @JoinColumn defines the ownership of the foreign key i.e. the user table will have a field called laptop_id
      */
-
+    @ManyToMany(mappedBy = "members")
+    private Set<onetoone.Organizations.Organization> organizations = new HashSet<>();
 
 
     public User(String firstName, String lastName, int studentID, String email, String password, String username) {
@@ -100,5 +115,21 @@ public class User {
     public String getPassword(){return password;}
 
     public void setPassword(String password){this.password = password;}
-    
+
+    public List<Events> getEvents(){
+        return events;
+    }
+
+    public void setEvents(List<Events> events){
+        this.events = events;
+    }
+
+
+    public Set<onetoone.Organizations.Organization> getOrganizations() {
+        return organizations;
+    }
+
+    public void setOrganizations(Set<onetoone.Organizations.Organization> organizations) {
+        this.organizations = organizations;
+    }
 }
