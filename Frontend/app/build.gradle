@@ -45,6 +45,7 @@ dependencies {
     implementation libs.navigation.ui
     implementation libs.volley
     implementation libs.activity.v180
+    implementation files('C:\\Users\\xprog\\AppData\\Local\\Android\\Sdk\\platforms\\android-36\\android.jar')
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core
