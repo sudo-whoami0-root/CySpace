@@ -1,9 +1,15 @@
 package onetoone.Chats;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import onetoone.Users.User;
 
 import java.time.LocalDateTime;
 
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name="chat_messages")
 public class chatMessage {
@@ -23,11 +29,14 @@ public class chatMessage {
     @Enumerated(EnumType.STRING)
     private RoomType roomType;
 
-    @Column(nullable = false)
-    private Long roomID;
+    @Column(name="room_id")
+    private Long roomId;
 
     @Column(nullable = false)
     private LocalDateTime timeStamp;
+
+    @Column(nullable = false)
+    private boolean isPinned = false;
 
 
 
