@@ -19,7 +19,7 @@ public class chatMessage {
     private long chatId;
 
     @ManyToOne
-    @JoinColumn(name = "student_id")
+    @JoinColumn(name = "student_id", nullable = true)
     private User sender;
 
     @Column(nullable = false)
