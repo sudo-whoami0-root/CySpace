@@ -2,6 +2,7 @@ package onetoone.Users;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
 import onetoone.Events.Events;
@@ -41,10 +42,14 @@ public class User {
     private String lastName;
     private String username;
     private String email;
+
+    @JsonProperty(access=JsonProperty.Access.WRITE_ONLY)
     private String password;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private onetoone.Email.DeleteToken deleteToken;
 
+    @JsonIgnore
     @JsonIgnoreProperties("attendees")
     @ManyToMany(mappedBy = "attendees")
     private List<Events> events = new ArrayList<>();
@@ -55,6 +60,7 @@ public class User {
      * in the database (more info : https://www.baeldung.com/jpa-cascade-types)
      * @JoinColumn defines the ownership of the foreign key i.e. the user table will have a field called laptop_id
      */
+    @JsonIgnore
     @ManyToMany(mappedBy = "members")
     private Set<onetoone.Organizations.Organization> organizations = new HashSet<>();
 

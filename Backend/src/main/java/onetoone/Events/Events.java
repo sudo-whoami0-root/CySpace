@@ -48,7 +48,7 @@ public class Events {
     @JoinTable(
             name = "event_attendees",
             joinColumns = @JoinColumn(name = "event_id"),
-            inverseJoinColumns = @JoinColumn(name = "studentId")
+            inverseJoinColumns = @JoinColumn(name = "student_id")
     )
     private List<User> attendees = new ArrayList<>();
 
