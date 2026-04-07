@@ -1,18 +1,178 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".ui.hangout.HangoutFragment">
+    android:orientation="vertical"
+    android:background="@color/app_bg">
 
+    <!-- Reconnecting banner -->
     <TextView
-        android:id="@+id/text_hangout"
-        android:layout_width="wrap_content"
+        android:id="@+id/reconnectingBanner"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        android:background="@color/CycloneRed"
+        android:gravity="center"
+        android:padding="6dp"
+        android:text="Reconnecting..."
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:visibility="gone" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Message area: RecyclerView + overlays -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/chatRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <!-- Empty state overlay -->
+        <TextView
+            android:id="@+id/emptyStateText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="No messages yet — be the first to chirp!"
+            android:textColor="@color/gray_400"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- New messages button (anchored bottom-center) -->
+        <Button
+            android:id="@+id/newMessagesButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:backgroundTint="@color/CycloneRed"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="6dp"
+            android:text="↓ New messages"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- Bottom section: input + scope switcher -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:elevation="4dp"
+        android:orientation="vertical">
+
+        <!-- Input row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="4dp"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="8dp">
+
+            <EditText
+                android:id="@+id/messageInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_search_bar"
+                android:hint="Message..."
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="4"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/sendButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/CycloneRed"
+                android:paddingHorizontal="16dp"
+                android:text="Send"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Character counter (shown when nearing 500) -->
+        <TextView
+            android:id="@+id/charCounter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:paddingBottom="2dp"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/gray_400"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <!-- Scope switcher: Global | Events | Clubs -->
+        <LinearLayout
+            android:id="@+id/scopeSwitcherRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp">
+
+            <TextView
+                android:id="@+id/scopeGlobal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="6dp"
+                android:text="Global"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/scopeEvents"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="6dp"
+                android:text="Events"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/scopeClubs"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="6dp"
+                android:text="Clubs"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Sub-channel chip row (shown for Events / Clubs) -->
+        <HorizontalScrollView
+            android:id="@+id/subChannelScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="8dp"
+            android:paddingHorizontal="8dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/subChannelContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+    </LinearLayout>
+
+</LinearLayout>
