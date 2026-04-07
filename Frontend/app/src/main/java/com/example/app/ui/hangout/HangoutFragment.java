@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.example.app.chat.MockChatData;
 import com.android.volley.toolbox.Volley;
 import com.example.app.R;
 import com.example.app.chat.ChatMessage;
@@ -33,9 +34,13 @@ import com.example.app.databinding.FragmentHangoutBinding;
 import com.example.app.model.Event;
 import com.example.app.network.AppConfig;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class HangoutFragment extends Fragment {
@@ -43,12 +48,50 @@ public class HangoutFragment extends Fragment {
     private FragmentHangoutBinding binding;
     private ChatAdapter chatAdapter;
     private final List<ChatMessage> messageList = new ArrayList<>();
-    private final Gson gson = new Gson();
+    private final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(ChatMessage.class, (JsonDeserializer<ChatMessage>) (json, typeOfT, ctx) -> {
+                JsonObject obj = json.getAsJsonObject();
+                ChatMessage msg = new ChatMessage();
+                if (obj.has("chatId"))  msg.setChatId(obj.get("chatId").getAsLong());
+                if (obj.has("message")) msg.setMessage(obj.get("message").getAsString());
+                if (obj.has("roomType") && !obj.get("roomType").isJsonNull())
+                    msg.setRoomType(obj.get("roomType").getAsString());
+                if (obj.has("roomId") && !obj.get("roomId").isJsonNull())
+                    msg.setRoomId(obj.get("roomId").getAsLong());
+                if (obj.has("pinned"))  msg.setPinned(obj.get("pinned").getAsBoolean());
+                // timeStamp may arrive as [year,month,day,hour,min,sec] array or ISO string
+                if (obj.has("timeStamp")) {
+                    JsonElement ts = obj.get("timeStamp");
+                    if (ts.isJsonArray()) {
+                        JsonArray a = ts.getAsJsonArray();
+                        if (a.size() >= 5) {
+                            msg.setTimeStamp(String.format("%04d-%02d-%02dT%02d:%02d:%02d",
+                                    a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(),
+                                    a.get(3).getAsInt(), a.get(4).getAsInt(),
+                                    a.size() > 5 ? a.get(5).getAsInt() : 0));
+                        }
+                    } else if (ts.isJsonPrimitive()) {
+                        msg.setTimeStamp(ts.getAsString());
+                    }
+                }
+                if (obj.has("sender") && obj.get("sender").isJsonObject()) {
+                    JsonObject s = obj.getAsJsonObject("sender");
+                    ChatMessage.Sender sender = new ChatMessage.Sender();
+                    if (s.has("id"))        sender.setId(s.get("id").getAsInt());
+                    if (s.has("username"))  sender.setUsername(s.get("username").getAsString());
+                    if (s.has("firstName")) sender.setFirstName(s.get("firstName").getAsString());
+                    if (s.has("lastName"))  sender.setLastName(s.get("lastName").getAsString());
+                    msg.setSender(sender);
+                }
+                return msg;
+            })
+            .create();
 
     private ChatScope currentScope = ChatScope.GLOBAL;
     private Long currentScopeId = null;
-    private String currentTopic = "/topic/global";
+    private String currentTopic = "/topic/chat.global";
     private String currentUsername = "";
+    private int currentUserId = 0;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -63,6 +106,7 @@ public class HangoutFragment extends Fragment {
 
         SharedPreferences prefs = requireContext().getSharedPreferences("auth", Context.MODE_PRIVATE);
         currentUsername = prefs.getString("username", "");
+        currentUserId   = prefs.getInt("userId", 0);
 
         // RecyclerView
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
@@ -107,8 +151,10 @@ public class HangoutFragment extends Fragment {
         // WebSocket callbacks
         WebSocketManager.getInstance().setReconnectCallback(this::subscribeToCurrentScope);
         WebSocketManager.getInstance().setDisconnectedCallback(() -> {
-            if (binding != null) {
-                binding.reconnectingBanner.setVisibility(View.VISIBLE);
+            if (binding == null) return;
+            binding.reconnectingBanner.setVisibility(View.VISIBLE);
+            if (messageList.isEmpty()) {
+                loadMockData();
             }
         });
 
@@ -172,17 +218,9 @@ public class HangoutFragment extends Fragment {
 
     private String buildTopic(ChatScope scope, Long scopeId) {
         switch (scope) {
-            case EVENT: return "/topic/event/" + scopeId;
-            case CLUB:  return "/topic/club/"  + scopeId;
-            default:    return "/topic/global";
-        }
-    }
-
-    private String buildSendDestination(ChatScope scope, Long scopeId) {
-        switch (scope) {
-            case EVENT: return "/app/chat/event/" + scopeId;
-            case CLUB:  return "/app/chat/club/"  + scopeId;
-            default:    return "/app/chat/global";
+            case EVENT: return "/topic/chat.event." + scopeId;
+            case CLUB:  return "/topic/chat.org."   + scopeId;
+            default:    return "/topic/chat.global";
         }
     }
 
@@ -284,8 +322,11 @@ public class HangoutFragment extends Fragment {
             return;
         }
 
-        String destination = buildSendDestination(currentScope, currentScopeId);
-        WebSocketManager.getInstance().send(destination, gson.toJson(new ChatMessageDTO(content)));
+        String roomType = currentScope == ChatScope.EVENT ? "EVENT"
+                        : currentScope == ChatScope.CLUB  ? "ORG"
+                        : "GLOBAL";
+        ChatMessageDTO dto = new ChatMessageDTO(currentUserId, content, roomType, currentScopeId);
+        WebSocketManager.getInstance().send("/app/chat.send", gson.toJson(dto));
         binding.messageInput.setText("");
         // Don't optimistically add — wait for server echo so all clients stay in sync
     }
@@ -304,7 +345,7 @@ public class HangoutFragment extends Fragment {
                             history.add(msg);
                         } catch (Exception ignored) {}
                     }
-                    Collections.reverse(history); // API returns newest-first; we want oldest-first
+                    // history is already oldest-first (ORDER BY timeStamp ASC)
                     messageList.addAll(0, history);
                     updateEmptyState();
                     chatAdapter.notifyDataSetChanged();
@@ -318,11 +359,31 @@ public class HangoutFragment extends Fragment {
     }
 
     private String buildHistoryUrl(ChatScope scope, Long scopeId) {
-        String base = AppConfig.CHAT_BASE_URL + "/api/chat/history/";
+        String base = AppConfig.CHAT_BASE_URL + "/chat/history?roomType=";
         switch (scope) {
-            case EVENT: return base + "event/" + scopeId + "?page=0&size=50";
-            case CLUB:  return base + "club/"  + scopeId + "?page=0&size=50";
-            default:    return base + "global?page=0&size=50";
+            case EVENT: return base + "EVENT&roomId=" + scopeId;
+            case CLUB:  return base + "ORG&roomId="   + scopeId;
+            default:    return base + "GLOBAL";
+        }
+    }
+
+    // ── Mock / demo data ──────────────────────────────────────────────────────
+
+    /** Populates the list with offline demo messages matching the current scope. */
+    private void loadMockData() {
+        List<ChatMessage> mock;
+        if (currentScope == ChatScope.EVENT) {
+            mock = MockChatData.getEventMessages("the event");
+        } else if (currentScope == ChatScope.CLUB) {
+            mock = MockChatData.getClubMessages("your club");
+        } else {
+            mock = MockChatData.getGlobalMessages();
+        }
+        messageList.addAll(mock);
+        chatAdapter.notifyDataSetChanged();
+        updateEmptyState();
+        if (!messageList.isEmpty()) {
+            binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);
         }
     }
 
@@ -330,19 +391,21 @@ public class HangoutFragment extends Fragment {
 
     private void updateScopeTabStyles(ChatScope selected) {
         if (binding == null) return;
-        TextView[] tabs   = { binding.scopeGlobal, binding.scopeEvents, binding.scopeClubs };
-        ChatScope[] scopes = { ChatScope.GLOBAL,    ChatScope.EVENT,     ChatScope.CLUB };
+        TextView[] tabs    = { binding.scopeGlobal, binding.scopeEvents, binding.scopeClubs };
+        ChatScope[] scopes = { ChatScope.GLOBAL,     ChatScope.EVENT,     ChatScope.CLUB };
 
         for (int i = 0; i < tabs.length; i++) {
             if (scopes[i] == selected) {
-                tabs[i].setTextColor(Color.parseColor("#C8102E"));
+                tabs[i].setTextColor(Color.parseColor("#7a0c1e"));   // dark crimson text
                 tabs[i].setTypeface(null, Typeface.BOLD);
                 tabs[i].setBackground(
                         ContextCompat.getDrawable(requireContext(), R.drawable.bg_scope_selected));
+                tabs[i].setRotation((i % 2 == 0) ? -0.8f : 0.8f);  // slight Y2K tilt
             } else {
-                tabs[i].setTextColor(Color.parseColor("#999999"));
-                tabs[i].setTypeface(null, Typeface.NORMAL);
+                tabs[i].setTextColor(Color.parseColor("#C8102E"));   // red but lighter
+                tabs[i].setTypeface(null, Typeface.BOLD);
                 tabs[i].setBackground(null);
+                tabs[i].setRotation(0f);
             }
         }
     }

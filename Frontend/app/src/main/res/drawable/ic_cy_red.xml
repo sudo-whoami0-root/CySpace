@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cy Bird — Red body, Gold beak (head shape 0 from Figma) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="52dp"
+    android:height="48dp"
+    android:viewportWidth="135"
+    android:viewportHeight="100">
+
+    <!-- Head -->
+    <path
+        android:fillColor="#C8102E"
+        android:pathData="M20,80 C15,60 15,30 35,15 C55,5 75,15 80,40 C85,65 75,85 45,90 C30,92 22,88 20,80Z" />
+
+    <!-- Eye left -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M41.5,35 A3.5,5.5,0,1,0,48.5,35 A3.5,5.5,0,1,0,41.5,35Z" />
+
+    <!-- Eye right -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M58.5,33 A3.5,5.5,0,1,0,65.5,33 A3.5,5.5,0,1,0,58.5,33Z" />
+
+    <!-- Beak upper -->
+    <path
+        android:fillColor="#F1BE48"
+        android:pathData="M75,50 L125,35 L75,60Z" />
+
+    <!-- Beak lower -->
+    <path
+        android:fillColor="#F1BE48"
+        android:pathData="M75,60 L125,75 L75,85Z" />
+
+</vector>

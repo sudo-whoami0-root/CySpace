@@ -1,12 +1,17 @@
 package com.example.app.ui.hangout;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.app.R;
@@ -22,6 +27,11 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final int VIEW_TYPE_OWN   = 1;
     private static final int VIEW_TYPE_OTHER = 0;
+
+    // Bubble tilt values (degrees) applied per message deterministically
+    private static final float[] BUBBLE_TILTS = { 0.6f, -0.8f, 1.2f, -0.4f, 1.0f, -1.2f, 0.4f };
+    // Avatar tilt values
+    private static final float[] AVATAR_TILTS = { -4f, 3f, -2f, 5f, -3f, 2f, -1f };
 
     private final List<ChatMessage> messageList;
     private final Context context;
@@ -54,20 +64,85 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         ChatMessage msg = messageList.get(position);
         String time = formatTimestamp(msg.getTimestamp());
 
+        // Deterministic tilt from message position
+        float bubbleTilt = BUBBLE_TILTS[position % BUBBLE_TILTS.length];
+        float avatarTilt = AVATAR_TILTS[position % AVATAR_TILTS.length];
+
         if (holder instanceof OwnViewHolder) {
             OwnViewHolder h = (OwnViewHolder) holder;
             h.content.setText(msg.getContent());
             h.timestamp.setText(time);
+            h.bubbleContainer.setRotation(bubbleTilt);
+            h.avatar.setRotation(-avatarTilt);
+            bindReactions(h.reactionsRow, msg, true);
+
         } else {
             OtherViewHolder h = (OtherViewHolder) holder;
-            String displayName = msg.getSenderDisplayName() != null
-                    && !msg.getSenderDisplayName().isEmpty()
-                    ? msg.getSenderDisplayName()
-                    : msg.getSenderUsername();
+
+            // Display name: firstName or fallback to username
+            String displayName = msg.getSenderDisplayName();
+            if (displayName == null || displayName.isEmpty()) displayName = msg.getSenderUsername();
             h.senderName.setText(displayName);
-            h.content.setText(msg.getContent());
             h.timestamp.setText(time);
+            h.content.setText(msg.getContent());
+
+            // Avatar variant: pick by username char-sum parity (red vs gold Cy)
+            int avatarRes = pickAvatarRes(msg.getSenderUsername());
+            h.avatar.setImageDrawable(ContextCompat.getDrawable(context, avatarRes));
+            h.avatar.setRotation(avatarTilt);
+
+            h.bubbleContainer.setRotation(bubbleTilt);
+            bindReactions(h.reactionsRow, msg, false);
         }
+    }
+
+    /** Adds reaction chips and a "+" button to the given row. */
+    private void bindReactions(LinearLayout row, ChatMessage msg, boolean ownMessage) {
+        row.removeAllViews();
+
+        List<ChatMessage.Reaction> reactions = msg.getReactions();
+        if (reactions.isEmpty()) return;
+
+        for (ChatMessage.Reaction r : reactions) {
+            TextView chip = new TextView(context);
+            chip.setText(r.getEmoji() + " " + r.getCount());
+            chip.setTextColor(Color.WHITE);
+            chip.setTextSize(11f);
+            chip.setTypeface(null, Typeface.BOLD);
+            chip.setBackground(ContextCompat.getDrawable(context, R.drawable.bg_reaction_pill));
+            chip.setPadding(dp(6), dp(3), dp(6), dp(3));
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(dp(4));
+            chip.setLayoutParams(lp);
+            row.addView(chip);
+        }
+
+        // "+" add-reaction button
+        TextView addBtn = new TextView(context);
+        addBtn.setText("+");
+        addBtn.setTextColor(Color.parseColor("#C8102E"));
+        addBtn.setTextSize(11f);
+        addBtn.setTypeface(null, Typeface.BOLD);
+        addBtn.setBackground(ContextCompat.getDrawable(context, R.drawable.bg_reaction_add));
+        addBtn.setPadding(dp(7), dp(3), dp(7), dp(3));
+        addBtn.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.addView(addBtn);
+    }
+
+    private int pickAvatarRes(String username) {
+        if (username == null || username.isEmpty()) return R.drawable.ic_cy_red;
+        int charSum = 0;
+        for (char c : username.toCharArray()) charSum += c;
+        return (charSum % 2 == 0) ? R.drawable.ic_cy_red : R.drawable.ic_cy_gold;
+    }
+
+    private int dp(int value) {
+        return (int) (value * context.getResources().getDisplayMetrics().density);
     }
 
     @Override
@@ -78,33 +153,52 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private String formatTimestamp(String iso8601) {
         if (iso8601 == null || iso8601.isEmpty()) return "";
         try {
-            // Handle optional milliseconds and timezone offset
             String cleaned = iso8601.replaceAll("\\.\\d+", "").replace("Z", "");
             SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
             Date date = parser.parse(cleaned);
             if (date == null) return "";
-            return new SimpleDateFormat("h:mm a", Locale.US).format(date);
+            long diffMs = System.currentTimeMillis() - date.getTime();
+            long diffMin = diffMs / 60_000;
+            if (diffMin < 1)  return "just now";
+            if (diffMin < 60) return diffMin + " min ago";
+            long diffHr = diffMin / 60;
+            if (diffHr < 24)  return diffHr + "h ago";
+            return new SimpleDateFormat("MMM d", Locale.US).format(date);
         } catch (ParseException e) {
             return "";
         }
     }
 
-    static class OwnViewHolder extends RecyclerView.ViewHolder {
-        final TextView content, timestamp;
-        OwnViewHolder(@NonNull View itemView) {
+    // ── ViewHolders ───────────────────────────────────────────────────────────
+
+    static class OtherViewHolder extends RecyclerView.ViewHolder {
+        final ImageView avatar;
+        final TextView senderName, content, timestamp;
+        final LinearLayout bubbleContainer, reactionsRow;
+
+        OtherViewHolder(@NonNull View itemView) {
             super(itemView);
-            content   = itemView.findViewById(R.id.msgContent);
-            timestamp = itemView.findViewById(R.id.msgTimestamp);
+            avatar          = itemView.findViewById(R.id.msgAvatar);
+            senderName      = itemView.findViewById(R.id.msgSender);
+            content         = itemView.findViewById(R.id.msgContent);
+            timestamp       = itemView.findViewById(R.id.msgTimestamp);
+            bubbleContainer = itemView.findViewById(R.id.bubbleContainer);
+            reactionsRow    = itemView.findViewById(R.id.reactionsRow);
         }
     }
 
-    static class OtherViewHolder extends RecyclerView.ViewHolder {
-        final TextView senderName, content, timestamp;
-        OtherViewHolder(@NonNull View itemView) {
+    static class OwnViewHolder extends RecyclerView.ViewHolder {
+        final ImageView avatar;
+        final TextView content, timestamp;
+        final LinearLayout bubbleContainer, reactionsRow;
+
+        OwnViewHolder(@NonNull View itemView) {
             super(itemView);
-            senderName = itemView.findViewById(R.id.msgSender);
-            content    = itemView.findViewById(R.id.msgContent);
-            timestamp  = itemView.findViewById(R.id.msgTimestamp);
+            avatar          = itemView.findViewById(R.id.msgAvatar);
+            content         = itemView.findViewById(R.id.msgContent);
+            timestamp       = itemView.findViewById(R.id.msgTimestamp);
+            bubbleContainer = itemView.findViewById(R.id.bubbleContainer);
+            reactionsRow    = itemView.findViewById(R.id.reactionsRow);
         }
     }
 }
