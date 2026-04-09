@@ -10,6 +10,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+<<<<<<< HEAD
+import androidx.fragment.app.Fragment;
+
+=======
 
 import android.graphics.Color;
 import android.os.Bundle;
@@ -24,6 +28,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+>>>>>>> 854ac0588af513323aa2b618b016920505528fbe
 import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
 import com.example.app.model.Event;
