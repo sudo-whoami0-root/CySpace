@@ -46,17 +46,20 @@ public class LoginActivity extends AppCompatActivity {
                     response -> {
                         try {
                             int userId = response.getInt("id");
+                            String savedUsername = response.getString("username");
+                            String savedPassword = response.getString("password");
                             Log.d("LOGIN", "userId saved: " + userId);
                             getSharedPreferences("auth", MODE_PRIVATE)
                                     .edit()
                                     .putInt("userId", userId)
-                                    .putString("username", response.getString("username"))
+                                    .putString("username", savedUsername)
+                                    .putString("password", savedPassword)
                                     .putString("firstName", response.getString("firstName"))
                                     .putString("lastName", response.getString("lastName"))
                                     .putString("email", response.getString("email"))
                                     .apply();
                         } catch (Exception e) {
-                            Log.e("LOGIN", "Failed to save auth: " + e.getMessage());
+                            Log.e("LOGIN", "Failed to get id: " + e.getMessage());
                         }
                         Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, HomeActivity.class));

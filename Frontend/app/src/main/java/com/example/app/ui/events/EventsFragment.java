@@ -10,8 +10,25 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+<<<<<<< HEAD
 import androidx.fragment.app.Fragment;
 
+=======
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+>>>>>>> 854ac0588af513323aa2b618b016920505528fbe
 import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
 import com.example.app.model.Event;
@@ -94,6 +111,7 @@ import java.util.List;
                         api.createEvent(body,
                                 response -> loadEventsFromBackend(),
                                 error -> {
+                                    // Fallback: add locally
                                     backendEvents.add(event);
                                     refreshEvents();
                                 }
