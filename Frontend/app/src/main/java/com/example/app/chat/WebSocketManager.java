@@ -25,6 +25,7 @@ public class WebSocketManager {
     private final Map<String, Disposable> subscriptions = new HashMap<>();
     private CompositeDisposable compositeDisposable = new CompositeDisposable();
     private boolean isConnected = false;
+    private boolean intentionalDisconnect = false;
 
     // Callback run after a successful reconnect — set by HangoutFragment to re-subscribe
     private Runnable reconnectCallback;
@@ -61,7 +62,8 @@ public class WebSocketManager {
             return;
         }
 
-        String url = "ws://" + host + "/ws/websocket";
+        intentionalDisconnect = false;
+        String url = "ws://" + host + "/ws";
         stompClient = Stomp.over(Stomp.ConnectionProvider.OKHTTP, url);
 
         Disposable lifecycle = stompClient.lifecycle()
@@ -77,15 +79,19 @@ public class WebSocketManager {
                         break;
                     case CLOSED:
                         isConnected = false;
-                        Log.d(TAG, "WebSocket closed");
-                        if (disconnectedCallback != null) disconnectedCallback.run();
-                        scheduleReconnect(host, onConnected);
+                        Log.d(TAG, "WebSocket closed (intentional=" + intentionalDisconnect + ")");
+                        if (!intentionalDisconnect) {
+                            if (disconnectedCallback != null) disconnectedCallback.run();
+                            scheduleReconnect(host, onConnected);
+                        }
                         break;
                     case ERROR:
                         isConnected = false;
                         Log.e(TAG, "WebSocket error: " + event.getException());
-                        if (disconnectedCallback != null) disconnectedCallback.run();
-                        scheduleReconnect(host, onConnected);
+                        if (!intentionalDisconnect) {
+                            if (disconnectedCallback != null) disconnectedCallback.run();
+                            scheduleReconnect(host, onConnected);
+                        }
                         break;
                     default:
                         break;
@@ -101,6 +107,8 @@ public class WebSocketManager {
         reconnectDelay = Math.min(reconnectDelay * 2, 30000);
         Log.d(TAG, "Reconnecting in " + delay + "ms");
         reconnectHandler.postDelayed(() -> {
+            for (Disposable d : subscriptions.values()) { if (d != null) d.dispose(); }
+            subscriptions.clear();
             compositeDisposable.clear();
             compositeDisposable = new CompositeDisposable();
             connect(host, () -> {
@@ -114,12 +122,23 @@ public class WebSocketManager {
         Disposable existing = subscriptions.remove(destination);
         if (existing != null) existing.dispose();
 
+        Log.d(TAG, "Subscribing to: " + destination);
         Disposable d = stompClient.topic(destination)
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
-            .subscribe(onMessage, throwable ->
-                Log.e(TAG, "Subscribe error for " + destination, throwable));
+            .subscribe(
+                message -> {
+                    Log.d(TAG, "Received on " + destination + ": " + message.getPayload());
+                    try {
+                        onMessage.accept(message);
+                    } catch (Exception e) {
+                        Log.e(TAG, "Message handling error for " + destination, e);
+                    }
+                },
+                throwable -> Log.e(TAG, "Subscribe error for " + destination, throwable)
+            );
         subscriptions.put(destination, d);
+        compositeDisposable.add(d);
     }
 
     public void send(String destination, String jsonPayload) {
@@ -138,6 +157,7 @@ public class WebSocketManager {
     }
 
     public void disconnect() {
+        intentionalDisconnect = true;
         reconnectHandler.removeCallbacksAndMessages(null);
         for (Disposable d : subscriptions.values()) {
             if (d != null) d.dispose();
