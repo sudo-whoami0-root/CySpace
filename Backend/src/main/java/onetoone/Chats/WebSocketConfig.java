@@ -24,9 +24,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        // Plain WebSocket endpoint — no SockJS needed for Android clients
         registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*");
+
     }
 }
 
