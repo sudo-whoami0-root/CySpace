@@ -28,11 +28,18 @@ public class EventService {
     }
 
     //creates event (post)
-    public Events createEvent(Events ev){
+    public Events createEvent(Events ev, int studentId){
         if(ev == null){
             return null;
         }
+        User user = userRepository.findById(studentId);
+        if(user == null){
+            return null;
+        }
+
+
         //saves to repo
+        ev.setCreator(user);
         eventsRepository.save(ev);
         //returns event based off input
         return ev;
