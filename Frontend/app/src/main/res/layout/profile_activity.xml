@@ -52,18 +52,39 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Bio"
-            android:textSize="14sp"
-            android:textColor="@color/gray_500"/>
+            android:textStyle="bold"/>
 
         <TextView
             android:id="@+id/text_bio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Enter Bio Here"
-            android:textSize="20sp"
+            android:text="Loading..."/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Organizations"
             android:textStyle="bold"
-            android:textColor="@color/gray_800"
-            android:layout_marginTop="4dp"/>
+            android:layout_marginTop="10dp"/>
+
+        <TextView
+            android:id="@+id/text_organizations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Loading..."/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Events"
+            android:textStyle="bold"
+            android:layout_marginTop="10dp"/>
+
+        <TextView
+            android:id="@+id/text_events"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Loading..."/>
 
     </LinearLayout>
 

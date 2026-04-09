@@ -25,6 +25,8 @@ import com.example.app.MainActivity;
 import com.example.app.R;
 import com.example.app.network.APIHandler;
 import android.util.Log;
+
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class ProfileActivity extends AppCompatActivity {
@@ -33,6 +35,10 @@ public class ProfileActivity extends AppCompatActivity {
     private Button logoutButton;
     private Button deleteButton;
     private TextView usernameText;
+    private TextView bioText;
+    private TextView organizationsText;
+    private TextView eventsText;
+    private String username;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,10 +49,58 @@ public class ProfileActivity extends AppCompatActivity {
         logoutButton = findViewById(R.id.btn_logout);
         deleteButton = findViewById(R.id.btn_delete);
         usernameText = findViewById(R.id.text_username);
+        bioText = findViewById(R.id.text_bio);
+        organizationsText = findViewById(R.id.text_organizations);
+        eventsText = findViewById(R.id.text_events);
         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
-        String username = prefs.getString("username", "");
-        Log.d("LOGIN_RESPONSE", username);
-        usernameText.setText(prefs.getString("username", ""));
+        username = prefs.getString("username", "");
+        usernameText.setText(username);
+
+        int userId = prefs.getInt("userId", -1);
+        APIHandler api = new APIHandler(this);
+        api.createProfile(userId, createResponse -> {
+
+            Log.d("PROFILE", "Profile ensured");
+
+            api.getProfile(userId, userId, response -> {
+                Log.d("PROFILE_RESPONSE", response.toString());
+
+                try {
+                    usernameText.setText(response.optString("username", "N/A"));
+                    bioText.setText(response.optString("bio", "No bio"));
+                    if (response.has("organizations") && !response.isNull("organizations")) {
+                        JSONArray orgs = response.getJSONArray("organizations");
+                        StringBuilder orgList = new StringBuilder();
+                        for (int i = 0; i < orgs.length(); i++) {
+                            JSONObject org = orgs.getJSONObject(i);
+                            orgList.append("• ").append(org.getString("name")).append("\n");
+                        }
+                        organizationsText.setText(orgList.toString());
+                    } else {
+                        organizationsText.setText("No organizations");
+                    }
+                    if (response.has("createdEvents") && !response.isNull("createdEvents")) {
+                        JSONArray events = response.getJSONArray("createdEvents");
+                        StringBuilder eventList = new StringBuilder();
+                        for (int i = 0; i < events.length(); i++) {
+                            JSONObject event = events.getJSONObject(i);
+                            eventList.append("• ").append(event.getString("title")).append("\n");
+                        }
+                        eventsText.setText(eventList.toString());
+                    } else {
+                        eventsText.setText("No events");
+                    }
+                } catch (Exception e) {
+                    Log.e("PROFILE", "Parse error: " + e.getMessage());
+                }
+
+            }, error -> {
+                Log.e("PROFILE", "Fetch error");
+            });
+
+        }, error -> {
+            Log.e("PROFILE", "Create profile failed");
+        });
 
         editButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -63,7 +117,6 @@ public class ProfileActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        APIHandler api = new APIHandler(getApplicationContext());
         deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
