@@ -119,12 +119,7 @@ public class Event {
             JSONArray arr = obj.optJSONArray("attendees");
             if (arr != null) {
                 for (int j = 0; j < arr.length(); j++) {
-                    JSONObject userObj = arr.optJSONObject(j);
-                    if (userObj != null) {
-                        attendeeList.add(userObj.optString("username", ""));
-                    } else {
-                        attendeeList.add(arr.optString(j, ""));
-                    }
+                    attendeeList.add(arr.getString(j));
                 }
             }
 
