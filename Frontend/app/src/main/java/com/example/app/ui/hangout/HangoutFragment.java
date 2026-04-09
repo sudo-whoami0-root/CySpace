@@ -190,10 +190,8 @@ public class HangoutFragment extends Fragment {
             binding.subChannelScrollView.setVisibility(View.GONE);
             switchRoom(ChatScope.GLOBAL, null);
         } else if (scope == ChatScope.EVENT) {
-            binding.subChannelScrollView.setVisibility(View.GONE);
             fetchEventSubChannels();
         } else {
-            binding.subChannelScrollView.setVisibility(View.GONE);
             fetchClubSubChannels();
         }
     }
@@ -236,78 +234,44 @@ public class HangoutFragment extends Fragment {
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
                 AppConfig.EVENTS_URL, null,
                 response -> {
-                    List<Event> attending = new ArrayList<>();
+                    List<SubChannel> channels = new ArrayList<>();
                     for (int i = 0; i < response.length(); i++) {
                         try {
                             Event event = Event.fromJson(response.getJSONObject(i));
                             if (event != null
                                     && event.getAttendees() != null
                                     && event.getAttendees().contains(currentUsername)) {
-                                attending.add(event);
+                                channels.add(new SubChannel(event.getEventId(), event.getTitle()));
                             }
                         } catch (Exception ignored) {}
                     }
-                    showEventChatPicker(attending);
+                    populateSubChannels(channels);
                 },
-                error -> showEventChatPicker(new ArrayList<>())
+                error -> populateSubChannels(new ArrayList<>())
         );
         Volley.newRequestQueue(requireContext()).add(req);
-    }
-
-    private void showEventChatPicker(List<Event> events) {
-        if (getChildFragmentManager().findFragmentByTag("event_chat_picker") != null) return;
-        EventChatPickerDialogFragment dialog = new EventChatPickerDialogFragment();
-        dialog.setEvents(events);
-        dialog.setOnEventSelectedListener((eventId, name) -> {
-            currentScopeId = eventId;
-            switchRoom(ChatScope.EVENT, eventId);
-        });
-        dialog.show(getChildFragmentManager(), "event_chat_picker");
     }
 
     private void fetchClubSubChannels() {
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
                 AppConfig.ORGANIZATIONS_URL, null,
                 response -> {
-                    List<ClubChatPickerDialogFragment.ClubItem> clubs = new ArrayList<>();
+                    List<SubChannel> channels = new ArrayList<>();
                     for (int i = 0; i < response.length(); i++) {
                         try {
-                            org.json.JSONObject obj = response.getJSONObject(i);
-                            long id          = obj.optLong("id", obj.optLong("orgId", i));
-                            String name      = obj.optString("name", obj.optString("orgName", "Club"));
-                            String desc      = obj.optString("description", "");
-
-                            // Filter to clubs the user is a member of
-                            org.json.JSONArray members = obj.optJSONArray("members");
-                            boolean isMember = false;
-                            if (members != null) {
-                                for (int k = 0; k < members.length(); k++) {
-                                    org.json.JSONObject m = members.optJSONObject(k);
-                                    if (m != null && currentUsername.equals(m.optString("username", ""))) {
-                                        isMember = true;
-                                        break;
-                                    }
-                                }
-                            }
-                            if (isMember) clubs.add(new ClubChatPickerDialogFragment.ClubItem(id, name, desc));
+                            // TODO: confirm org JSON field names with backend
+                            long id = response.getJSONObject(i)
+                                    .optLong("id", response.getJSONObject(i).optLong("orgId", i));
+                            String name = response.getJSONObject(i)
+                                    .optString("name", response.getJSONObject(i).optString("orgName", "Club"));
+                            channels.add(new SubChannel(id, name));
                         } catch (Exception ignored) {}
                     }
-                    showClubChatPicker(clubs);
+                    populateSubChannels(channels);
                 },
-                error -> showClubChatPicker(new ArrayList<>())
+                error -> populateSubChannels(new ArrayList<>())
         );
         Volley.newRequestQueue(requireContext()).add(req);
-    }
-
-    private void showClubChatPicker(List<ClubChatPickerDialogFragment.ClubItem> clubs) {
-        if (getChildFragmentManager().findFragmentByTag("club_chat_picker") != null) return;
-        ClubChatPickerDialogFragment dialog = new ClubChatPickerDialogFragment();
-        dialog.setClubs(clubs);
-        dialog.setOnClubSelectedListener((clubId, name) -> {
-            currentScopeId = clubId;
-            switchRoom(ChatScope.CLUB, clubId);
-        });
-        dialog.show(getChildFragmentManager(), "club_chat_picker");
     }
 
     private void populateSubChannels(List<SubChannel> items) {
