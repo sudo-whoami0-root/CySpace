@@ -53,8 +53,8 @@ public class RsvpController {
     @GetMapping("/rsvp/event/{eventId}/count")
     public ResponseEntity<Integer> getAttendingCount(@PathVariable Long eventId){
         int count = rsvpService.getAttendingCount(eventId);
-        if(count == 0){
-            return ResponseEntity.ok(0);
+        if(count < 0){
+            return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(count);
     }
