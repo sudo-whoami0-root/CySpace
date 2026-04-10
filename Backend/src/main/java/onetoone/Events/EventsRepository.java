@@ -10,4 +10,5 @@ public interface EventsRepository extends JpaRepository<Events, Long> {
     List<Events> findByCategory(Category cat);
     List<Events> findByTitleContainingIgnoreCase(String title);
     List<Events> findByCreator(User creator);
+    Events findByTitleAndDate(String title, String date);
 }
