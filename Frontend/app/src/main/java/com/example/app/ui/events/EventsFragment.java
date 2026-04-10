@@ -145,22 +145,42 @@ import java.util.List;
             int userId = requireContext()
                     .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
                     .getInt("userId", -1);
+
             if (userId == -1) return;
 
             api.getUserRsvps(userId,
                     response -> {
                         attendingEvents.clear();
-                        for (int i = 0; i < response.length(); i++) {
+
+                        int total = response.length();
+                        if (total == 0) return;
+
+                        final int[] completed = {0}; // track async calls
+
+                        for (int i = 0; i < total; i++) {
                             try {
-                                org.json.JSONObject obj = response.getJSONObject(i);
-                                int eventId     = (int) obj.optLong("eventId", 0);
-                                String title    = obj.optString("eventName", "");
-                                String date     = obj.optString("eventDate", "");
-                                String time     = obj.optString("eventTime", "");
-                                String location = obj.optString("eventLocation", "");
-                                attendingEvents.add(new Event(eventId, title, "", date, time,
-                                        location, 0, Event.Category.SOCIAL));
-                            } catch (Exception ignored) {}
+                                JSONObject obj = response.getJSONObject(i);
+                                int eventId = obj.optInt("eventId");
+                                api.getEvent(eventId,
+                                        eventResponse -> {
+                                            Event event = Event.fromJson(eventResponse);
+                                            if (event != null) {
+                                                attendingEvents.add(event);
+                                            }
+                                            completed[0]++;
+                                            if (completed[0] == total) {
+                                                requireActivity().runOnUiThread(() -> {
+                                                });
+                                            }
+                                        },
+                                        error -> {
+                                            completed[0]++;
+                                        }
+                                );
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
                         }
                     },
                     error -> {}

@@ -49,19 +49,32 @@ public class HomeFragment extends Fragment {
         @Override
         public void run() {
             if (!trendingList.isEmpty()) {
-                JSONObject event = trendingList.get(currentIndex % trendingList.size());
+
+                int index = currentIndex % trendingList.size();
+                JSONObject event = trendingList.get(index);
 
                 String title = event.optString("title");
                 String location = event.optString("location");
                 int attending = event.optInt("attending");
 
-                trendingTitleText.setText(title);
+                int rank = index + 1; // 🔥 ranking (1–10)
+
+                // Optional medals for top 3
+                String prefix;
+                switch (rank) {
+                    case 1: prefix = "🥇 #1"; break;
+                    case 2: prefix = "🥈 #2"; break;
+                    case 3: prefix = "🥉 #3"; break;
+                    default: prefix = "#" + rank;
+                }
+
+                trendingTitleText.setText(prefix + " " + title);
                 trendingDetailsText.setText("📍 " + location + "   👥 " + attending);
 
                 currentIndex++;
             }
 
-            handler.postDelayed(this, 3000); // rotate every 3 sec
+            handler.postDelayed(this, 2500);
         }
     };
 

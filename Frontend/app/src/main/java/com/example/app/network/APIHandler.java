@@ -71,6 +71,11 @@ public class APIHandler {
         queue.add(request);
     }
 
+    public void getEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
+        queue.add(request);
+    }
+
     public void createEvent(int studentId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.EVENTS_URL + "/users/" + studentId;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, body, onSuccess, onError);
@@ -162,6 +167,12 @@ public class APIHandler {
     public void createProfile(int userId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.PROFILES_URL + "/" + userId;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void updateProfile(int userId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.PROFILES_URL + "/" + userId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
         queue.add(request);
     }
 

@@ -39,6 +39,9 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView organizationsText;
     private TextView eventsText;
     private String username;
+    private Button editBioButton;
+    private Button saveBioButton;
+    private EditText editBio;
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -50,6 +53,9 @@ public class ProfileActivity extends AppCompatActivity {
         deleteButton = findViewById(R.id.btn_delete);
         usernameText = findViewById(R.id.text_username);
         bioText = findViewById(R.id.text_bio);
+        editBioButton = findViewById(R.id.btn_edit_bio);
+        saveBioButton = findViewById(R.id.btn_save_bio);
+        editBio = findViewById(R.id.edit_bio);
         organizationsText = findViewById(R.id.text_organizations);
         eventsText = findViewById(R.id.text_events);
         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
@@ -117,6 +123,46 @@ public class ProfileActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        editBioButton.setOnClickListener(v -> {
+            bioText.setVisibility(View.GONE);
+            editBio.setVisibility(View.VISIBLE);
+            saveBioButton.setVisibility(View.VISIBLE);
+
+            editBio.setText(bioText.getText().toString());
+        });
+
+        saveBioButton.setOnClickListener(v -> {
+            String newBio = editBio.getText().toString();
+
+            try {
+                JSONObject body = new JSONObject();
+                body.put("bio", newBio);
+
+                int studentId = getSharedPreferences("auth", MODE_PRIVATE).getInt("userId", -1);
+                APIHandler apiBio = new APIHandler(this);
+
+                apiBio.updateProfile(studentId, body, response -> {
+                    Toast.makeText(this, "Bio updated!", Toast.LENGTH_SHORT).show();
+
+                    // Update UI
+                    bioText.setText(newBio);
+
+                    // Switch back
+                    editBio.setVisibility(View.GONE);
+                    saveBioButton.setVisibility(View.GONE);
+                    bioText.setVisibility(View.VISIBLE);
+
+                }, error -> {
+                    Toast.makeText(this, "Update failed", Toast.LENGTH_SHORT).show();
+                    Log.e("BIO_UPDATE", "Error updating bio");
+                });
+
+            } catch (Exception e) {
+                Log.e("BIO_UPDATE", "JSON error: " + e.getMessage());
+            }
+        });
+
         deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
