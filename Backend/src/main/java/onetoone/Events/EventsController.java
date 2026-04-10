@@ -48,9 +48,9 @@ public class EventsController {
     // ---------------------- Post methods -----------------------------
 
     //creates event
-    @PostMapping("/events")
-    public Events createEvent(@RequestBody Events event){
-        return eventService.createEvent(event);
+    @PostMapping("/events/users/{studentId}")
+    public Events createEvent(@RequestBody Events event, @PathVariable int studentId){
+        return eventService.createEvent(event, studentId);
     }
 
     //adds an attendee to the table
@@ -79,14 +79,6 @@ public class EventsController {
     @DeleteMapping("/events/{eventId}/attendees/{userId}")
     public String removeAttendee(@PathVariable long eventId, @PathVariable int userId){
         return eventService.removeAttendee(eventId, userId);
-    }
-
-
-    // gets the trending events
-
-    @GetMapping("/events/trending")
-    public List<TrendingEvents> getTrendingEvents() {
-        return eventService.getTrendingEvents();
     }
 
 
