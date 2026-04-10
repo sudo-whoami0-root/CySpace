@@ -123,9 +123,12 @@ import java.util.List;
                 EventsAttendingDialogFragment dialog = new EventsAttendingDialogFragment();
                 dialog.setAttendingEvents(attendingEvents);
                 dialog.setOnRsvpRemovedListener(eventId -> {
-                    api.removeRsvp(eventId,
-                            response -> attendingEvents.removeIf(e -> e.getEventId() ==
-                                    eventId),
+                    int userId = requireContext()
+                            .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                            .getInt("userId", -1);
+                    if (userId == -1) return;
+                    api.removeRsvp(userId, eventId,
+                            response -> attendingEvents.removeIf(e -> e.getEventId() == eventId),
                             error -> attendingEvents.removeIf(e -> e.getEventId() == eventId)
                     );
                 });
@@ -310,15 +313,16 @@ import java.util.List;
 
                 dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
                     if (!isAlreadyAttending(confirmedEvent.getEventId())) {
-                        api.rsvpToEvent(confirmedEvent.getEventId(),
+                        int userId = requireContext()
+                                .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                                .getInt("userId", -1);
+                        if (userId == -1) return;
+                        api.rsvpToEvent(userId, confirmedEvent.getEventId(),
                                 response -> {
                                     attendingEvents.add(confirmedEvent);
                                     promptAddToCalendar(confirmedEvent);
                                 },
-                                error -> {
-                                    attendingEvents.add(confirmedEvent);
-                                    promptAddToCalendar(confirmedEvent);
-                                }
+                                error -> {}
                         );
                     }
                 });
