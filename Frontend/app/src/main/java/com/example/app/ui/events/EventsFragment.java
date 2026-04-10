@@ -284,7 +284,24 @@ import java.util.List;
                         finalEventId, title, desc, date, time, location, url);
                 dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
                     if (!isAlreadyAttending(confirmedEvent.getEventId())) {
-                        attendingEvents.add(confirmedEvent);
+                        int userId = requireContext()
+                                .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                                .getInt("userId", -1);
+                        if (userId == -1) return;
+                        try {
+                            JSONObject body = new JSONObject();
+                            body.put("title", title);
+                            body.put("description", desc);
+                            body.put("date", date);
+                            body.put("time", time);
+                            body.put("location", location);
+                            api.rsvpToIsuEvent(userId, body,
+                                    response -> attendingEvents.add(confirmedEvent),
+                                    error -> {}
+                            );
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
                     }
                 });
                 dialog.show(getParentFragmentManager(), "isu_event");

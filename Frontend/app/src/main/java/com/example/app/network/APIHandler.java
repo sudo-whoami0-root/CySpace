@@ -95,6 +95,13 @@ public class APIHandler {
         queue.add(request);
     }
 
+    public void rsvpToIsuEvent(int studentId, org.json.JSONObject body,
+                               Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/rsvp/isu/" + studentId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, body, onSuccess, onError);
+        queue.add(request);
+    }
+
     public void getUserRsvps(int studentId, Response.Listener<org.json.JSONArray> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.CHAT_BASE_URL + "/rsvp/user/" + studentId;
         com.android.volley.toolbox.JsonArrayRequest request = new com.android.volley.toolbox.JsonArrayRequest(
