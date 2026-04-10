@@ -16,7 +16,7 @@ import androidx.fragment.app.DialogFragment;
 
 import com.example.app.R;
 import com.example.app.model.Event;
-
+//this is the eventsCreatedialogFragment class
 public class EventsCreateDialogFragment extends DialogFragment {
 
     private static final String ARG_EVENT_ID = "eventId";
