@@ -65,8 +65,9 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void createEvent(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL, body, onSuccess, onError);
+    public void createEvent(int studentId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.EVENTS_URL + "/users/" + studentId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, body, onSuccess, onError);
         queue.add(request);
     }
 

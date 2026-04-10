@@ -78,11 +78,10 @@ import java.util.List;
                     // Send to backend
                     try {
 
-                        String username = requireContext()
-                                .getSharedPreferences("auth",
-                                        android.content.Context.MODE_PRIVATE)
-                                .getString("username", "");
-                        if (username.isEmpty()) return;
+                        int userId = requireContext()
+                                .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                                .getInt("userId", -1);
+                        if (userId == -1) return;
 
                         JSONObject body = new JSONObject();
                         body.put("title", event.getTitle());
@@ -92,11 +91,9 @@ import java.util.List;
                         body.put("location", event.getLocation());
                         body.put("category", event.getCategory().name());
                         body.put("visibility", "PUBLIC");
-                        body.put("creator", username);
                         body.put("attending", 0);
-                        body.put("attendees", new JSONArray());
 
-                        api.createEvent(body,
+                        api.createEvent(userId, body,
                                 response -> {
                                     loadEventsFromBackend();
                                     promptAddToCalendar(event);
