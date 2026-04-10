@@ -36,8 +36,9 @@ public class Events {
     @Enumerated(EnumType.STRING)
     private Visibility visibility;
 
-    @Column(nullable = false)
-    private String creator;
+    @ManyToOne
+    @JoinColumn(name="creator_id", nullable = false)
+    private User creator;
 
     @Column(nullable = false)
     private int attending;
@@ -60,7 +61,7 @@ public class Events {
     )
     private List<User> attendees = new ArrayList<>();
 
-    public Events(String title, String description, String date, String location, Visibility visibility,String time, String creator, int attending, Category category, LocalDateTime createdAt, Long organizationId){
+    public Events(String title, String description, String date, String location, Visibility visibility,String time, User creator, int attending, Category category, LocalDateTime createdAt, Long organizationId){
         this.title = title;
         this.description = description;
         this.date = date;
@@ -134,11 +135,11 @@ public class Events {
         this.visibility = vis;
     }
 
-    public String getCreator(){
+    public User getCreator(){
         return creator;
     }
 
-    public void setCreator(String creator){
+    public void setCreator(User creator){
         this.creator = creator;
     }
 

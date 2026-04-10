@@ -42,7 +42,14 @@ public class EventService {
     }
 
     //creates event (post)
-    public Events createEvent(Events ev){
+    public Events createEvent(Events ev, int studentId){
+        if(ev == null) return null;
+
+        User user = userRepository.findById(studentId);
+        if(user == null) return null;
+
+        ev.setCreator(user);
+
         if (ev.getCreatedAt() == null) {
             ev.setCreatedAt(LocalDateTime.now());
         }
