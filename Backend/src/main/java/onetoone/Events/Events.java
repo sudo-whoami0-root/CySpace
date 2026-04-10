@@ -3,12 +3,12 @@ package onetoone.Events;
 import jakarta.persistence.*;
 import onetoone.Users.User;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "events")
-
 public class Events {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,15 +35,21 @@ public class Events {
     private Visibility visibility;
 
     @ManyToOne
-    @JoinColumn(name="creator_id", nullable = false)
+    @JoinColumn(name = "creator_id", nullable = false)
     private User creator;
 
     @Column(nullable = false)
     private int attending;
 
     @Column(nullable = false)
-
+    @Enumerated(EnumType.STRING)
     private Category category;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column
+    private Long organizationId;
 
     @ManyToMany
     @JoinTable(
@@ -53,7 +59,9 @@ public class Events {
     )
     private List<User> attendees = new ArrayList<>();
 
-    public Events(String title, String description, String date, String location, Visibility visibility,String time, User creator, int attending, Category category, LocalDateTime createdAt, Long organizationId){
+    public Events(String title, String description, String date, String location, Visibility visibility,
+                  String time, User creator, int attending, Category category,
+                  LocalDateTime createdAt, Long organizationId) {
         this.title = title;
         this.description = description;
         this.date = date;
@@ -63,11 +71,11 @@ public class Events {
         this.attending = attending;
         this.time = time;
         this.category = category;
+        this.createdAt = createdAt;
+        this.organizationId = organizationId;
     }
 
     public Events(){}
-
-
 
     public long getEventId(){
         return eventId;
@@ -157,9 +165,19 @@ public class Events {
         this.category = cat;
     }
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
+    public Long getOrganizationId() {
+        return organizationId;
+    }
 
-
-
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
+    }
 }

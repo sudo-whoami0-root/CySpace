@@ -1,21 +1,30 @@
 package onetoone.Events;
 
-
+import onetoone.Organizations.OrganizationRepository;
 import onetoone.Users.User;
 import onetoone.Users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class EventService {
     @Autowired
     EventsRepository eventsRepository;
+
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private OrganizationRepository organizationRepository;
+
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
 
     //lists all events in repo
     public List<Events> getAllEvents(){
@@ -40,12 +49,13 @@ public class EventService {
             ev.setCreatedAt(LocalDateTime.now());
         }
 
+        if (ev.getAttendees() == null) {
+            ev.setAttendees(new ArrayList<>());
+        }
 
-        //saves to repo
-        ev.setCreator(user);
-        eventsRepository.save(ev);
-        //returns event based off input
-        return ev;
+        Events saved = eventsRepository.save(ev);
+        broadcastTrendingEvents();
+        return saved;
     }
 
     //update event (PATCH)
@@ -61,8 +71,11 @@ public class EventService {
         if(req.getLocation() != null) event.setLocation(req.getLocation());
         if(req.getVisibility() != null) event.setVisibility(req.getVisibility());
         if(req.getCategory() != null) event.setCategory(req.getCategory());
+        if(req.getOrganizationId() != null) event.setOrganizationId(req.getOrganizationId());
 
-        return eventsRepository.save(event);
+        Events updated = eventsRepository.save(event);
+        broadcastTrendingEvents();
+        return updated;
     }
 
     //delete event (del)
@@ -73,6 +86,7 @@ public class EventService {
         }
 
         eventsRepository.delete(event);
+        broadcastTrendingEvents();
         return "Success, event has been deleted! ID:" + id;
     }
 
@@ -103,11 +117,14 @@ public class EventService {
             return "User does not exist, try again";
         }
 
-        if(event.getAttendees().contains(user)){return "User already exists";}
+        if(event.getAttendees().contains(user)){
+            return "User already exists";
+        }
 
         event.getAttendees().add(user);
-        event.setAttending(event.getAttending() + 1);
+        event.setAttending(event.getAttendees().size());
         eventsRepository.save(event);
+        broadcastTrendingEvents();
         return "Success, user was added to event: " + user.getFirstName();
     }
 
@@ -123,30 +140,61 @@ public class EventService {
             return "User does not exist, try again";
         }
 
-        if(!event.getAttendees().contains(user)){return "This user is not in the event";}
+        if(!event.getAttendees().contains(user)){
+            return "This user is not in the event";
+        }
 
         event.getAttendees().remove(user);
-        event.setAttending(Math.max(0, event.getAttending() - 1));
+        event.setAttending(event.getAttendees().size());
         eventsRepository.save(event);
+        broadcastTrendingEvents();
         return "attendee successfully removed";
     }
 
+    public List<TrendingEvents> getTrendingEvents() {
+        return eventsRepository.findAll().stream()
+                .map(event -> {
+                    int orgMemberCount = getOrganizationMemberCount(event.getOrganizationId());
+                    double score = calculateTrendScore(event, orgMemberCount);
+                    return new TrendingEvents(event, score, orgMemberCount);
+                })
+                .sorted((a, b) -> Double.compare(b.getTrendScore(), a.getTrendScore()))
+                .limit(10)
+                .toList();
+    }
 
+    private int getOrganizationMemberCount(Long organizationId) {
+        if (organizationId == null) {
+            return 1;
+        }
 
+        return organizationRepository.findById(organizationId)
+                .map(org -> Math.max(org.getMembers().size(), 1))
+                .orElse(1);
+    }
 
+    private double calculateTrendScore(Events event, int orgMemberCount) {
+        LocalDateTime createdAt = event.getCreatedAt();
 
+        if (createdAt == null) {
+            return event.getAttending();
+        }
 
+        double secondsSinceCreated = Math.max(
+                Duration.between(createdAt, LocalDateTime.now()).getSeconds(),
+                10.0
+        );
 
+        return ((event.getAttending() * 5.0)
+                + (event.getAttending() / (double) Math.max(orgMemberCount, 1)) * 20.0)
+                / secondsSinceCreated;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
+    public void broadcastTrendingEvents() {
+        try {
+            messagingTemplate.convertAndSend("/topic/trending-events", getTrendingEvents());
+        } catch (Exception e) {
+            System.out.println("Failed to broadcast trending events: " + e.getMessage());
+        }
+    }
 }
