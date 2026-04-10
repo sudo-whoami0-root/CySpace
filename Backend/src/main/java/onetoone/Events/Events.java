@@ -36,9 +36,8 @@ public class Events {
     @Enumerated(EnumType.STRING)
     private Visibility visibility;
 
-    @ManyToOne
-    @JoinColumn(name="creator_id", nullable = false)
-    private User creator;
+    @Column(nullable = false)
+    private String creator;
 
     @Column(nullable = false)
     private int attending;
@@ -135,11 +134,11 @@ public class Events {
         this.visibility = vis;
     }
 
-    public User getCreator(){
+    public String getCreator(){
         return creator;
     }
 
-    public void setCreator(User creator){
+    public void setCreator(String creator){
         this.creator = creator;
     }
 

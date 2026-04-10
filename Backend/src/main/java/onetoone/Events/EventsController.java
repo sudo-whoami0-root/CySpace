@@ -48,9 +48,9 @@ public class EventsController {
     // ---------------------- Post methods -----------------------------
 
     //creates event
-    @PostMapping("/events/users/{studentId}")
-    public Events createEvent(@RequestBody Events event, @PathVariable int studentId){
-        return eventService.createEvent(event, studentId);
+    @PostMapping("/events")
+    public Events createEvent(@RequestBody Events event){
+        return eventService.createEvent(event);
     }
 
     //adds an attendee to the table
