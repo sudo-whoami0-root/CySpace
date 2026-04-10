@@ -1,5 +1,6 @@
 package onetoone.Profiles;
 
+import onetoone.Users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -7,8 +8,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+
+
+
 @RestController
 public class UserProfileController {
+
 
     @Autowired
     private UserProfileService userProfileService;
@@ -34,11 +39,15 @@ public class UserProfileController {
 
     @PostMapping("/profiles/{userId}")
     public ResponseEntity<?> createProfileIfMissing(@PathVariable int userId) {
-        UserProfile profile = userProfileService.createProfileIfMissing(userId);
-        if (profile == null) {
-            return ResponseEntity.notFound().build();
+        try {
+            UserProfile profile = userProfileService.createProfileIfMissing(userId);
+            if (profile == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(profile);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
-        return ResponseEntity.ok(profile);
     }
 
     @PutMapping("/profiles/{userId}")
