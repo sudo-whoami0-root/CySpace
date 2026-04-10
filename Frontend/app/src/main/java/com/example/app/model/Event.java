@@ -20,7 +20,7 @@ public class Event {
     private List<String> attendees;
     private int attending;
     public enum Category {
-        SOCIAL, ACADEMIC
+        SOCIAL, ACADEMIC, ISU
     }
     private Category category;
 

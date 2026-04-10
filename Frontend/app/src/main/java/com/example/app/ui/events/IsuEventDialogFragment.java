@@ -125,7 +125,7 @@ public class IsuEventDialogFragment extends DialogFragment {
         btnLockIn.setOnClickListener(v -> {
             if (rsvpListener != null) {
                 Event event = new Event(id, title, desc, date, time, location,
-                        0, Event.Category.ACADEMIC);
+                        0, Event.Category.ISU);
                 rsvpListener.onRsvpConfirmed(event);
             }
 

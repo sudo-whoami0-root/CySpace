@@ -103,7 +103,7 @@ public class RsvpService{
         if (event == null) {
             event = new Events(title, desc, date, location,
                     Visibility.PUBLIC, time, user, 0,
-                    Category.ACADEMIC, LocalDateTime.now(), null);
+                    Category.ISU, LocalDateTime.now(), null);
             eventsRepository.save(event);
         }
 
