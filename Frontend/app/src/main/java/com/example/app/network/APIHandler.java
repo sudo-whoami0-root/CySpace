@@ -94,6 +94,13 @@ public class APIHandler {
         queue.add(request);
     }
 
+    public void getUserRsvps(int studentId, Response.Listener<org.json.JSONArray> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/rsvp/user/" + studentId;
+        com.android.volley.toolbox.JsonArrayRequest request = new com.android.volley.toolbox.JsonArrayRequest(
+                Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
     public void removeRsvp(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
         //DELETE by credentials

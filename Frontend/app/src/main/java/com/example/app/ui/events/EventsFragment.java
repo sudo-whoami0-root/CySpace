@@ -134,7 +134,34 @@ import java.util.List;
 
             updateTabs();
             loadEventsFromBackend();
+            loadAttendingFromBackend();
             loadIsuEvents();
+        }
+
+        private void loadAttendingFromBackend() {
+            int userId = requireContext()
+                    .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                    .getInt("userId", -1);
+            if (userId == -1) return;
+
+            api.getUserRsvps(userId,
+                    response -> {
+                        attendingEvents.clear();
+                        for (int i = 0; i < response.length(); i++) {
+                            try {
+                                org.json.JSONObject obj = response.getJSONObject(i);
+                                int eventId     = (int) obj.optLong("eventId", 0);
+                                String title    = obj.optString("eventName", "");
+                                String date     = obj.optString("eventDate", "");
+                                String time     = obj.optString("eventTime", "");
+                                String location = obj.optString("eventLocation", "");
+                                attendingEvents.add(new Event(eventId, title, "", date, time,
+                                        location, 0, Event.Category.SOCIAL));
+                            } catch (Exception ignored) {}
+                        }
+                    },
+                    error -> {}
+            );
         }
 
         private void loadEventsFromBackend() {
