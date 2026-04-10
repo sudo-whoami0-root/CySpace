@@ -54,6 +54,14 @@ public class APIHandler {
         queue.add(request);
     }
 
+    /* ISU PUBLIC EVENTS */
+
+    public void getIsuEvents(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET,
+                "https://events.iastate.edu/api/events", null, onSuccess, onError);
+        queue.add(request);
+    }
+
     /* EVENTS API HANDLING */
 
     public void getEvents(Response.Listener<JSONArray> onSuccess,
