@@ -53,7 +53,7 @@ public class Events {
     )
     private List<User> attendees = new ArrayList<>();
 
-    public Events(String title, String description, String date, String location, Visibility visibility,String time, User creator, int attending, Category category){
+    public Events(String title, String description, String date, String location, Visibility visibility,String time, User creator, int attending, Category category, LocalDateTime createdAt, Long organizationId){
         this.title = title;
         this.description = description;
         this.date = date;
