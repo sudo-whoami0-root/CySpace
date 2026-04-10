@@ -15,7 +15,12 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-
+import android.os.Handler;
+import android.os.Looper;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.example.app.DeleteActivity;
@@ -34,6 +39,31 @@ public class HomeFragment extends Fragment {
     private Button organizationsButton;
     private ImageButton menuButton;
     private String username;
+    private TrendingWebSocketManager wsManager;
+    private TextView trendingTitleText;
+    private TextView trendingDetailsText;
+    private List<JSONObject> trendingList = new ArrayList<>();
+    private int currentIndex = 0;
+    private Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable rotateRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!trendingList.isEmpty()) {
+                JSONObject event = trendingList.get(currentIndex % trendingList.size());
+
+                String title = event.optString("title");
+                String location = event.optString("location");
+                int attending = event.optInt("attending");
+
+                trendingTitleText.setText(title);
+                trendingDetailsText.setText("📍 " + location + "   👥 " + attending);
+
+                currentIndex++;
+            }
+
+            handler.postDelayed(this, 3000); // rotate every 3 sec
+        }
+    };
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -60,6 +90,47 @@ public class HomeFragment extends Fragment {
             }
         });
 
+        trendingTitleText = root.findViewById(R.id.trendingEventTitle);
+        trendingDetailsText = root.findViewById(R.id.trendingEventDetails);
+
+        wsManager = new TrendingWebSocketManager();
+
+        api.getTrendingEvents(response -> {
+            trendingList.clear();
+
+            for (int i = 0; i < response.length(); i++) {
+                trendingList.add(response.optJSONObject(i));
+            }
+
+            currentIndex = 0;
+
+            if (!trendingList.isEmpty()) {
+                handler.removeCallbacks(rotateRunnable);
+                handler.post(rotateRunnable);
+            }
+
+        }, error -> {
+            Log.e("TRENDING", "Failed initial load");
+        });
+
+        wsManager.connect(eventsArray -> {
+            requireActivity().runOnUiThread(() -> {
+
+                trendingList.clear();
+
+                for (int i = 0; i < eventsArray.length(); i++) {
+                    trendingList.add(eventsArray.optJSONObject(i));
+                }
+
+                currentIndex = 0;
+
+                if (!trendingList.isEmpty()) {
+                    handler.removeCallbacks(rotateRunnable);
+                    handler.post(rotateRunnable);
+                }
+            });
+        });
+
         menuButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -73,6 +144,10 @@ public class HomeFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+
+        if (wsManager != null) wsManager.disconnect();
+        handler.removeCallbacks(rotateRunnable);
+
         binding = null;
     }
 }

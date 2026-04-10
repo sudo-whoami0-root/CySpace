@@ -142,5 +142,11 @@ public class APIHandler {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null, onSuccess, onError);
         queue.add(request);
     }
+
+    public void getTrendingEvents(Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.EVENTS_URL + "/trending";
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
 }
 
