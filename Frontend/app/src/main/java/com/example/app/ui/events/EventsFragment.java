@@ -1,6 +1,5 @@
 package com.example.app.ui.events;
 
-import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -39,6 +38,7 @@ import java.util.List;
         private String searchQuery = "";
         private final List<Event> backendEvents = new ArrayList<>();
         private final List<Event> attendingEvents = new ArrayList<>();
+        private final List<JSONObject> isuEvents = new ArrayList<>();
 
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater,
@@ -61,6 +61,12 @@ import java.util.List;
 
             binding.tabSocial.setOnClickListener(v -> {
                 selectedTab = "social";
+                updateTabs();
+                refreshEvents();
+            });
+
+            binding.tabIsu.setOnClickListener(v -> {
+                selectedTab = "isu";
                 updateTabs();
                 refreshEvents();
             });
@@ -128,6 +134,7 @@ import java.util.List;
 
             updateTabs();
             loadEventsFromBackend();
+            loadIsuEvents();
         }
 
         private void loadEventsFromBackend() {
@@ -157,21 +164,37 @@ import java.util.List;
         }
 
         private void updateTabs() {
-            if (selectedTab.equals("academic")) {
-                binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);
-                binding.tabAcademic.setTextColor(Color.WHITE);
-                binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);
-                binding.tabSocial.setTextColor(Color.BLACK);
-            } else {
-                binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);
-                binding.tabSocial.setTextColor(Color.BLACK);
-                binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);
-                binding.tabAcademic.setTextColor(Color.BLACK);
+            binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);
+            binding.tabAcademic.setTextColor(Color.BLACK);
+            binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);
+            binding.tabSocial.setTextColor(Color.BLACK);
+            binding.tabIsu.setBackgroundResource(R.drawable.bg_tab_inactive);
+            binding.tabIsu.setTextColor(Color.BLACK);
+
+            switch (selectedTab) {
+                case "academic":
+                    binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);
+                    binding.tabAcademic.setTextColor(Color.WHITE);
+                    break;
+                case "social":
+                    binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);
+                    binding.tabSocial.setTextColor(Color.BLACK);
+                    break;
+                case "isu":
+                    binding.tabIsu.setBackgroundResource(R.drawable.bg_tab_academic_active);
+                    binding.tabIsu.setTextColor(Color.WHITE);
+                    break;
             }
         }
 
         private void refreshEvents() {
             binding.eventsContainer.removeAllViews();
+
+            if (selectedTab.equals("isu")) {
+                for (JSONObject obj : isuEvents) addIsuEventCard(obj);
+                return;
+            }
+
             String query = searchQuery.toLowerCase().trim();
 
             for (Event event : backendEvents) {
@@ -183,6 +206,61 @@ import java.util.List;
                 }
                 addEventCard(event);
             }
+        }
+
+        private void loadIsuEvents() {
+            api.getIsuEvents(
+                response -> {
+                    isuEvents.clear();
+                    JSONArray events = response.optJSONArray("events");
+                    if (events != null) {
+                        for (int i = 0; i < events.length(); i++) {
+                            JSONObject obj = events.optJSONObject(i);
+                            if (obj != null) isuEvents.add(obj);
+                        }
+                    }
+                    if (selectedTab.equals("isu")) refreshEvents();
+                },
+                error -> { /* silently fail — ISU API unavailable */ }
+            );
+        }
+
+        private void addIsuEventCard(JSONObject obj) {
+            View card = LayoutInflater.from(requireContext())
+                    .inflate(R.layout.events_item_card, binding.eventsContainer, false);
+
+            String start = obj.optString("start", "");
+            String date = start.contains("T") ? start.split("T")[0] : start;
+            String timeFull = start.contains("T") ? start.split("T")[1] : "";
+            String time = timeFull.length() >= 5 ? timeFull.substring(0, 5) : timeFull;
+
+            String title    = obj.optString("title", "");
+            String desc     = obj.optString("description", "");
+            String location = obj.optString("location", "");
+            String url      = obj.optString("url", "");
+
+            int eventId;
+            try { eventId = Integer.parseInt(obj.optString("groupId", "0")); }
+            catch (Exception e) { eventId = 0; }
+
+            ((TextView) card.findViewById(R.id.eventTitle)).setText(title);
+            ((TextView) card.findViewById(R.id.eventDescription)).setText(desc);
+            ((TextView) card.findViewById(R.id.eventDate)).setText(date);
+            ((TextView) card.findViewById(R.id.eventTime)).setText(time);
+
+            final int finalEventId = eventId;
+            card.setOnClickListener(v -> {
+                IsuEventDialogFragment dialog = IsuEventDialogFragment.newInstance(
+                        finalEventId, title, desc, date, time, location, url);
+                dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
+                    if (!isAlreadyAttending(confirmedEvent.getEventId())) {
+                        attendingEvents.add(confirmedEvent);
+                    }
+                });
+                dialog.show(getParentFragmentManager(), "isu_event");
+            });
+
+            binding.eventsContainer.addView(card);
         }
 
         private void addEventCard(Event event) {
