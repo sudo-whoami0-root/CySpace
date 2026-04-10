@@ -180,7 +180,7 @@ public class UserProfileService {
         }
 
         if (canView(profile.getCreatedEventsVisibility(), isOwner)) {
-            List<Events> createdEvents = eventsRepository.findByCreator(profile.getUsername());
+            List<Events> createdEvents = eventsRepository.findByCreator(user);
             List<Map<String, Object>> eventList = createdEvents.stream().map(event -> {
                 Map<String, Object> eventData = new LinkedHashMap<>();
                 eventData.put("eventId", event.getEventId());
@@ -189,7 +189,7 @@ public class UserProfileService {
                 eventData.put("date", event.getDate());
                 eventData.put("time", event.getTime());
                 eventData.put("location", event.getLocation());
-                eventData.put("creator", event.getCreator());
+                eventData.put("creator", event.getCreator() != null ? event.getCreator().getUsername() : null);
                 eventData.put("attending", event.getAttending());
                 eventData.put("category", event.getCategory());
                 eventData.put("organizationId", event.getOrganizationId());
