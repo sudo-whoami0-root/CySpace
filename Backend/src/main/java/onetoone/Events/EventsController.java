@@ -82,14 +82,6 @@ public class EventsController {
     }
 
 
-    // gets the trending events
-
-    @GetMapping("/events/trending")
-    public List<TrendingEvents> getTrendingEvents() {
-        return eventService.getTrendingEvents();
-    }
-
-
 
 
 

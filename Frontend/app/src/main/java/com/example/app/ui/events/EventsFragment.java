@@ -10,13 +10,20 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import android.content.Intent;
-import android.provider.CalendarContract;
-
-import java.util.Calendar;
 import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
 import com.example.app.model.Event;
@@ -97,14 +104,11 @@ import java.util.List;
                         body.put("attendees", new JSONArray());
 
                         api.createEvent(body,
-                                response -> {
-                                    loadEventsFromBackend();
-                                    promptAddToCalendar(event);
-                                },
+                                response -> loadEventsFromBackend(),
                                 error -> {
+                                    // Fallback: add locally
                                     backendEvents.add(event);
                                     refreshEvents();
-                                    promptAddToCalendar(event);
                                 }
                         );
                     } catch (Exception e) {
@@ -207,14 +211,8 @@ import java.util.List;
                 dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
                     if (!isAlreadyAttending(confirmedEvent.getEventId())) {
                         api.rsvpToEvent(confirmedEvent.getEventId(),
-                                response -> {
-                                    attendingEvents.add(confirmedEvent);
-                                    promptAddToCalendar(confirmedEvent);
-                                },
-                                error -> {
-                                    attendingEvents.add(confirmedEvent);
-                                    promptAddToCalendar(confirmedEvent);
-                                }
+                                response -> attendingEvents.add(confirmedEvent),
+                                error -> attendingEvents.add(confirmedEvent)
                         );
                     }
                 });
@@ -262,43 +260,6 @@ import java.util.List;
             });
 
             binding.eventsContainer.addView(card);
-        }
-
-        private void promptAddToCalendar(Event event) {
-            if (getContext() == null) return;
-            new AlertDialog.Builder(requireContext())
-                    .setTitle("Add to Google Calendar?")
-                    .setMessage(event.getTitle())
-                    .setPositiveButton("ADD", (d, w) -> {
-                        try {
-                            String[] dateParts = event.getDate().split("-");
-                            String[] timeParts = event.getTime().split(":");
-                            Calendar start = Calendar.getInstance();
-                            start.set(
-                                    Integer.parseInt(dateParts[0]),
-                                    Integer.parseInt(dateParts[1]) - 1,
-                                    Integer.parseInt(dateParts[2]),
-                                    Integer.parseInt(timeParts[0]),
-                                    Integer.parseInt(timeParts[1]),
-                                    0
-                            );
-                            long startMs = start.getTimeInMillis();
-                            long endMs   = startMs + 60 * 60 * 1000; // +1 hour
-
-                            Intent intent = new Intent(Intent.ACTION_INSERT)
-                                    .setData(CalendarContract.Events.CONTENT_URI)
-                                    .putExtra(CalendarContract.Events.TITLE, event.getTitle())
-                                    .putExtra(CalendarContract.Events.DESCRIPTION, event.getDescription())
-                                    .putExtra(CalendarContract.Events.EVENT_LOCATION, event.getLocation())
-                                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMs)
-                                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMs);
-                            startActivity(intent);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    })
-                    .setNegativeButton("SKIP", null)
-                    .show();
         }
 
         private boolean isAlreadyAttending(int eventId) {

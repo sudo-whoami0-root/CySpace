@@ -12,8 +12,7 @@ import jakarta.persistence.EntityManager;
 import onetoone.Organizations.OrganizationRepository;
 import onetoone.Email.DeleteTokenRepository;
 import onetoone.Organizations.OrganizationRepository;
-import onetoone.Profiles.UserProfile;
-import onetoone.Profiles.UserProfileRepository;
+
 
 /**
  *
@@ -37,8 +36,6 @@ public class UserController {
     @Autowired
     private EntityManager entityManager;
 
-    @Autowired
-    UserProfileRepository userProfileRepository;
 
     private String success = "{\"message\":\"success\"}";
     private String failure = "{\"message\":\"failure\"}";
@@ -59,19 +56,14 @@ public class UserController {
             return failure;
         }
 
-        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
+        if(userRepository.findByUsername(user.getUsername()).isPresent()){
             return failure;
         }
 
-        User savedUser = userRepository.save(user);
 
-        UserProfile profile = new UserProfile();
-        profile.setUser(savedUser);
-        profile.setUsername(savedUser.getUsername());
-        profile.setBio("");
-        profile.setProfilePictureUrl(null);
-        userProfileRepository.save(profile);
 
+
+        userRepository.save(user);
         return success;
     }
 
