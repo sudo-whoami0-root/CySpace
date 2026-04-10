@@ -233,18 +233,21 @@ public class HangoutFragment extends Fragment {
     // ── Sub-channels ──────────────────────────────────────────────────────────
 
     private void fetchEventSubChannels() {
+        String url = AppConfig.CHAT_BASE_URL + "/rsvp/user/" + currentUserId;
         JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
-                AppConfig.EVENTS_URL, null,
+                url, null,
                 response -> {
                     List<Event> attending = new ArrayList<>();
                     for (int i = 0; i < response.length(); i++) {
                         try {
-                            Event event = Event.fromJson(response.getJSONObject(i));
-                            if (event != null
-                                    && event.getAttendees() != null
-                                    && event.getAttendees().contains(currentUsername)) {
-                                attending.add(event);
-                            }
+                            org.json.JSONObject obj = response.getJSONObject(i);
+                            int eventId      = (int) obj.optLong("eventId", 0);
+                            String title     = obj.optString("eventName", "Event");
+                            String date      = obj.optString("eventDate", "");
+                            String time      = obj.optString("eventTime", "");
+                            String location  = obj.optString("eventLocation", "");
+                            attending.add(new Event(eventId, title, "", date, time, location,
+                                    0, Event.Category.SOCIAL));
                         } catch (Exception ignored) {}
                     }
                     showEventChatPicker(attending);
