@@ -19,7 +19,7 @@ import jakarta.persistence.ManyToMany;
 import java.util.HashSet;
 import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
+import onetoone.Profiles.UserProfile;
 
 
 /**
@@ -73,6 +73,11 @@ public class User {
         this.password = password;
         this.username = username;
     }
+
+    @JsonIgnore
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private UserProfile profile;
+
 
     public User(){
 
@@ -137,5 +142,14 @@ public class User {
 
     public void setOrganizations(Set<onetoone.Organizations.Organization> organizations) {
         this.organizations = organizations;
+    }
+
+
+    public UserProfile getProfile() {
+        return profile;
+    }
+
+    public void setProfile(UserProfile profile) {
+        this.profile = profile;
     }
 }

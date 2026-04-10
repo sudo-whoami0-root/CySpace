@@ -5,6 +5,8 @@ import onetoone.Users.User;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDateTime;
+
 
 @Entity
 @Table(name = "events")
@@ -45,6 +47,12 @@ public class Events {
 
     private Category category;
 
+    @Column(nullable =false)
+    private LocalDateTime createdAt;
+
+    @Column
+    private Long organizationId;
+
     @ManyToMany
     @JoinTable(
             name = "event_attendees",
@@ -53,7 +61,7 @@ public class Events {
     )
     private List<User> attendees = new ArrayList<>();
 
-    public Events(String title, String description, String date, String location, Visibility visibility,String time, User creator, int attending, Category category){
+    public Events(String title, String description, String date, String location, Visibility visibility,String time, String creator, int attending, Category category, LocalDateTime createdAt, Long organizationId){
         this.title = title;
         this.description = description;
         this.date = date;
@@ -63,6 +71,8 @@ public class Events {
         this.attending = attending;
         this.time = time;
         this.category = category;
+        this.createdAt = createdAt;
+        this.organizationId = organizationId;
     }
 
     public Events(){}
@@ -156,6 +166,23 @@ public class Events {
     public void setCategory(Category cat){
         this.category = cat;
     }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
+    }
+
 
 
 
