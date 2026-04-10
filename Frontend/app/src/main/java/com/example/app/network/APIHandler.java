@@ -163,6 +163,12 @@ public class APIHandler {
         queue.add(request);
     }
 
+    public void updateProfile(int userId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.PROFILES_URL + "/" + userId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
+        queue.add(request);
+    }
+
     public void getTrendingEvents(Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.EVENTS_URL + "/trending";
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);

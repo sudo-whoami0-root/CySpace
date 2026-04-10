@@ -46,19 +46,50 @@
             android:textStyle="bold"
             android:textColor="@color/gray_800"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="4dp" />
+            android:layout_marginBottom="8dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Bio"
-            android:textStyle="bold"/>
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="Bio"
+                android:textStyle="bold"
+                android:layout_weight="1"/>
+
+            <Button
+                android:id="@+id/btn_edit_bio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Edit"/>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/text_bio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Loading..."
+            android:layout_marginBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/edit_bio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:hint="Enter your bio"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_save_bio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Loading..."/>
+            android:text="✔ Save"
+            android:visibility="gone"
+            android:layout_marginBottom="10dp"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -120,8 +151,6 @@
             android:text="Logout"
             android:textColor="@color/white"
             android:backgroundTint="@color/CycloneRed"/>
-
-
     </LinearLayout>
 
 </LinearLayout>
