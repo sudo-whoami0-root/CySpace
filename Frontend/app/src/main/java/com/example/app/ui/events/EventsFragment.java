@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import android.content.Intent;
@@ -38,7 +39,6 @@ import java.util.List;
         private String searchQuery = "";
         private final List<Event> backendEvents = new ArrayList<>();
         private final List<Event> attendingEvents = new ArrayList<>();
-        private final List<JSONObject> isuEvents = new ArrayList<>();
 
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater,
@@ -65,12 +65,6 @@ import java.util.List;
                 refreshEvents();
             });
 
-            binding.tabIsu.setOnClickListener(v -> {
-                selectedTab = "isu";
-                updateTabs();
-                refreshEvents();
-            });
-
             binding.searchInput.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
                 @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
@@ -86,11 +80,10 @@ import java.util.List;
                     // Send to backend
                     try {
 
-                        String username = requireContext()
-                                .getSharedPreferences("auth",
-                                        android.content.Context.MODE_PRIVATE)
-                                .getString("username", "");
-                        if (username.isEmpty()) return;
+                        int userId = requireContext()
+                                .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                                .getInt("userId", -1);
+                        if (userId == -1) return;
 
                         JSONObject body = new JSONObject();
                         body.put("title", event.getTitle());
@@ -100,11 +93,9 @@ import java.util.List;
                         body.put("location", event.getLocation());
                         body.put("category", event.getCategory().name());
                         body.put("visibility", "PUBLIC");
-                        body.put("creator", username);
                         body.put("attending", 0);
-                        body.put("attendees", new JSONArray());
 
-                        api.createEvent(body,
+                        api.createEvent(userId, body,
                                 response -> {
                                     loadEventsFromBackend();
                                     promptAddToCalendar(event);
@@ -137,7 +128,6 @@ import java.util.List;
 
             updateTabs();
             loadEventsFromBackend();
-            loadIsuEvents();
         }
 
         private void loadEventsFromBackend() {
@@ -167,38 +157,23 @@ import java.util.List;
         }
 
         private void updateTabs() {
-            binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);
-            binding.tabAcademic.setTextColor(Color.BLACK);
-            binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);
-            binding.tabSocial.setTextColor(Color.BLACK);
-            binding.tabIsu.setBackgroundResource(R.drawable.bg_tab_inactive);
-            binding.tabIsu.setTextColor(Color.BLACK);
-
-            switch (selectedTab) {
-                case "academic":
-                    binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);
-                    binding.tabAcademic.setTextColor(Color.WHITE);
-                    break;
-                case "social":
-                    binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);
-                    binding.tabSocial.setTextColor(Color.BLACK);
-                    break;
-                case "isu":
-                    binding.tabIsu.setBackgroundResource(R.drawable.bg_tab_academic_active);
-                    binding.tabIsu.setTextColor(Color.WHITE);
-                    break;
+            if (selectedTab.equals("academic")) {
+                binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);
+                binding.tabAcademic.setTextColor(Color.WHITE);
+                binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);
+                binding.tabSocial.setTextColor(Color.BLACK);
+            } else {
+                binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);
+                binding.tabSocial.setTextColor(Color.BLACK);
+                binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);
+                binding.tabAcademic.setTextColor(Color.BLACK);
             }
         }
 
         private void refreshEvents() {
             binding.eventsContainer.removeAllViews();
-
-            if (selectedTab.equals("isu")) {
-                for (JSONObject obj : isuEvents) addIsuEventCard(obj);
-                return;
-            }
-
             String query = searchQuery.toLowerCase().trim();
+
             for (Event event : backendEvents) {
                 if (!event.getCategory().name().equalsIgnoreCase(selectedTab)) continue;
                 if (!query.isEmpty()) {
@@ -208,61 +183,6 @@ import java.util.List;
                 }
                 addEventCard(event);
             }
-        }
-
-        private void loadIsuEvents() {
-            api.getIsuEvents(
-                response -> {
-                    isuEvents.clear();
-                    JSONArray events = response.optJSONArray("events");
-                    if (events != null) {
-                        for (int i = 0; i < events.length(); i++) {
-                            JSONObject obj = events.optJSONObject(i);
-                            if (obj != null) isuEvents.add(obj);
-                        }
-                    }
-                    if (selectedTab.equals("isu")) refreshEvents();
-                },
-                error -> { /* silently fail — ISU API unavailable */ }
-            );
-        }
-
-        private void addIsuEventCard(JSONObject obj) {
-            View card = LayoutInflater.from(requireContext())
-                    .inflate(R.layout.events_item_card, binding.eventsContainer, false);
-
-            String start = obj.optString("start", "");
-            String date = start.contains("T") ? start.split("T")[0] : start;
-            String timeFull = start.contains("T") ? start.split("T")[1] : "";
-            String time = timeFull.length() >= 5 ? timeFull.substring(0, 5) : timeFull;
-
-            String title    = obj.optString("title", "");
-            String desc     = obj.optString("description", "");
-            String location = obj.optString("location", "");
-            String url      = obj.optString("url", "");
-
-            int eventId;
-            try { eventId = Integer.parseInt(obj.optString("groupId", "0")); }
-            catch (Exception e) { eventId = 0; }
-
-            ((TextView) card.findViewById(R.id.eventTitle)).setText(title);
-            ((TextView) card.findViewById(R.id.eventDescription)).setText(desc);
-            ((TextView) card.findViewById(R.id.eventDate)).setText(date);
-            ((TextView) card.findViewById(R.id.eventTime)).setText(time);
-
-            final int finalEventId = eventId;
-            card.setOnClickListener(v -> {
-                IsuEventDialogFragment dialog = IsuEventDialogFragment.newInstance(
-                        finalEventId, title, desc, date, time, location, url);
-                dialog.setOnRsvpConfirmedListener(confirmedEvent -> {
-                    if (!isAlreadyAttending(confirmedEvent.getEventId())) {
-                        attendingEvents.add(confirmedEvent);
-                    }
-                });
-                dialog.show(getParentFragmentManager(), "isu_event");
-            });
-
-            binding.eventsContainer.addView(card);
         }
 
         private void addEventCard(Event event) {

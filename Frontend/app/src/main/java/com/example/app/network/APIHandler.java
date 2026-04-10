@@ -1,5 +1,6 @@
 package com.example.app.network;
 
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
@@ -9,6 +10,7 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import android.content.Context;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -54,14 +56,6 @@ public class APIHandler {
         queue.add(request);
     }
 
-    /* ISU PUBLIC EVENTS */
-
-    public void getIsuEvents(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET,
-                "https://events.iastate.edu/api/events", null, onSuccess, onError);
-        queue.add(request);
-    }
-
     /* EVENTS API HANDLING */
 
     public void getEvents(Response.Listener<JSONArray> onSuccess,
@@ -71,8 +65,9 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void createEvent(JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL, body, onSuccess, onError);
+    public void createEvent(int studentId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.EVENTS_URL + "/users/" + studentId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, body, onSuccess, onError);
         queue.add(request);
     }
 
@@ -133,6 +128,25 @@ public class APIHandler {
 
     public void updateOrganization(String orgId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, AppConfig.ORGANIZATIONS_URL + "/" + orgId, body, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getProfile(int userId, int viewerUserId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.PROFILES_URL + "/" + userId + "?viewerUserId=" + viewerUserId;
+        Log.d("API URL", url);
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void createProfile(int userId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.PROFILES_URL + "/" + userId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getTrendingEvents(Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.EVENTS_URL + "/trending";
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
         queue.add(request);
     }
 }

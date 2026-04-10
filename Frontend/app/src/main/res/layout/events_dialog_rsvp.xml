@@ -237,23 +237,6 @@
                 android:textStyle="bold"
                 android:letterSpacing="0.12" />
 
-            <!-- ISU PAGE (only visible for ISU events) -->
-            <TextView
-                android:id="@+id/btnIsuPage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@color/isu_gold"
-                android:gravity="center"
-                android:paddingVertical="12dp"
-                android:text="ISU PAGE"
-                android:textAllCaps="true"
-                android:textColor="@color/black"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08"
-                android:visibility="gone" />
-
             <!-- CLOSE secondary -->
             <TextView
                 android:id="@+id/btnCloseSecondary"

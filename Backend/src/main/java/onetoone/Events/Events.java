@@ -3,14 +3,12 @@ package onetoone.Events;
 import jakarta.persistence.*;
 import onetoone.Users.User;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDateTime;
-
 
 @Entity
 @Table(name = "events")
-
 public class Events {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,17 +35,17 @@ public class Events {
     private Visibility visibility;
 
     @ManyToOne
-    @JoinColumn(name="creator_id", nullable = false)
+    @JoinColumn(name = "creator_id", nullable = false)
     private User creator;
 
     @Column(nullable = false)
     private int attending;
 
     @Column(nullable = false)
-
+    @Enumerated(EnumType.STRING)
     private Category category;
 
-    @Column(nullable =false)
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @Column
@@ -61,7 +59,9 @@ public class Events {
     )
     private List<User> attendees = new ArrayList<>();
 
-    public Events(String title, String description, String date, String location, Visibility visibility,String time, String creator, int attending, Category category, LocalDateTime createdAt, Long organizationId){
+    public Events(String title, String description, String date, String location, Visibility visibility,
+                  String time, User creator, int attending, Category category,
+                  LocalDateTime createdAt, Long organizationId) {
         this.title = title;
         this.description = description;
         this.date = date;
@@ -76,8 +76,6 @@ public class Events {
     }
 
     public Events(){}
-
-
 
     public long getEventId(){
         return eventId;
@@ -182,11 +180,4 @@ public class Events {
     public void setOrganizationId(Long organizationId) {
         this.organizationId = organizationId;
     }
-
-
-
-
-
-
-
 }

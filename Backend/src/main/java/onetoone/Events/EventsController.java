@@ -1,17 +1,14 @@
 package onetoone.Events;
+
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-
 
 @RestController
 public class EventsController {
 
     @Autowired
     EventService eventService;
-
-
 
     //------------------------GET MAPPINGS ----------------------------------------
 
@@ -45,6 +42,12 @@ public class EventsController {
         return eventService.visibilities();
     }
 
+    // gets the trending events
+    @GetMapping("/events/trending")
+    public List<TrendingEvents> getTrendingEvents() {
+        return eventService.getTrendingEvents();
+    }
+
     // ---------------------- Post methods -----------------------------
 
     //creates event
@@ -53,10 +56,10 @@ public class EventsController {
         return eventService.createEvent(event, studentId);
     }
 
-    //adds an attendee to the table
-    @PostMapping("/events/{eventId}/attendees/{userId}")
-    public String addAttendee(@PathVariable long eventId, @PathVariable int userId){
-        return eventService.addAttendees(eventId, userId);
+    @PostMapping("/events/test-broadcast")
+    public String testBroadcast() {
+        eventService.broadcastTrendingEvents();
+        return "broadcast sent";
     }
 
     // -----------------------PUT methods -------------------------------
@@ -74,28 +77,5 @@ public class EventsController {
     public String deleteEvent(@PathVariable long id){
         return eventService.deleteEvent(id);
     }
-
-    //removes an attendee from the list
-    @DeleteMapping("/events/{eventId}/attendees/{userId}")
-    public String removeAttendee(@PathVariable long eventId, @PathVariable int userId){
-        return eventService.removeAttendee(eventId, userId);
-    }
-
-
-    // gets the trending events
-
-    @GetMapping("/events/trending")
-    public List<TrendingEvents> getTrendingEvents() {
-        return eventService.getTrendingEvents();
-    }
-
-
-
-
-
-
-
-
-
 
 }

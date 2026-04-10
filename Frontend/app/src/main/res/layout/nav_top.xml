@@ -12,15 +12,15 @@
 
     <ImageButton
         android:id="@+id/menuButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="@drawable/hamburger_button_bg"
-        android:src="@drawable/ic_menu"
         android:scaleType="centerInside"
+        android:src="@drawable/ic_menu"
 
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout
         android:id="@+id/titleContainer"
