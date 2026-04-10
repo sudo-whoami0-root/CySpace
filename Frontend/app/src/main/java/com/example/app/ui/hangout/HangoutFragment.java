@@ -1,33 +1,432 @@
 package com.example.app.ui.hangout;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.example.app.chat.MockChatData;
+import com.android.volley.toolbox.Volley;
+import com.example.app.R;
+import com.example.app.chat.ChatMessage;
+import com.example.app.chat.ChatMessageDTO;
+import com.example.app.chat.ChatScope;
+import com.example.app.chat.SubChannel;
+import com.example.app.chat.WebSocketManager;
 import com.example.app.databinding.FragmentHangoutBinding;
+import com.example.app.model.Event;
+import com.example.app.network.AppConfig;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class HangoutFragment extends Fragment {
 
     private FragmentHangoutBinding binding;
+    private ChatAdapter chatAdapter;
+    private final List<ChatMessage> messageList = new ArrayList<>();
+    private final Gson gson = new GsonBuilder()
+            .registerTypeAdapter(ChatMessage.class, (JsonDeserializer<ChatMessage>) (json, typeOfT, ctx) -> {
+                JsonObject obj = json.getAsJsonObject();
+                ChatMessage msg = new ChatMessage();
+                if (obj.has("chatId"))  msg.setChatId(obj.get("chatId").getAsLong());
+                if (obj.has("message")) msg.setMessage(obj.get("message").getAsString());
+                if (obj.has("roomType") && !obj.get("roomType").isJsonNull())
+                    msg.setRoomType(obj.get("roomType").getAsString());
+                if (obj.has("roomId") && !obj.get("roomId").isJsonNull())
+                    msg.setRoomId(obj.get("roomId").getAsLong());
+                if (obj.has("pinned"))  msg.setPinned(obj.get("pinned").getAsBoolean());
+                // timeStamp may arrive as [year,month,day,hour,min,sec] array or ISO string
+                if (obj.has("timeStamp")) {
+                    JsonElement ts = obj.get("timeStamp");
+                    if (ts.isJsonArray()) {
+                        JsonArray a = ts.getAsJsonArray();
+                        if (a.size() >= 5) {
+                            msg.setTimeStamp(String.format("%04d-%02d-%02dT%02d:%02d:%02d",
+                                    a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(),
+                                    a.get(3).getAsInt(), a.get(4).getAsInt(),
+                                    a.size() > 5 ? a.get(5).getAsInt() : 0));
+                        }
+                    } else if (ts.isJsonPrimitive()) {
+                        msg.setTimeStamp(ts.getAsString());
+                    }
+                }
+                if (obj.has("sender") && obj.get("sender").isJsonObject()) {
+                    JsonObject s = obj.getAsJsonObject("sender");
+                    ChatMessage.Sender sender = new ChatMessage.Sender();
+                    if (s.has("id"))        sender.setId(s.get("id").getAsInt());
+                    if (s.has("username"))  sender.setUsername(s.get("username").getAsString());
+                    if (s.has("firstName")) sender.setFirstName(s.get("firstName").getAsString());
+                    if (s.has("lastName"))  sender.setLastName(s.get("lastName").getAsString());
+                    msg.setSender(sender);
+                }
+                return msg;
+            })
+            .create();
 
+    private ChatScope currentScope = ChatScope.GLOBAL;
+    private Long currentScopeId = null;
+    private String currentTopic = "/topic/chat.global";
+    private String currentUsername = "";
+    private int currentUserId = 0;
+
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-
-        HangoutViewModel hangoutViewModel =
-                new ViewModelProvider(this).get(HangoutViewModel.class);
-
         binding = FragmentHangoutBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        hangoutViewModel.getText().observe(getViewLifecycleOwner(), text -> {
-            binding.textHangout.setText(text);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        SharedPreferences prefs = requireContext().getSharedPreferences("auth", Context.MODE_PRIVATE);
+        currentUsername = prefs.getString("username", "");
+        currentUserId   = prefs.getInt("userId", 0);
+
+        // RecyclerView
+        LinearLayoutManager lm = new LinearLayoutManager(requireContext());
+        binding.chatRecyclerView.setLayoutManager(lm);
+        chatAdapter = new ChatAdapter(requireContext(), messageList);
+        binding.chatRecyclerView.setAdapter(chatAdapter);
+
+        // Scope tabs
+        binding.scopeGlobal.setOnClickListener(v -> switchScope(ChatScope.GLOBAL));
+        binding.scopeEvents.setOnClickListener(v -> switchScope(ChatScope.EVENT));
+        binding.scopeClubs.setOnClickListener(v -> switchScope(ChatScope.CLUB));
+
+        // Send
+        binding.sendButton.setOnClickListener(v -> sendMessage());
+
+        // New messages button
+        binding.newMessagesButton.setOnClickListener(v -> {
+            if (!messageList.isEmpty()) {
+                binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);
+            }
+            binding.newMessagesButton.setVisibility(View.GONE);
         });
 
-        return binding.getRoot();
+        // Character counter
+        binding.messageInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                int len = s.length();
+                if (len > 400) {
+                    binding.charCounter.setVisibility(View.VISIBLE);
+                    binding.charCounter.setText(len + "/500");
+                    binding.charCounter.setTextColor(
+                            len > 500 ? Color.parseColor("#C8102E") : Color.parseColor("#999999"));
+                } else {
+                    binding.charCounter.setVisibility(View.GONE);
+                }
+            }
+        });
+
+        // WebSocket callbacks
+        WebSocketManager.getInstance().setReconnectCallback(this::subscribeToCurrentScope);
+        WebSocketManager.getInstance().setDisconnectedCallback(() -> {
+            if (binding == null) return;
+            binding.reconnectingBanner.setVisibility(View.VISIBLE);
+            if (messageList.isEmpty()) {
+                loadMockData();
+            }
+        });
+
+        updateScopeTabStyles(ChatScope.GLOBAL);
+        updateEmptyState();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        WebSocketManager.getInstance().connect(AppConfig.CHAT_HOST, () -> {
+            if (binding != null) {
+                binding.reconnectingBanner.setVisibility(View.GONE);
+            }
+            subscribeToCurrentScope();
+        });
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        WebSocketManager.getInstance().disconnect();
+    }
+
+    // ── Scope switching ───────────────────────────────────────────────────────
+
+    private void switchScope(ChatScope scope) {
+        currentScope = scope;
+        currentScopeId = null;
+        updateScopeTabStyles(scope);
+
+        if (scope == ChatScope.GLOBAL) {
+            binding.subChannelScrollView.setVisibility(View.GONE);
+            switchRoom(ChatScope.GLOBAL, null);
+        } else if (scope == ChatScope.EVENT) {
+            fetchEventSubChannels();
+        } else {
+            fetchClubSubChannels();
+        }
+    }
+
+    private void switchRoom(ChatScope scope, Long scopeId) {
+        WebSocketManager.getInstance().unsubscribe(currentTopic);
+        messageList.clear();
+        chatAdapter.notifyDataSetChanged();
+        updateEmptyState();
+
+        currentTopic = buildTopic(scope, scopeId);
+        fetchHistory(scope, scopeId);
+
+        WebSocketManager.getInstance().subscribe(currentTopic, stompMessage -> {
+            ChatMessage msg = gson.fromJson(stompMessage.getPayload(), ChatMessage.class);
+            msg.setOwn(msg.getSenderUsername() != null
+                    && msg.getSenderUsername().equals(currentUsername));
+            messageList.add(msg);
+            updateEmptyState();
+            chatAdapter.notifyItemInserted(messageList.size() - 1);
+            maybeScrollToBottom();
+        });
+    }
+
+    private String buildTopic(ChatScope scope, Long scopeId) {
+        switch (scope) {
+            case EVENT: return "/topic/chat.event." + scopeId;
+            case CLUB:  return "/topic/chat.org."   + scopeId;
+            default:    return "/topic/chat.global";
+        }
+    }
+
+    private void subscribeToCurrentScope() {
+        switchRoom(currentScope, currentScopeId);
+    }
+
+    // ── Sub-channels ──────────────────────────────────────────────────────────
+
+    private void fetchEventSubChannels() {
+        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
+                AppConfig.EVENTS_URL, null,
+                response -> {
+                    List<SubChannel> channels = new ArrayList<>();
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            Event event = Event.fromJson(response.getJSONObject(i));
+                            if (event != null
+                                    && event.getAttendees() != null
+                                    && event.getAttendees().contains(currentUsername)) {
+                                channels.add(new SubChannel(event.getEventId(), event.getTitle()));
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    populateSubChannels(channels);
+                },
+                error -> populateSubChannels(new ArrayList<>())
+        );
+        Volley.newRequestQueue(requireContext()).add(req);
+    }
+
+    private void fetchClubSubChannels() {
+        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,
+                AppConfig.ORGANIZATIONS_URL, null,
+                response -> {
+                    List<SubChannel> channels = new ArrayList<>();
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            // TODO: confirm org JSON field names with backend
+                            long id = response.getJSONObject(i)
+                                    .optLong("id", response.getJSONObject(i).optLong("orgId", i));
+                            String name = response.getJSONObject(i)
+                                    .optString("name", response.getJSONObject(i).optString("orgName", "Club"));
+                            channels.add(new SubChannel(id, name));
+                        } catch (Exception ignored) {}
+                    }
+                    populateSubChannels(channels);
+                },
+                error -> populateSubChannels(new ArrayList<>())
+        );
+        Volley.newRequestQueue(requireContext()).add(req);
+    }
+
+    private void populateSubChannels(List<SubChannel> items) {
+        if (binding == null) return;
+        binding.subChannelContainer.removeAllViews();
+        binding.subChannelScrollView.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
+
+        for (SubChannel item : items) {
+            TextView chip = new TextView(requireContext());
+            chip.setText(item.getName());
+            chip.setTextSize(12f);
+            chip.setPadding(24, 12, 24, 12);
+            chip.setTextColor(Color.WHITE);
+            chip.setBackground(ContextCompat.getDrawable(requireContext(), R.drawable.bg_chip));
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            params.setMarginEnd(8);
+            chip.setLayoutParams(params);
+
+            chip.setOnClickListener(v -> onSubChannelSelected(item));
+            binding.subChannelContainer.addView(chip);
+        }
+    }
+
+    private void onSubChannelSelected(SubChannel item) {
+        currentScopeId = item.getId();
+        switchRoom(currentScope, currentScopeId);
+    }
+
+    // ── Messaging ─────────────────────────────────────────────────────────────
+
+    private void sendMessage() {
+        String content = binding.messageInput.getText().toString().trim();
+        if (content.isEmpty()) return;
+        if (content.length() > 500) {
+            Toast.makeText(requireContext(), "Max 500 characters", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (currentScope != ChatScope.GLOBAL && currentScopeId == null) {
+            Toast.makeText(requireContext(), "Select a room first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!WebSocketManager.getInstance().isConnected()) {
+            Toast.makeText(requireContext(), "Not connected — please wait", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String roomType = currentScope == ChatScope.EVENT ? "EVENT"
+                        : currentScope == ChatScope.CLUB  ? "ORG"
+                        : "GLOBAL";
+        ChatMessageDTO dto = new ChatMessageDTO(currentUserId, content, roomType, currentScopeId);
+        WebSocketManager.getInstance().send("/app/chat.send", gson.toJson(dto));
+        binding.messageInput.setText("");
+        // Don't optimistically add — wait for server echo so all clients stay in sync
+    }
+
+    private void fetchHistory(ChatScope scope, Long scopeId) {
+        String url = buildHistoryUrl(scope, scopeId);
+        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
+                response -> {
+                    List<ChatMessage> history = new ArrayList<>();
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            ChatMessage msg = gson.fromJson(
+                                    response.getJSONObject(i).toString(), ChatMessage.class);
+                            msg.setOwn(msg.getSenderUsername() != null
+                                    && msg.getSenderUsername().equals(currentUsername));
+                            history.add(msg);
+                        } catch (Exception ignored) {}
+                    }
+                    // history is already oldest-first (ORDER BY timeStamp ASC)
+                    messageList.addAll(0, history);
+                    updateEmptyState();
+                    chatAdapter.notifyDataSetChanged();
+                    if (!messageList.isEmpty()) {
+                        binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);
+                    }
+                },
+                error -> {} // Silently fail — live messages still work without history
+        );
+        Volley.newRequestQueue(requireContext()).add(req);
+    }
+
+    private String buildHistoryUrl(ChatScope scope, Long scopeId) {
+        String base = AppConfig.CHAT_BASE_URL + "/chat/history?roomType=";
+        switch (scope) {
+            case EVENT: return base + "EVENT&roomId=" + scopeId;
+            case CLUB:  return base + "ORG&roomId="   + scopeId;
+            default:    return base + "GLOBAL";
+        }
+    }
+
+    // ── Mock / demo data ──────────────────────────────────────────────────────
+
+    /** Populates the list with offline demo messages matching the current scope. */
+    private void loadMockData() {
+        List<ChatMessage> mock;
+        if (currentScope == ChatScope.EVENT) {
+            mock = MockChatData.getEventMessages("the event");
+        } else if (currentScope == ChatScope.CLUB) {
+            mock = MockChatData.getClubMessages("your club");
+        } else {
+            mock = MockChatData.getGlobalMessages();
+        }
+        messageList.addAll(mock);
+        chatAdapter.notifyDataSetChanged();
+        updateEmptyState();
+        if (!messageList.isEmpty()) {
+            binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);
+        }
+    }
+
+    // ── UI helpers ────────────────────────────────────────────────────────────
+
+    private void updateScopeTabStyles(ChatScope selected) {
+        if (binding == null) return;
+        TextView[] tabs    = { binding.scopeGlobal, binding.scopeEvents, binding.scopeClubs };
+        ChatScope[] scopes = { ChatScope.GLOBAL,     ChatScope.EVENT,     ChatScope.CLUB };
+
+        for (int i = 0; i < tabs.length; i++) {
+            if (scopes[i] == selected) {
+                tabs[i].setTextColor(Color.parseColor("#7a0c1e"));   // dark crimson text
+                tabs[i].setTypeface(null, Typeface.BOLD);
+                tabs[i].setBackground(
+                        ContextCompat.getDrawable(requireContext(), R.drawable.bg_scope_selected));
+                tabs[i].setRotation((i % 2 == 0) ? -0.8f : 0.8f);  // slight Y2K tilt
+            } else {
+                tabs[i].setTextColor(Color.parseColor("#C8102E"));   // red but lighter
+                tabs[i].setTypeface(null, Typeface.BOLD);
+                tabs[i].setBackground(null);
+                tabs[i].setRotation(0f);
+            }
+        }
+    }
+
+    private void updateEmptyState() {
+        if (binding == null) return;
+        binding.emptyStateText.setVisibility(messageList.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void maybeScrollToBottom() {
+        if (binding == null) return;
+        LinearLayoutManager lm =
+                (LinearLayoutManager) binding.chatRecyclerView.getLayoutManager();
+        if (lm == null || messageList.isEmpty()) return;
+        int lastVisible = lm.findLastCompletelyVisibleItemPosition();
+        int lastItem    = messageList.size() - 1;
+        if (lastVisible >= lastItem - 1) {
+            binding.chatRecyclerView.scrollToPosition(lastItem);
+        } else {
+            binding.newMessagesButton.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
