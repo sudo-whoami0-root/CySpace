@@ -27,6 +27,7 @@ public class ChatController {
 
     @MessageMapping("/chat.send")
     public void sendMessage(chatMessage mess){
+        if(mess.getSender() == null){return;}
         User sender = userRepository.findById(mess.getSender().getId());
 
         if(sender == null){return; }
@@ -53,7 +54,7 @@ public class ChatController {
 
         if(currUser == null){return ResponseEntity.notFound().build();}
 
-        if(!cm.getSender().getUsername().equals(currUser.getUsername())){return ResponseEntity.status(403).build();}
+        if(cm.getSender() == null || !cm.getSender().getUsername().equals(currUser.getUsername())){return ResponseEntity.status(403).build();}
 
         chatMessageRepository.delete(cm);
         return ResponseEntity.ok().build();
@@ -75,7 +76,7 @@ public class ChatController {
 
         if(currUser == null){return ResponseEntity.notFound().build();}
 
-        if(!cm.getSender().getUsername().equals(currUser.getUsername())){return ResponseEntity.status(403).build();}
+        if(cm.getSender() == null || !cm.getSender().getUsername().equals(currUser.getUsername())){return ResponseEntity.status(403).build();}
 
         cm.setPinned(true);
         chatMessageRepository.save(cm);
@@ -92,7 +93,7 @@ public class ChatController {
 
         if(currUser == null){return ResponseEntity.notFound().build();}
 
-        if(!cm.getSender().getUsername().equals(currUser.getUsername())){
+        if(cm.getSender() == null || !cm.getSender().getUsername().equals(currUser.getUsername())){
             return ResponseEntity.status(403).build();
         }
 

@@ -82,8 +82,12 @@ public class UserController {
         if(user == null){
             return null;
         }
-        req.setId(id);
-        userRepository.save(req);
+        if(req.getFirstName() != null) user.setFirstName(req.getFirstName());
+        if(req.getLastName() != null) user.setLastName(req.getLastName());
+        if(req.getUsername() != null) user.setUsername(req.getUsername());
+        if(req.getEmail() != null) user.setEmail(req.getEmail());
+        if(req.getPassword() != null) user.setPassword(req.getPassword());
+        userRepository.save(user);
         return userRepository.findById(id);
     }
 

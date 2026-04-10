@@ -56,12 +56,6 @@ public class EventsController {
         return eventService.createEvent(event, studentId);
     }
 
-    //adds an attendee to the table
-    @PostMapping("/events/{eventId}/attendees/{userId}")
-    public String addAttendee(@PathVariable long eventId, @PathVariable int userId){
-        return eventService.addAttendees(eventId, userId);
-    }
-
     @PostMapping("/events/test-broadcast")
     public String testBroadcast() {
         eventService.broadcastTrendingEvents();
@@ -84,9 +78,4 @@ public class EventsController {
         return eventService.deleteEvent(id);
     }
 
-    //removes an attendee from the list
-    @DeleteMapping("/events/{eventId}/attendees/{userId}")
-    public String removeAttendee(@PathVariable long eventId, @PathVariable int userId){
-        return eventService.removeAttendee(eventId, userId);
-    }
 }
