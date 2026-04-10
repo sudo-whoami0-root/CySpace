@@ -49,7 +49,7 @@ public class APIHandler {
         queue.add(request);
     }
 
-    //FETCH
+   //FETCH
     public void fetch(int id, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = BASE_URL + "/" + id;
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
@@ -89,8 +89,9 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void rsvpToEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
+    public void rsvpToEvent(int studentId, int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/rsvp/" + studentId + "/" + eventId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.POST, url, null, onSuccess, onError);
         queue.add(request);
     }
 
@@ -101,10 +102,10 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void removeRsvp(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId + "/rsvp", null, onSuccess, onError);
-        //DELETE by credentials
-        
+    public void removeRsvp(int studentId, int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/rsvp/" + studentId + "/" + eventId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null, onSuccess, onError);
+        queue.add(request);
     }
     public void deleteRequestByCredentials (String username, Response.Listener<String> onSuccess, Response.ErrorListener onError){
         String url = BASE_URL + "/delete/request?username=" + username;
