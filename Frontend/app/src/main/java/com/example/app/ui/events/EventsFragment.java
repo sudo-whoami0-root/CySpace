@@ -1,6 +1,5 @@
 package com.example.app.ui.events;
 
-import android.app.AlertDialog;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
