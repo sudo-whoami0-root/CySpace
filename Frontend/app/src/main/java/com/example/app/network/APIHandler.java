@@ -157,6 +157,18 @@ public class APIHandler {
         queue.add(request);
     }
 
+    public void joinOrganization(String orgId, int userId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "/join?userId=" + userId;
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void leaveOrganization(String orgId, int userId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "/leave?userId=" + userId;
+        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
+        queue.add(request);
+    }
+
     public void getProfile(int userId, int viewerUserId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.PROFILES_URL + "/" + userId + "?viewerUserId=" + viewerUserId;
         Log.d("API URL", url);

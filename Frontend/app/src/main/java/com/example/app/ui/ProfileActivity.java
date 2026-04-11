@@ -10,6 +10,7 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Button;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -21,6 +22,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.example.app.DeleteActivity;
 import com.example.app.EditActivity;
+import com.example.app.HomeActivity;
 import com.example.app.MainActivity;
 import com.example.app.R;
 import com.example.app.network.APIHandler;
@@ -89,8 +91,17 @@ public class ProfileActivity extends AppCompatActivity {
                         JSONArray events = response.getJSONArray("createdEvents");
                         StringBuilder eventList = new StringBuilder();
                         for (int i = 0; i < events.length(); i++) {
-                            JSONObject event = events.getJSONObject(i);
-                            eventList.append("• ").append(event.getString("title")).append("\n");
+                            JSONObject obj = events.getJSONObject(i);
+                            JSONObject event;
+                            if (obj.has("event") && !obj.isNull("event")) {
+                                event = obj.getJSONObject("event");
+                            } else {
+                                event = obj;
+                            }
+
+                            eventList.append("• ")
+                                    .append(event.optString("title", "No Title"))
+                                    .append("\n");
                         }
                         eventsText.setText(eventList.toString());
                     } else {
@@ -163,6 +174,7 @@ public class ProfileActivity extends AppCompatActivity {
             }
         });
 
+
         deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -192,5 +204,16 @@ public class ProfileActivity extends AppCompatActivity {
 
             }
         });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                Intent intent = new Intent(ProfileActivity.this, HomeActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                finish();
+            }
+        });
     }
+
 }

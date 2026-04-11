@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -160,7 +161,13 @@ import java.util.List;
                         for (int i = 0; i < total; i++) {
                             try {
                                 JSONObject obj = response.getJSONObject(i);
-                                int eventId = obj.optInt("eventId");
+                                int eventId;
+                                if (obj.has("event")) {
+                                    JSONObject eventObj = obj.getJSONObject("event");
+                                    eventId = eventObj.optInt("eventId", 0);
+                                } else {
+                                    eventId = obj.optInt("eventId", 0);
+                                }
                                 api.getEvent(eventId,
                                         eventResponse -> {
                                             Event event = Event.fromJson(eventResponse);
@@ -193,9 +200,13 @@ import java.util.List;
                         try {
                             backendEvents.clear();
                             for (int i = 0; i < response.length(); i++) {
-                                Event event =
-                                        Event.fromJson(response.getJSONObject(i));
-                                if (event != null) backendEvents.add(event);
+                                JSONObject raw = response.getJSONObject(i);
+                                Event event = Event.fromJson(raw);
+                                if (event != null) {
+                                    backendEvents.add(event);
+                                } else {
+                                    Log.e("EVENT_PARSE", "Failed to parse: " + raw.toString());
+                                }
                             }
                             refreshEvents();
                         } catch (Exception e) {

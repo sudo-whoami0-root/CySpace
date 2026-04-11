@@ -87,37 +87,88 @@ public class OrganizationsActivity extends AppCompatActivity {
         name.setText(org.optString("name", "No Name"));
         description.setText(org.optString("description", ""));
 
+        SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
+        int userId = prefs.getInt("userId", -1);
+
+        boolean isMember = false;
+        boolean isCreator = false;
+
+        try {
+            JSONObject creator = org.getJSONObject("creator");
+            if (creator.getInt("id") == userId) {
+                isCreator = true;
+                isMember = true;
+            }
+
+            JSONArray members = org.optJSONArray("members");
+            if (members != null) {
+                for (int i = 0; i < members.length(); i++) {
+                    JSONObject m = members.getJSONObject(i);
+                    if (m.getInt("id") == userId) {
+                        isMember = true;
+                        break;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        final boolean finalIsMember = isMember;
+        final boolean finalIsCreator = isCreator;
+
         card.setOnClickListener(v -> {
 
-            EditOrganizationDialogFragment dialog = new EditOrganizationDialogFragment();
-            dialog.setOrganization(org);
+            if (finalIsCreator) {
+                openEditDialog(org);
 
-            dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {
+            } else if (finalIsMember) {
+                api.leaveOrganization(org.optString("id"), userId,
+                        response -> {
+                            Toast.makeText(this, "Left organization", Toast.LENGTH_SHORT).show();
+                            loadOrganizations();
+                        },
+                        error -> Toast.makeText(this, "Failed to leave", Toast.LENGTH_SHORT).show()
+                );
 
-                @Override
-                public void onEdit(String id, JSONObject updatedOrg) {
-
-                    api.updateOrganization(id, updatedOrg,
-                            response -> loadOrganizations(),
-                            error -> Toast.makeText(OrganizationsActivity.this,
-                                    "Failed to update organization",
-                                    Toast.LENGTH_SHORT).show());
-                }
-
-                @Override
-                public void onDelete(String id) {
-
-                    api.deleteOrganization(id,
-                            response -> loadOrganizations(),
-                            error -> Toast.makeText(OrganizationsActivity.this,
-                                    "Failed to delete organization",
-                                    Toast.LENGTH_SHORT).show());
-                }
-            });
-
-            dialog.show(getSupportFragmentManager(), "edit_org");
+            } else {
+                api.joinOrganization(org.optString("id"), userId,
+                        response -> {
+                            Toast.makeText(this, "Joined organization", Toast.LENGTH_SHORT).show();
+                            loadOrganizations();
+                        },
+                        error -> Toast.makeText(this, "Failed to join", Toast.LENGTH_SHORT).show()
+                );
+            }
         });
 
         container.addView(card);
+    }
+    private void openEditDialog(JSONObject org) {
+        EditOrganizationDialogFragment dialog = new EditOrganizationDialogFragment();
+        dialog.setOrganization(org);
+
+        dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {
+
+            @Override
+            public void onEdit(String id, JSONObject updatedOrg) {
+                api.updateOrganization(id, updatedOrg,
+                        response -> loadOrganizations(),
+                        error -> Toast.makeText(OrganizationsActivity.this,
+                                "Failed to update organization",
+                                Toast.LENGTH_SHORT).show());
+            }
+
+            @Override
+            public void onDelete(String id) {
+                api.deleteOrganization(id,
+                        response -> loadOrganizations(),
+                        error -> Toast.makeText(OrganizationsActivity.this,
+                                "Failed to delete organization",
+                                Toast.LENGTH_SHORT).show());
+            }
+        });
+
+        dialog.show(getSupportFragmentManager(), "edit_org");
     }
 }

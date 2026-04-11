@@ -115,6 +115,9 @@ public class Event {
 
     public static Event fromJson(JSONObject obj) {
         try {
+            if (obj.has("event")) {
+                obj = obj.getJSONObject("event");
+            }
             List<String> attendeeList = new ArrayList<>();
             JSONArray arr = obj.optJSONArray("attendees");
             if (arr != null) {
@@ -122,13 +125,14 @@ public class Event {
                     attendeeList.add(arr.getString(j));
                 }
             }
-
             Visibility visibility = Visibility.PUBLIC;
-            try { visibility = Visibility.valueOf(obj.optString("visibility", "PUBLIC")); } catch (Exception ignored) {}
-
+            try {
+                visibility = Visibility.valueOf(obj.optString("visibility", "PUBLIC"));
+            } catch (Exception ignored) {}
             Category category = Category.SOCIAL;
-            try { category = Category.valueOf(obj.optString("category", "SOCIAL")); } catch (Exception ignored) {}
-
+            try {
+                category = Category.valueOf(obj.optString("category", "SOCIAL"));
+            } catch (Exception ignored) {}
             return new Event(
                     obj.optInt("eventId", 0),
                     obj.optString("title", ""),
@@ -143,6 +147,7 @@ public class Event {
                     category
             );
         } catch (Exception e) {
+            e.printStackTrace(); // 🔥 ADD THIS FOR DEBUGGING
             return null;
         }
     }
