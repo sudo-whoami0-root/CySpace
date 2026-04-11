@@ -6,9 +6,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 public class EventsController {
-
     @Autowired
-    EventService eventService;
+    private EventService eventService;
 
     //------------------------GET MAPPINGS ----------------------------------------
 
@@ -78,4 +77,13 @@ public class EventsController {
         return eventService.deleteEvent(id);
     }
 
+    @PostMapping("/events/trending/rebuild")
+    public String rebuildTrendingEvents() {
+        eventService.rebuildTrendingEventsTable();
+        return "Trending events table rebuilt successfully";
+    }
+
+
 }
+
+

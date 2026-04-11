@@ -9,13 +9,15 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class EventService {
     @Autowired
     EventsRepository eventsRepository;
+
+    @Autowired
+    private TrendingEventsRepository trendingEventsRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -38,53 +40,56 @@ public class EventService {
 
     //creates event (post)
     public Events createEvent(Events ev, int studentId){
-        if(ev == null) return null;
+        User creator = userRepository.findById(studentId);
+        if (creator == null) {
+            return null;
+        }
 
-        User user = userRepository.findById(studentId);
-        if(user == null) return null;
-
-        ev.setCreator(user);
+        ev.setCreator(creator);
 
         if (ev.getCreatedAt() == null) {
             ev.setCreatedAt(LocalDateTime.now());
         }
 
         if (ev.getAttendees() == null) {
-            ev.setAttendees(new ArrayList<>());
+            ev.setAttendees(new java.util.ArrayList<>());
         }
 
         Events saved = eventsRepository.save(ev);
+        upsertTrendingEvent(saved);
         broadcastTrendingEvents();
         return saved;
     }
 
     //update event (PATCH)
-    public Events updateEvent(long id, Events req){
+    public Events updateEvent(long id, Events req) {
         Events event = eventsRepository.findByEventId(id);
 
-        if(event == null || req == null) return null;
+        if (event == null || req == null) return null;
 
-        if(req.getTitle() != null) event.setTitle(req.getTitle());
-        if(req.getDescription() != null) event.setDescription(req.getDescription());
-        if(req.getDate() != null) event.setDate(req.getDate());
-        if(req.getTime() != null) event.setTime(req.getTime());
-        if(req.getLocation() != null) event.setLocation(req.getLocation());
-        if(req.getVisibility() != null) event.setVisibility(req.getVisibility());
-        if(req.getCategory() != null) event.setCategory(req.getCategory());
-        if(req.getOrganizationId() != null) event.setOrganizationId(req.getOrganizationId());
+        if (req.getTitle() != null) event.setTitle(req.getTitle());
+        if (req.getDescription() != null) event.setDescription(req.getDescription());
+        if (req.getDate() != null) event.setDate(req.getDate());
+        if (req.getTime() != null) event.setTime(req.getTime());
+        if (req.getLocation() != null) event.setLocation(req.getLocation());
+        if (req.getVisibility() != null) event.setVisibility(req.getVisibility());
+        if (req.getCategory() != null) event.setCategory(req.getCategory());
+        if (req.getOrganizationId() != null) event.setOrganizationId(req.getOrganizationId());
 
         Events updated = eventsRepository.save(event);
+        upsertTrendingEvent(updated);
         broadcastTrendingEvents();
         return updated;
     }
 
     //delete event (del)
-    public String deleteEvent(long id){
+    public String deleteEvent(long id) {
         Events event = eventsRepository.findByEventId(id);
-        if(event == null){
+        if (event == null) {
             return "This event does not exist, try another ID";
         }
 
+        trendingEventsRepository.deleteByEvent_EventId(id);
         eventsRepository.delete(event);
         broadcastTrendingEvents();
         return "Success, event has been deleted! ID:" + id;
@@ -106,61 +111,54 @@ public class EventService {
     }
 
     // add users to the attending list
-    public String addAttendees(long eventId, int userId){
+    public String addAttendees(long eventId, int userId) {
         Events event = eventsRepository.findByEventId(eventId);
-        if(event == null){
+        if (event == null) {
             return "Event does not exist, try another event";
         }
 
         User user = userRepository.findById(userId);
-        if(user == null){
+        if (user == null) {
             return "User does not exist, try again";
         }
 
-        if(event.getAttendees().contains(user)){
+        if (event.getAttendees().contains(user)) {
             return "User already exists";
         }
 
         event.getAttendees().add(user);
-        event.setAttending(event.getAttendees().size());
+        event.setAttending(event.getAttending() + 1);
         eventsRepository.save(event);
+        upsertTrendingEvent(event);
         broadcastTrendingEvents();
         return "Success, user was added to event: " + user.getFirstName();
     }
 
     //removes attendee
-    public String removeAttendee(long eventId, int userId){
+    public String removeAttendee(long eventId, int userId) {
         Events event = eventsRepository.findByEventId(eventId);
-        if(event == null){
+        if (event == null) {
             return "Event does not exist, try another event";
         }
 
         User user = userRepository.findById(userId);
-        if(user == null){
+        if (user == null) {
             return "User does not exist, try again";
         }
 
-        if(!event.getAttendees().contains(user)){
+        if (!event.getAttendees().contains(user)) {
             return "This user is not in the event";
         }
 
         event.getAttendees().remove(user);
-        event.setAttending(event.getAttendees().size());
+        event.setAttending(Math.max(0, event.getAttending() - 1));
         eventsRepository.save(event);
+        upsertTrendingEvent(event);
         broadcastTrendingEvents();
         return "attendee successfully removed";
     }
-
     public List<TrendingEvents> getTrendingEvents() {
-        return eventsRepository.findAll().stream()
-                .map(event -> {
-                    int orgMemberCount = getOrganizationMemberCount(event.getOrganizationId());
-                    double score = calculateTrendScore(event, orgMemberCount);
-                    return new TrendingEvents(event, score, orgMemberCount);
-                })
-                .sorted((a, b) -> Double.compare(b.getTrendScore(), a.getTrendScore()))
-                .limit(10)
-                .toList();
+        return trendingEventsRepository.findTop10ByOrderByTrendScoreDesc();
     }
 
     private int getOrganizationMemberCount(Long organizationId) {
@@ -195,6 +193,32 @@ public class EventService {
             messagingTemplate.convertAndSend("/topic/trending-events", getTrendingEvents());
         } catch (Exception e) {
             System.out.println("Failed to broadcast trending events: " + e.getMessage());
+        }
+    }
+
+    private void upsertTrendingEvent(Events event) {
+        int orgMemberCount = getOrganizationMemberCount(event.getOrganizationId());
+        double score = calculateTrendScore(event, orgMemberCount);
+
+        TrendingEvents trending = trendingEventsRepository
+                .findByEvent_EventId(event.getEventId())
+                .orElse(new TrendingEvents());
+
+        trending.setEvent(event);
+        trending.setTrendScore(score);
+        trending.setOrganizationMemberCount(orgMemberCount);
+        trending.setLastCalculatedAt(LocalDateTime.now());
+
+        trendingEventsRepository.save(trending);
+    }
+
+    public void rebuildTrendingEventsTable() {
+        List<Events> allEvents = eventsRepository.findAll();
+
+        trendingEventsRepository.deleteAll();
+
+        for (Events event : allEvents) {
+            upsertTrendingEvent(event);
         }
     }
 }
