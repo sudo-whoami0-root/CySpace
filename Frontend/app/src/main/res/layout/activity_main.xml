@@ -1,79 +1,201 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:orientation="vertical"
+    android:background="@drawable/bg_sketchbook"
     tools:context=".MainActivity">
 
-    <TextView
-        android:id="@+id/textView8"
-        android:layout_width="wrap_content"
+    <!-- Header bar — matches nav_top style -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:background="@color/CycloneRed"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CYSPACE"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold|italic"
+            android:textSize="24sp"
+            android:letterSpacing="-0.05"
+            android:rotation="-1"
+            android:shadowColor="#7a0c1e"
+            android:shadowDx="2"
+            android:shadowDy="2"
+            android:shadowRadius="0.1" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CAMPUS WIDE"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:background="@color/isu_gold"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp" />
+
+    </LinearLayout>
+
+    <!-- Main content -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="16dp"
+        android:background="@android:color/transparent">
+
+        <!-- Y2K ticker badge -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="// IOWA STATE UNIVERSITY //"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="@color/isu_gold"
+            android:background="#000000"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:letterSpacing="0.12"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Hero headline -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="YOUR CAMPUS."
+            android:textColor="@color/CycloneRed"
+            android:textSize="40sp"
+            android:textStyle="bold|italic"
+            android:letterSpacing="-0.03"
+            android:rotation="-0.5"
+            android:gravity="center"
+            android:shadowColor="#7a0c1e"
+            android:shadowDx="3"
+            android:shadowDy="3"
+            android:shadowRadius="0.1" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="YOUR SPACE."
+            android:textColor="@color/CycloneRed"
+            android:textSize="40sp"
+            android:textStyle="bold|italic"
+            android:letterSpacing="-0.03"
+            android:rotation="-0.5"
+            android:gravity="center"
+            android:shadowColor="#7a0c1e"
+            android:shadowDx="3"
+            android:shadowDy="3"
+            android:shadowRadius="0.1"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Tagline -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Social. Events. Chat. All in one place."
+            android:textSize="13sp"
+            android:textColor="@color/gray_800"
+            android:gravity="center"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Button card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_card_gold"
+            android:padding="20dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="GET STARTED"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:letterSpacing="0.12"
+                android:layout_marginBottom="14dp" />
+
+            <Button
+                android:id="@+id/button"
+                style="@style/Widget.AppCompat.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="LOG IN"
+                android:textColor="@color/isu_gold"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:letterSpacing="0.05"
+                android:textAllCaps="false"
+                android:background="@drawable/bg_btn_primary"
+                android:backgroundTint="@null"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/signupButton"
+                style="@style/Widget.AppCompat.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="SIGN UP"
+                android:textColor="@color/isu_gold"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:letterSpacing="0.05"
+                android:textAllCaps="false"
+                android:background="@drawable/bg_btn_secondary"
+                android:backgroundTint="@null" />
+
+        </LinearLayout>
+
+        <!-- Dev skip button -->
+        <Button
+            android:id="@+id/devHomeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#888888"
+            android:text="[Dev] Home"
+            android:textSize="11sp"
+            android:alpha="0.7" />
+
+    </LinearLayout>
+
+    <!-- Footer bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="This will be cyChat in 2026."
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:background="@color/CycloneRed"
+        android:gravity="center"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
-    <!-- Log In Button -->
-    <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="212dp"
-        android:backgroundTint="@color/CycloneRed"
-        android:text="Log In"
-        app:layout_constraintBottom_toTopOf="@+id/signupButton"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView8" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CySpace · Iowa State · Est. 2026"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:alpha="0.75" />
 
-    <!-- Sign Up Button -->
-    <Button
-        android:id="@+id/signupButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:backgroundTint="@color/CycloneRed"
-        android:text="Sign Up"
-        app:layout_constraintBottom_toTopOf="@+id/devHomeButton"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+    </LinearLayout>
 
-    <!-- DEV ONLY: Skip login -->
-    <Button
-        android:id="@+id/devHomeButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="48dp"
-        android:backgroundTint="#888888"
-        android:text="[Dev] Home"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <!-- CySpace Logo -->
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/cyspace_kawaii" />
-
-    <!-- CySpace Hero Text -->
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="59dp"
-        android:layout_height="25dp"
-        android:layout_marginTop="160dp"
-        android:text="CySpace."
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
