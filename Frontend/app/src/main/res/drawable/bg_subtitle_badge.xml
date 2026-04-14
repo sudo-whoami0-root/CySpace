@@ -19,7 +19,7 @@
         <shape
             android:shape="rectangle">
             <solid
-                android:color="#FFFFFF" />
+                android:color="@color/isu_gold" />
             <stroke
                 android:width="2dp"
                 android:color="#000000" />

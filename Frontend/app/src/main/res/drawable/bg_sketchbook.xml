@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="760dp"
+    android:viewportWidth="360"
+    android:viewportHeight="760">
+
+    <!-- Manila/cream paper base -->
+    <path
+        android:fillColor="#F0E8D0"
+        android:pathData="M0,0 H360 V760 H0 Z" />
+
+    <!-- Horizontal ruled lines -->
+    <path
+        android:strokeColor="#D9CFB8"
+        android:strokeWidth="0.7"
+        android:pathData="
+            M0,30 H360 M0,60 H360 M0,90 H360 M0,120 H360 M0,150 H360
+            M0,180 H360 M0,210 H360 M0,240 H360 M0,270 H360 M0,300 H360
+            M0,330 H360 M0,360 H360 M0,390 H360 M0,420 H360 M0,450 H360
+            M0,480 H360 M0,510 H360 M0,540 H360 M0,570 H360 M0,600 H360
+            M0,630 H360 M0,660 H360 M0,690 H360 M0,720 H360 M0,750 H360" />
+
+    <!-- Red margin line (left side, college-ruled feel) -->
+    <path
+        android:strokeColor="#F0B4BF"
+        android:strokeWidth="1.2"
+        android:pathData="M52,0 V760" />
+
+    <!-- Spiral binding holes — three circles on the left margin -->
+    <path
+        android:fillColor="#DFD0B4"
+        android:strokeColor="#B8AB94"
+        android:strokeWidth="1"
+        android:pathData="M26,100 A7,7,0,1,0,26.01,100 Z" />
+    <path
+        android:fillColor="#DFD0B4"
+        android:strokeColor="#B8AB94"
+        android:strokeWidth="1"
+        android:pathData="M26,380 A7,7,0,1,0,26.01,380 Z" />
+    <path
+        android:fillColor="#DFD0B4"
+        android:strokeColor="#B8AB94"
+        android:strokeWidth="1"
+        android:pathData="M26,660 A7,7,0,1,0,26.01,660 Z" />
+
+
+</vector>

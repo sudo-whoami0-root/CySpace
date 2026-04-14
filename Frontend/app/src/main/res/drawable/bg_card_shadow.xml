@@ -19,10 +19,10 @@
         <shape
             android:shape="rectangle">
             <solid
-                android:color="#FFFFFF" />
+                android:color="@color/isu_gold" />
             <stroke
                 android:width="3dp"
-                android:color="#000000" />
+                android:color="@color/CycloneRed" />
         </shape>
     </item>
 </layer-list>

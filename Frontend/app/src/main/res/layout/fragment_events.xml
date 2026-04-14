@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/app_bg"
+    android:background="#F0E8D0"
     tools:context=".ui.events.EventsFragment">
 
     <ScrollView
@@ -168,6 +168,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_tab_academic_active"
                     android:gravity="center"
                     android:paddingVertical="12dp"
@@ -178,15 +179,12 @@
                     android:textStyle="bold"
                     android:letterSpacing="0.05" />
 
-                <View
-                    android:layout_width="16dp"
-                    android:layout_height="0dp" />
-
                 <TextView
                     android:id="@+id/tabSocial"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_tab_inactive"
                     android:gravity="center"
                     android:paddingVertical="12dp"
