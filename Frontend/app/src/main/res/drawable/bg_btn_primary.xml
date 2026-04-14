@@ -8,12 +8,12 @@
             <solid android:color="#000000" />
         </shape>
     </item>
-    <!-- Black main surface offset upper-left -->
+    <!-- Red main surface offset upper-left -->
     <item
         android:right="4dp"
         android:bottom="4dp">
         <shape android:shape="rectangle">
-            <solid android:color="#000000" />
+            <solid android:color="#C8102E" />
             <stroke
                 android:width="2dp"
                 android:color="#F1BE48" />
