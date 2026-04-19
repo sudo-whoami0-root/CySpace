@@ -46,6 +46,7 @@ public class User {
     @JsonProperty(access=JsonProperty.Access.WRITE_ONLY)
     private String password;
 
+    @JsonIgnore
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private onetoone.Email.DeleteToken deleteToken;
 
