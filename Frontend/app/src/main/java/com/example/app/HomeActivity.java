@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.Menu;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -218,15 +217,7 @@ public class HomeActivity extends AppCompatActivity {
         return (int) (dp * getResources().getDisplayMetrics().density);
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        if (findViewById(R.id.nav_view) == null) {
-            getMenuInflater().inflate(R.menu.overflow, menu);
-        }
-        return true;
-    }
-
-    @Override
+@Override
     public boolean onSupportNavigateUp() {
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_content_home);
