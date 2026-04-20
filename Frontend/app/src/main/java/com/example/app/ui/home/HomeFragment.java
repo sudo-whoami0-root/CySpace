@@ -1,55 +1,44 @@
 package com.example.app.ui.home;
 
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.ViewModelProvider;
 import android.os.Handler;
 import android.os.Looper;
-import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.example.app.DeleteActivity;
 import com.example.app.HomeActivity;
-import com.example.app.MainActivity;
 import com.example.app.R;
 import com.example.app.databinding.FragmentHomeBinding;
 import com.example.app.network.APIHandler;
-import com.example.app.EditActivity;
-import com.example.app.ui.organizations.OrganizationsActivity;
 
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
-    private Button editButton;
-    private Button organizationsButton;
     private ImageButton menuButton;
     private String username;
     private TrendingWebSocketManager wsManager;
     private TextView trendingTitleText;
     private TextView trendingDetailsText;
+    private TextView trendingRankBadge;
+    private LinearLayout trendingDots;
+    private TextView eventsLiveCount;
     private List<JSONObject> trendingList = new ArrayList<>();
     private int currentIndex = 0;
-    private Handler handler = new Handler(Looper.getMainLooper());
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable rotateRunnable = new Runnable() {
         @Override
         public void run() {
             if (!trendingList.isEmpty()) {
-
                 int index = currentIndex % trendingList.size();
                 JSONObject event = trendingList.get(index);
 
@@ -57,110 +46,110 @@ public class HomeFragment extends Fragment {
                 String location = event.optString("location");
                 int attending = event.optInt("attending");
 
-                int rank = index + 1; // 🔥 ranking (1–10)
-
-                // Optional medals for top 3
-                String prefix;
+                int rank = index + 1;
+                String badge;
                 switch (rank) {
-                    case 1: prefix = "🥇 #1"; break;
-                    case 2: prefix = "🥈 #2"; break;
-                    case 3: prefix = "🥉 #3"; break;
-                    default: prefix = "#" + rank;
+                    case 1: badge = "\uD83E\uDD47"; break; // 🥇
+                    case 2: badge = "\uD83E\uDD48"; break; // 🥈
+                    case 3: badge = "\uD83E\uDD49"; break; // 🥉
+                    default: badge = "#" + rank;
                 }
 
-                trendingTitleText.setText(prefix + " " + title);
-                trendingDetailsText.setText("📍 " + location + "   👥 " + attending);
+                trendingRankBadge.setText(badge);
+                trendingTitleText.setText(title);
+                trendingDetailsText.setText(location + "   " + attending + " going");
+
+                updateDots(index);
 
                 currentIndex++;
             }
-
             handler.postDelayed(this, 2500);
         }
     };
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        HomeViewModel homeViewModel =
-                new ViewModelProvider(this).get(HomeViewModel.class);
-
         binding = FragmentHomeBinding.inflate(inflater, container, false);
         View root = binding.getRoot();
-        final TextView textView = binding.textHome;
-        homeViewModel.getText().observe(getViewLifecycleOwner(), textView::setText);
 
-        int userId = requireActivity().getSharedPreferences("auth", requireActivity().MODE_PRIVATE)
-                .getInt("userId", -1);
-        organizationsButton = root.findViewById(R.id.organizationsBtn);
-        ImageButton menuButton = requireActivity().findViewById(R.id.menuButton);
-        APIHandler api = new APIHandler(getContext());
         SharedPreferences prefs = requireActivity().getSharedPreferences("auth", requireActivity().MODE_PRIVATE);
         username = prefs.getString("username", "");
-        organizationsButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(requireContext(), OrganizationsActivity.class);
-                startActivity(intent);
-            }
-        });
 
         trendingTitleText = root.findViewById(R.id.trendingEventTitle);
         trendingDetailsText = root.findViewById(R.id.trendingEventDetails);
+        trendingRankBadge = root.findViewById(R.id.trendingRankBadge);
+        trendingDots = root.findViewById(R.id.trendingDots);
+        eventsLiveCount = root.findViewById(R.id.eventsLiveCount);
 
+        APIHandler api = new APIHandler(getContext());
         wsManager = new TrendingWebSocketManager();
 
         api.getTrendingEvents(response -> {
             trendingList.clear();
-
             for (int i = 0; i < response.length(); i++) {
                 trendingList.add(response.optJSONObject(i));
             }
-
+            rebuildDots();
             currentIndex = 0;
-
             if (!trendingList.isEmpty()) {
                 handler.removeCallbacks(rotateRunnable);
                 handler.post(rotateRunnable);
             }
+        }, error -> Log.e("TRENDING", "Failed initial load"));
 
-        }, error -> {
-            Log.e("TRENDING", "Failed initial load");
-        });
-
-        wsManager.connect(eventsArray -> {
-            requireActivity().runOnUiThread(() -> {
-
-                trendingList.clear();
-
-                for (int i = 0; i < eventsArray.length(); i++) {
-                    trendingList.add(eventsArray.optJSONObject(i));
-                }
-
-                currentIndex = 0;
-
-                if (!trendingList.isEmpty()) {
-                    handler.removeCallbacks(rotateRunnable);
-                    handler.post(rotateRunnable);
-                }
-            });
-        });
-
-        menuButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ((HomeActivity) requireActivity()).openDrawer();
+        wsManager.connect(eventsArray -> requireActivity().runOnUiThread(() -> {
+            trendingList.clear();
+            for (int i = 0; i < eventsArray.length(); i++) {
+                trendingList.add(eventsArray.optJSONObject(i));
             }
-        });
+            rebuildDots();
+            currentIndex = 0;
+            if (!trendingList.isEmpty()) {
+                handler.removeCallbacks(rotateRunnable);
+                handler.post(rotateRunnable);
+            }
+        }));
+
+        api.getEvents(events -> {
+            eventsLiveCount.setText(String.valueOf(events.length()));
+        }, error -> Log.e("HOME", "Failed to load events count"));
+
+        menuButton = requireActivity().findViewById(R.id.menuButton);
+        menuButton.setOnClickListener(v -> ((HomeActivity) requireActivity()).openDrawer());
 
         return root;
+    }
+
+    private void rebuildDots() {
+        if (trendingDots == null) return;
+        trendingDots.removeAllViews();
+        int size = (int) (8 * getResources().getDisplayMetrics().density);
+        int margin = (int) (3 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < trendingList.size(); i++) {
+            View dot = new View(getContext());
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins(margin, 0, margin, 0);
+            dot.setLayoutParams(lp);
+            dot.setBackgroundResource(R.drawable.dot_trending_inactive);
+            trendingDots.addView(dot);
+        }
+    }
+
+    private void updateDots(int activeIndex) {
+        if (trendingDots == null) return;
+        for (int i = 0; i < trendingDots.getChildCount(); i++) {
+            View dot = trendingDots.getChildAt(i);
+            dot.setBackgroundResource(i == activeIndex
+                    ? R.drawable.dot_trending_active
+                    : R.drawable.dot_trending_inactive);
+        }
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-
         if (wsManager != null) wsManager.disconnect();
         handler.removeCallbacks(rotateRunnable);
-
         binding = null;
     }
 }
