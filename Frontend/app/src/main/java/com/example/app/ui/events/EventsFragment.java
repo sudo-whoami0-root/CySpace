@@ -19,6 +19,9 @@ import android.content.Intent;
 import android.provider.CalendarContract;
 
 import java.util.Calendar;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import com.example.app.R;
 import com.example.app.databinding.FragmentEventsBinding;
 import com.example.app.model.Event;
@@ -252,7 +255,17 @@ import java.util.List;
             binding.eventsContainer.removeAllViews();
 
             if (selectedTab.equals("isu")) {
-                for (JSONObject obj : isuEvents) addIsuEventCard(obj);
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                for (JSONObject obj : isuEvents) {
+                    String title = obj.optString("title", "");
+                    if (title.equalsIgnoreCase("University Holiday")) continue;
+
+                    String start = obj.optString("start", "");
+                    String date = start.contains("T") ? start.split("T")[0] : start;
+                    if (date.compareTo(today) < 0) continue;
+
+                    addIsuEventCard(obj);
+                }
                 return;
             }
 
