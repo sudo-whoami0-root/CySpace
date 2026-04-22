@@ -1,7 +1,10 @@
 com.example.app
+com.example.app.chat
 com.example.app.model
 com.example.app.network
+com.example.app.ui
 com.example.app.ui.events
 com.example.app.ui.hangout
 com.example.app.ui.home
+com.example.app.ui.organizations
 com.example.app.ui.settings
