@@ -18,6 +18,7 @@ maven-build:
   only:
     refs:
       - main            # only to trigger the pipeline when changes are pushed to 'main'
+      - CHRISTIAN_CICD
     changes:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
@@ -31,6 +32,7 @@ maven-test:
   only:
     refs:
       - main            # only to trigger the pipeline when changes are pushed to 'main'
+      - CHRISTIAN_CICD
     changes:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
@@ -46,6 +48,7 @@ auto-deploy:
   only:
     refs:
       - main            # only to trigger the pipeline when changes are pushed to 'main'
+      - CHRISTIAN_CICD
     changes:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
@@ -63,6 +66,7 @@ android-build:
   only:
     refs:
       - main                        # only to trigger the pipeline when changes are pushed to 'main'
+      - CHRISTIAN_CICD
     changes:
       - Frontend/**/*               # more specifically - only when changes are made inside the 'Frontend' folder
 
@@ -80,5 +84,6 @@ android-test:
   only:
     refs:
       - main          # only to trigger the pipeline when changes are pushed to 'main'
+      - CHRISTIAN_CICD
     changes:
       - Frontend/**/*               # more specifically - only when changes are made inside the 'Frontend' folder
