@@ -18,7 +18,7 @@ maven-build:
   only:
     refs:
       - main 
-      - WARREN_CICD           # only to trigger the pipeline when changes are pushed to 'main'
+     # only to trigger the pipeline when changes are pushed to 'main'
     changes:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
@@ -32,7 +32,7 @@ maven-test:
   only:
     refs:
       - main            # only to trigger the pipeline when changes are pushed to
-      - WARREN_CICD
+
     changes:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
@@ -48,7 +48,7 @@ auto-deploy:
   only:
     refs:
       - main            # only to trigger the pipeline when changes are pushed to
-      - WARREN_CICD
+
     changes:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
@@ -66,7 +66,7 @@ android-build:
   only:
     refs:
       - main                        # only to trigger the pipeline when changes are pushed to 'main'
-      - WARREN_CICD
+
     changes:
       - Frontend/**/*               # more specifically - only when changes are made inside the 'Frontend' folder
 
@@ -84,6 +84,6 @@ android-test:
   only:
     refs:
       - main          # only to trigger the pipeline when changes are pushed to 'main'
-      - WARREN_CICD
+
     changes:
       - Frontend/**/*               # more specifically - only when changes are made inside the 'Frontend' folder
