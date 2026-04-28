@@ -1,20 +1,19 @@
 package com.example.app;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Spinner;
-import android.widget.CalendarView;
 import android.widget.Toast;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -22,7 +21,11 @@ import com.example.app.network.APIHandler;
 import android.util.Log;
 import org.json.JSONObject;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class SignUpActivity extends AppCompatActivity {
 
@@ -32,29 +35,20 @@ public class SignUpActivity extends AppCompatActivity {
     private EditText firstnameEditText;
     private EditText lastnameEditText;
     private EditText emailEditText;
-    private Spinner yearSelect;
+    private EditText dobEditText;
     private Spinner majorSelect;
-    private CalendarView calendarSelect;
     private Button signupButton;
-    private int year = 2026;
-    private Calendar calendar;
     private String major;
-    private int selectedDay;
-    private int selectedMonth;
-    private int selectedYear;
 
-
-
+    private static final SimpleDateFormat DOB_FORMAT = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+    static { DOB_FORMAT.setLenient(false); }
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_signup);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.signup), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        Button backBtn = findViewById(R.id.signupBackBtn);
+        backBtn.setOnClickListener(v -> finish());
 
         usernameEditText = findViewById(R.id.signup_username_edt);
         passwordEditText = findViewById(R.id.signup_password_edt);
@@ -62,30 +56,10 @@ public class SignUpActivity extends AppCompatActivity {
         firstnameEditText = findViewById(R.id.signup_firstname_edt);
         lastnameEditText = findViewById(R.id.signup_lastname_edt);
         emailEditText = findViewById(R.id.signup_email_edt);
-        yearSelect = findViewById(R.id.yearSelection);
+        dobEditText = findViewById(R.id.signup_dob_edt);
+        ImageButton dobPicker = findViewById(R.id.signup_dob_picker);
         majorSelect = findViewById(R.id.signup_majorSelection);
-        calendarSelect = findViewById(R.id.calendarView);
         signupButton = findViewById(R.id.editButton);
-        calendar = Calendar.getInstance();
-        calendar.set(Calendar.YEAR, 2026);
-        calendar.set(Calendar.MONTH, 0);
-        calendar.set(Calendar.DAY_OF_MONTH, 1);
-        calendarSelect.setDate(calendar.getTimeInMillis());
-        selectedYear = calendar.get(Calendar.YEAR);
-
-        yearSelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                year = Integer.parseInt(adapterView.getItemAtPosition(i).toString());
-                Calendar calendar = Calendar.getInstance();
-                calendar.set(Calendar.YEAR, year);
-                calendar.set(Calendar.MONTH, 0);
-                calendar.set(Calendar.DAY_OF_MONTH, 1);
-                calendarSelect.setDate(calendar.getTimeInMillis());
-            }
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {}
-        });
 
         majorSelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -96,64 +70,137 @@ public class SignUpActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> adapterView) {}
         });
 
-        calendarSelect.setOnDateChangeListener(new CalendarView.OnDateChangeListener() {
+        dobPicker.setOnClickListener(v -> showDatePicker());
+
+        dobEditText.addTextChangedListener(new TextWatcher() {
+            private boolean editing = false;
+
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
             @Override
-            public void onSelectedDayChange(CalendarView view, int year, int month, int dayOfMonth) {
-                int realMonth = month + 1;
-                selectedDay = dayOfMonth;
-                selectedMonth = realMonth;
-                selectedYear = year;
+            public void afterTextChanged(Editable s) {
+                if (editing) return;
+                editing = true;
+
+                String digits = s.toString().replaceAll("[^0-9]", "");
+                if (digits.length() > 8) digits = digits.substring(0, 8);
+
+                StringBuilder formatted = new StringBuilder();
+                for (int i = 0; i < digits.length(); i++) {
+                    if (i == 2 || i == 4) formatted.append('/');
+                    formatted.append(digits.charAt(i));
+                }
+
+                if (!formatted.toString().equals(s.toString())) {
+                    s.replace(0, s.length(), formatted.toString());
+                    dobEditText.setSelection(formatted.length());
+                }
+
+                editing = false;
             }
         });
 
-        signupButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Calendar checkDate = Calendar.getInstance();
-                int currentYear = checkDate.get(Calendar.YEAR);
-                if(!(confirmPassswordEditText.getText().toString().equals(passwordEditText.getText().toString()))){
-                    Toast.makeText(getApplicationContext(), "Passwords Don't Match", Toast.LENGTH_LONG).show();
-                }
-                else if(firstnameEditText.getText().toString().trim().isEmpty() || lastnameEditText.getText().toString().trim().isEmpty() || passwordEditText.getText().toString().trim().isEmpty() || usernameEditText.getText().toString().trim().isEmpty() || emailEditText.getText().toString().trim().isEmpty() || major.trim().isEmpty()){
-                    Toast.makeText(getApplicationContext(), "One Or More Fields Empty", Toast.LENGTH_LONG).show();
-                }
-                else if(currentYear - selectedYear < 16){
-                    Toast.makeText(getApplicationContext(), "Age Doesn't Meet App Requirements", Toast.LENGTH_LONG).show();
-                }
-                else {
-                    JSONObject newUser = null;
-                    try {
-                        newUser = new JSONObject();
-                        newUser.put("firstName", firstnameEditText.getText().toString());
-                        newUser.put("lastName", lastnameEditText.getText().toString());
-                        newUser.put("username", usernameEditText.getText().toString());
-                        newUser.put("email", emailEditText.getText().toString());
-                        newUser.put("password", passwordEditText.getText().toString());
-                        newUser.put("major", major);
-                    } catch (Exception e) {
-                        e.printStackTrace();
+        signupButton.setOnClickListener(v -> {
+            if (!confirmPassswordEditText.getText().toString().equals(passwordEditText.getText().toString())) {
+                Toast.makeText(getApplicationContext(), "Passwords Don't Match", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (firstnameEditText.getText().toString().trim().isEmpty()
+                    || lastnameEditText.getText().toString().trim().isEmpty()
+                    || passwordEditText.getText().toString().trim().isEmpty()
+                    || usernameEditText.getText().toString().trim().isEmpty()
+                    || emailEditText.getText().toString().trim().isEmpty()
+                    || major == null || major.trim().isEmpty()) {
+                Toast.makeText(getApplicationContext(), "One Or More Fields Empty", Toast.LENGTH_LONG).show();
+                return;
+            }
+            Calendar dob = parseDob(dobEditText.getText().toString());
+            if (dob == null) {
+                Toast.makeText(getApplicationContext(), "Enter birth date as MM/DD/YYYY", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (computeAge(dob) < 16) {
+                Toast.makeText(getApplicationContext(), "Age Doesn't Meet App Requirements", Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            JSONObject newUser = null;
+            try {
+                newUser = new JSONObject();
+                newUser.put("firstName", firstnameEditText.getText().toString());
+                newUser.put("lastName", lastnameEditText.getText().toString());
+                newUser.put("username", usernameEditText.getText().toString());
+                newUser.put("email", emailEditText.getText().toString());
+                newUser.put("password", passwordEditText.getText().toString());
+                newUser.put("major", major);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            APIHandler api = new APIHandler(getApplicationContext());
+            api.create(newUser,
+                    new Response.Listener<JSONObject>() {
+                        @Override
+                        public void onResponse(JSONObject response) {
+                            getSharedPreferences("auth", MODE_PRIVATE).edit()
+                                    .putString("firstName", firstnameEditText.getText().toString())
+                                    .putString("lastName", lastnameEditText.getText().toString())
+                                    .putString("username", usernameEditText.getText().toString())
+                                    .putString("email", emailEditText.getText().toString())
+                                    .putString("major", major)
+                                    .apply();
+                            Toast.makeText(getApplicationContext(), "Signing Up", Toast.LENGTH_LONG).show();
+                            Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
+                            startActivity(intent);
+                        }
+                    },
+                    new Response.ErrorListener() {
+                        @Override
+                        public void onErrorResponse(VolleyError error) {
+                            Log.e("MockoonTest", "Error: " + error.toString());
+                        }
                     }
-                    APIHandler api = new APIHandler(getApplicationContext());
-                    api.create(newUser,
-                            new Response.Listener<JSONObject>() {
-                                @Override
-                                public void onResponse(JSONObject response) {
-                                    Toast.makeText(getApplicationContext(), "Signing Up", Toast.LENGTH_LONG).show();
-                                    /* when signup button is pressed, use intent to switch to Main Activity */
-                                    Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
-                                    startActivity(intent);
-                                }
-                            },
-                            new Response.ErrorListener() {
-                                @Override
-                                public void onErrorResponse(VolleyError error) {
-                                    Log.e("MockoonTest", "Error: " + error.toString());
-                                }
-                            }
-                    );
-                }
-
-            }
+            );
         });
+    }
+
+    private void showDatePicker() {
+        Calendar seed = parseDob(dobEditText.getText().toString());
+        if (seed == null) {
+            seed = Calendar.getInstance();
+            seed.add(Calendar.YEAR, -18);
+        }
+        DatePickerDialog dialog = new DatePickerDialog(
+                SignUpActivity.this,
+                (view, y, m, d) -> dobEditText.setText(
+                        String.format(Locale.US, "%02d/%02d/%04d", m + 1, d, y)),
+                seed.get(Calendar.YEAR),
+                seed.get(Calendar.MONTH),
+                seed.get(Calendar.DAY_OF_MONTH)
+        );
+        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        dialog.show();
+    }
+
+    private Calendar parseDob(String text) {
+        if (text == null) return null;
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) return null;
+        try {
+            Date d = DOB_FORMAT.parse(trimmed);
+            if (d == null) return null;
+            Calendar c = Calendar.getInstance();
+            c.setTime(d);
+            return c;
+        } catch (ParseException e) {
+            return null;
+        }
+    }
+
+    private int computeAge(Calendar dob) {
+        Calendar today = Calendar.getInstance();
+        int age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR);
+        if (today.get(Calendar.DAY_OF_YEAR) < dob.get(Calendar.DAY_OF_YEAR)) age--;
+        return age;
     }
 }

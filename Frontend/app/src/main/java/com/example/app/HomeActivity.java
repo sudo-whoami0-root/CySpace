@@ -169,12 +169,25 @@ public class HomeActivity extends AppCompatActivity {
             closeDrawer();
             SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
             String username = prefs.getString("username", "");
+            if (username.isEmpty()) {
+                Toast.makeText(this, "Not logged in — please log in again", Toast.LENGTH_LONG).show();
+                return;
+            }
             APIHandler api = new APIHandler(this);
             api.deleteRequestByCredentials(username,
                     response -> startActivity(new Intent(this, DeleteActivity.class)),
                     (VolleyError error) -> {
-                        Log.e("DELETE", "Request failed", error);
-                        Toast.makeText(this, "Delete request failed", Toast.LENGTH_SHORT).show();
+                        int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;
+                        String body = "";
+                        if (error.networkResponse != null && error.networkResponse.data != null) {
+                            body = new String(error.networkResponse.data);
+                        }
+                        Log.e("DELETE", "Request failed status=" + status + " body=" + body, error);
+                        String msg = status == 404 ? "Account not found"
+                                : status == -1 ? "Network error — check connection"
+                                : status >= 500 ? "Server error (" + status + ") — email service may be down"
+                                : "Delete request failed (" + status + ")";
+                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
                     });
         });
 

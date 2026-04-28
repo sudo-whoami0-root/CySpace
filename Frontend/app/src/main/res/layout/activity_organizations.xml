@@ -1,88 +1,209 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF9F6">
+    android:background="#F0E8D0"
+    android:orientation="vertical">
 
-    <!-- Top red header -->
-    <View
+    <!-- Top red nav bar (profile-style) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/Space"
-        android:layout_width="0dp"
-        android:layout_height="85dp"
-        android:background="#C8102E"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:background="@color/CycloneRed"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
-    <!-- "+" Button -->
-    <Button
-        android:id="@+id/addOrganization"
-        android:layout_width="55dp"
-        android:layout_height="wrap_content"
-        android:backgroundTint="#F1BE48"
-        android:text="+"
-        app:layout_constraintTop_toBottomOf="@id/Space"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginEnd="16dp" />
+        <ImageButton
+            android:id="@+id/orgBackButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_close_yellow"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            android:contentDescription="@null"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Title -->
-    <TextView
-        android:id="@+id/textView4"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Organizations"
-        android:textAlignment="center"
-        android:textColor="#F1BE48"
-        android:textSize="34sp"
-        android:fontFamily="sans-serif-black"
-        app:layout_constraintTop_toBottomOf="@id/Space"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
-    <!-- Subtitle -->
-    <TextView
-        android:id="@+id/textView7"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Review And Join Organizations Below"
-        android:textAlignment="center"
-        android:textColor="#F1BE48"
-        android:textSize="20sp"
-        android:fontFamily="sans-serif-black"
-        app:layout_constraintTop_toBottomOf="@id/textView4"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="-0.05"
+                android:rotation="-1"
+                android:shadowColor="#7A0C1E"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="0.1"
+                android:text="ORGS"
+                android:textAllCaps="true"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold|italic" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@color/isu_gold"
+                android:paddingStart="6dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="2dp"
+                android:text="CAMPUS WIDE"
+                android:textColor="#000000"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Scrollable container -->
     <ScrollView
         android:id="@+id/organizationsScroll"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintTop_toBottomOf="@id/textView7"
-        app:layout_constraintBottom_toTopOf="@id/bottomBar"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/organizationsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="8dp" />
+            android:padding="16dp">
 
+            <!-- Header row with stacked-shadow text + create button -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/orgs_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/isu_gold"
+                        android:textSize="28sp"
+                        android:textStyle="bold|italic"
+                        android:letterSpacing="-0.04"
+                        android:lineSpacingMultiplier="0.9" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/orgs_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/CycloneRed"
+                        android:textSize="28sp"
+                        android:textStyle="bold|italic"
+                        android:letterSpacing="-0.04"
+                        android:lineSpacingMultiplier="0.9" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/orgs_header"
+                        android:textAllCaps="true"
+                        android:textColor="@color/black"
+                        android:textSize="28sp"
+                        android:textStyle="bold|italic"
+                        android:letterSpacing="-0.04"
+                        android:lineSpacingMultiplier="0.9" />
+                </FrameLayout>
+
+                <!-- + Create button (events-style) -->
+                <TextView
+                    android:id="@+id/addOrganization"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:background="@drawable/bg_tab_social_active"
+                    android:gravity="center"
+                    android:text="+"
+                    android:textColor="@color/black"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <!-- Subtitle badge -->
+            <TextView
+                android:id="@+id/textView7"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_subtitle_badge"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:rotation="1"
+                android:text="@string/orgs_subtitle"
+                android:textColor="@color/gray_700"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Search bar -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:rotation="-1">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="16dp"
+                    android:src="@android:drawable/ic_menu_search"
+                    app:tint="@color/black" />
+
+                <EditText
+                    android:id="@+id/orgSearchInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_search_bar"
+                    android:hint="@string/orgs_search_hint"
+                    android:inputType="text"
+                    android:paddingStart="48dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray_500"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:singleLine="true" />
+            </FrameLayout>
+
+            <!-- Org cards container -->
+            <LinearLayout
+                android:id="@+id/organizationsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:clipChildren="false"
+                android:orientation="vertical" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="16dp" />
+
+        </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom red bar -->
-    <View
-        android:id="@+id/bottomBar"
-        android:layout_width="0dp"
-        android:layout_height="85dp"
-        android:background="#C8102E"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

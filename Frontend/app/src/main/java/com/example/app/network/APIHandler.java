@@ -12,6 +12,9 @@ import com.android.volley.toolbox.Volley;
 import android.content.Context;
 import android.util.Log;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import com.android.volley.toolbox.JsonArrayRequest;
@@ -120,7 +123,8 @@ public class APIHandler {
         queue.add(request);
     }
     public void deleteRequestByCredentials (String username, Response.Listener<String> onSuccess, Response.ErrorListener onError){
-        String url = BASE_URL + "/delete/request?username=" + username;
+        String encoded = URLEncoder.encode(username, StandardCharsets.UTF_8);
+        String url = BASE_URL + "/delete/request?username=" + encoded;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
         request.setRetryPolicy(new DefaultRetryPolicy(
                 15000,  //15 seconds
@@ -131,7 +135,8 @@ public class APIHandler {
     }
 
     public void deleteConfirmByCredentials (String token, Response.Listener<String> onSuccess, Response.ErrorListener onError){
-        String url = BASE_URL + "/delete/confirm?token=" + token;
+        String encoded = URLEncoder.encode(token, StandardCharsets.UTF_8);
+        String url = BASE_URL + "/delete/confirm?token=" + encoded;
         StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
         queue.add(request);
     }

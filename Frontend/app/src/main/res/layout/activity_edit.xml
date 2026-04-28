@@ -1,161 +1,333 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/signup"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FAF9F6"
-    tools:context=".MainActivity">
+    android:background="@drawable/bg_sketchbook"
+    android:orientation="vertical"
+    tools:context=".EditActivity">
 
+    <!-- Header bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:background="@color/CycloneRed"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="-0.05"
+            android:rotation="-1"
+            android:shadowColor="#7a0c1e"
+            android:shadowDx="2"
+            android:shadowDy="2"
+            android:shadowRadius="0.1"
+            android:text="CYSPACE"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold|italic" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@color/isu_gold"
+            android:paddingStart="6dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="2dp"
+            android:text="CAMPUS WIDE"
+            android:textColor="#000000"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Scrollable content -->
     <ScrollView
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="28dp"
+            android:paddingBottom="20dp">
 
-            <View
-                android:id="@+id/Space"
-                android:layout_width="match_parent"
-                android:layout_height="85dp"
-                android:background="#C8102E" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="10dp" />
-
+            <!-- Y2K ticker -->
             <TextView
-                android:id="@+id/textView2"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fontFamily="sans-serif-black"
-                android:text=" Edit Account Info"
-                android:textAlignment="center"
-                android:textColor="#F1BE48"
-                android:textSize="34sp"
-                android:typeface="normal" />
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@color/isu_gold"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="// REMIX YOURSELF //"
+                android:textColor="#000000"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="85dp" />
-
-            <EditText
-                android:id="@+id/edit_firstname_edt2"
-                android:layout_width="300dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
-                android:hint="Edit First Name Here"></EditText>
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="40dp" />
-
-            <EditText
-                android:id="@+id/edit_lastname_edt2"
-                android:layout_width="300dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
-                android:hint="Edit Last Name Here"></EditText>
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="40dp" />
-
-            <EditText
-                android:id="@+id/edit_username_edt2"
-                android:layout_width="300dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
-                android:hint="Edit Username Here"></EditText>
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="40dp" />
-
-            <EditText
-                android:id="@+id/edit_email_edt2"
-                android:layout_width="300dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
-                android:hint="Edit Email Here"></EditText>
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="40dp" />
-
-            <EditText
-                android:id="@+id/edit_password_edt2"
-                android:layout_width="300dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center"
-                android:ems="10"
-                android:hint="Edit Password Here"
-                android:inputType="textPassword"
-                android:textSize="18sp" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="40dp" />
-
-            <EditText
-                android:id="@+id/edit_confirm_password_edt2"
-                android:layout_width="300dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center"
-                android:ems="10"
-                android:hint="Confirm Password Here"
-                android:inputType="textPassword"
-                android:textSize="18sp" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="40dp" />
-
+            <!-- Hero headline -->
             <TextView
-                android:id="@+id/textView6"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
                 android:gravity="center"
-                android:text="Edit Major Here"
-                android:textSize="18sp" />
+                android:letterSpacing="-0.03"
+                android:rotation="-0.5"
+                android:shadowColor="#7a0c1e"
+                android:shadowDx="4"
+                android:shadowDy="4"
+                android:shadowRadius="0.1"
+                android:text="Edit Profile."
+                android:textColor="@color/CycloneRed"
+                android:textSize="44sp"
+                android:textStyle="bold|italic" />
 
-            <Spinner
-                android:id="@+id/edit_majorSelection2"
-                android:layout_width="300dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center"
-                android:entries="@array/majors_array" />
-
-            <Space
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="40dp" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:gravity="center"
+                android:letterSpacing="-0.03"
+                android:rotation="-0.5"
+                android:shadowColor="#7a0c1e"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="0.1"
+                android:text="Update Your Vibe."
+                android:textColor="@color/CycloneRed"
+                android:textSize="18sp"
+                android:textStyle="bold|italic" />
 
-            <Button
-                android:id="@+id/editButton"
-                android:layout_width="300dp"
+            <!-- Edit card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_card_gold"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <!-- Name section -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.12"
+                    android:text="ABOUT YOU"
+                    android:textColor="#000000"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/edit_firstname_edt2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@android:color/white"
+                    android:hint="First name"
+                    android:inputType="textPersonName"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/edit_lastname_edt2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="18dp"
+                    android:background="@android:color/white"
+                    android:hint="Last name"
+                    android:inputType="textPersonName"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <!-- Account section -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.12"
+                    android:text="ACCOUNT"
+                    android:textColor="#000000"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/edit_username_edt2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@android:color/white"
+                    android:hint="Username"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/edit_email_edt2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="18dp"
+                    android:background="@android:color/white"
+                    android:hint="Email"
+                    android:inputType="textEmailAddress"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <!-- Password section -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.12"
+                    android:text="PASSWORD"
+                    android:textColor="#000000"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/edit_password_edt2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@android:color/white"
+                    android:hint="Password"
+                    android:inputType="textPassword"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <EditText
+                    android:id="@+id/edit_confirm_password_edt2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="18dp"
+                    android:background="@android:color/white"
+                    android:hint="Confirm password"
+                    android:inputType="textPassword"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <!-- Major section -->
+                <TextView
+                    android:id="@+id/textView6"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:letterSpacing="0.12"
+                    android:text="MAJOR"
+                    android:textColor="#000000"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/edit_majorSelection2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    android:background="@drawable/bg_spinner_box"
+                    android:entries="@array/majors_array"
+                    android:minHeight="48dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="10dp" />
+
+                <!-- Buttons -->
+                <Button
+                    android:id="@+id/editButton"
+                    style="@style/Widget.AppCompat.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_btn_primary"
+                    android:backgroundTint="@null"
+                    app:backgroundTint="@null"
+                    android:letterSpacing="0.05"
+                    android:stateListAnimator="@animator/btn_press"
+                    android:text="SAVE CHANGES"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/editBackBtn"
+                    style="@style/Widget.AppCompat.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:backgroundTint="@null"
+                    app:backgroundTint="@null"
+                    android:letterSpacing="0.05"
+                    android:stateListAnimator="@animator/btn_press"
+                    android:text="BACK"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Tagline -->
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:backgroundTint="#F1BE48"
-                android:text="Edit" />
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="10dp" />
-
-            <View
-                android:id="@+id/space"
-                android:layout_width="match_parent"
-                android:layout_height="85dp"
-                android:background="#C8102E" />
+                android:layout_marginTop="16dp"
+                android:background="#000000"
+                android:letterSpacing="0.12"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="// Stay Cyclone //"
+                android:textColor="@color/isu_gold"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
     </ScrollView>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Footer bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/CycloneRed"
+        android:gravity="center"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0.75"
+            android:text="CySpace · Iowa State · Est. 2026"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+</LinearLayout>

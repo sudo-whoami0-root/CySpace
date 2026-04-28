@@ -2,10 +2,13 @@ package com.example.app.ui.organizations;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -13,7 +16,6 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.android.volley.Response;
 import com.example.app.R;
 import com.example.app.network.APIHandler;
 
@@ -24,7 +26,12 @@ public class OrganizationsActivity extends AppCompatActivity {
 
     private LinearLayout container;
     private APIHandler api;
-    private Button btnAddOrganization;
+    private TextView btnAddOrganization;
+    private ImageButton backButton;
+    private EditText searchInput;
+
+    private JSONArray allOrganizations = new JSONArray();
+    private String searchQuery = "";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -34,12 +41,26 @@ public class OrganizationsActivity extends AppCompatActivity {
         container = findViewById(R.id.organizationsContainer);
         api = new APIHandler(this);
         btnAddOrganization = findViewById(R.id.addOrganization);
+        backButton = findViewById(R.id.orgBackButton);
+        searchInput = findViewById(R.id.orgSearchInput);
         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
+
+        backButton.setOnClickListener(v -> finish());
+
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
+                searchQuery = s.toString().trim().toLowerCase();
+                renderOrganizations();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
         loadOrganizations();
+
         btnAddOrganization.setOnClickListener(v -> {
             OrganizationsCreateDialogFragment dialog = new OrganizationsCreateDialogFragment();
             dialog.setOnOrganizationCreatedListener(org -> {
-                // Send to backend
                 try {
                     JSONObject body = new JSONObject();
                     body.put("name", org.getString("name"));
@@ -47,9 +68,7 @@ public class OrganizationsActivity extends AppCompatActivity {
                     body.put("creatorId", prefs.getInt("userId", -1));
                     api.createOrganization(body,
                             response -> loadOrganizations(),
-                            error -> {
-                                Toast.makeText(this, "Failed to create organization", Toast.LENGTH_SHORT).show();
-                            }
+                            error -> Toast.makeText(this, "Failed to create organization", Toast.LENGTH_SHORT).show()
                     );
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -62,19 +81,32 @@ public class OrganizationsActivity extends AppCompatActivity {
     private void loadOrganizations() {
         api.getOrganizations(
                 response -> {
-                    try {
-                        container.removeAllViews();
-                        for (int i = 0; i < response.length(); i++) {
-                            JSONObject org = response.getJSONObject(i);
-                            Log.d("ORG_DEBUG", "Org: " + org.toString());
-                            addOrganizationCard(org);
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                    allOrganizations = response;
+                    renderOrganizations();
                 },
                 error -> error.printStackTrace()
         );
+    }
+
+    private void renderOrganizations() {
+        container.removeAllViews();
+        for (int i = 0; i < allOrganizations.length(); i++) {
+            try {
+                JSONObject org = allOrganizations.getJSONObject(i);
+                if (matchesSearch(org)) {
+                    addOrganizationCard(org);
+                }
+            } catch (Exception e) {
+                Log.e("ORG_DEBUG", "render fail", e);
+            }
+        }
+    }
+
+    private boolean matchesSearch(JSONObject org) {
+        if (searchQuery.isEmpty()) return true;
+        String name = org.optString("name", "").toLowerCase();
+        String desc = org.optString("description", "").toLowerCase();
+        return name.contains(searchQuery) || desc.contains(searchQuery);
     }
 
     private void addOrganizationCard(JSONObject org) {
@@ -83,6 +115,8 @@ public class OrganizationsActivity extends AppCompatActivity {
 
         TextView name = card.findViewById(R.id.orgName);
         TextView description = card.findViewById(R.id.orgDescription);
+        TextView members = card.findViewById(R.id.orgMembers);
+        TextView hint = card.findViewById(R.id.orgHint);
 
         name.setText(org.optString("name", "No Name"));
         description.setText(org.optString("description", ""));
@@ -92,19 +126,21 @@ public class OrganizationsActivity extends AppCompatActivity {
 
         boolean isMember = false;
         boolean isCreator = false;
+        int memberCount = 0;
 
         try {
-            JSONObject creator = org.getJSONObject("creator");
-            if (creator.getInt("id") == userId) {
+            JSONObject creator = org.optJSONObject("creator");
+            if (creator != null && creator.optInt("id", -1) == userId) {
                 isCreator = true;
                 isMember = true;
             }
 
-            JSONArray members = org.optJSONArray("members");
-            if (members != null) {
-                for (int i = 0; i < members.length(); i++) {
-                    JSONObject m = members.getJSONObject(i);
-                    if (m.getInt("id") == userId) {
+            JSONArray membersArr = org.optJSONArray("members");
+            if (membersArr != null) {
+                memberCount = membersArr.length();
+                for (int i = 0; i < membersArr.length(); i++) {
+                    JSONObject m = membersArr.getJSONObject(i);
+                    if (m.optInt("id", -1) == userId) {
                         isMember = true;
                         break;
                     }
@@ -114,14 +150,22 @@ public class OrganizationsActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
+        members.setText(getString(R.string.orgs_members_count, memberCount));
+
+        if (isCreator) {
+            hint.setText(R.string.orgs_card_hint_edit);
+        } else if (isMember) {
+            hint.setText(R.string.orgs_card_hint_leave);
+        } else {
+            hint.setText(R.string.orgs_card_hint_join);
+        }
+
         final boolean finalIsMember = isMember;
         final boolean finalIsCreator = isCreator;
 
         card.setOnClickListener(v -> {
-
             if (finalIsCreator) {
                 openEditDialog(org);
-
             } else if (finalIsMember) {
                 api.leaveOrganization(org.optString("id"), userId,
                         response -> {
@@ -130,7 +174,6 @@ public class OrganizationsActivity extends AppCompatActivity {
                         },
                         error -> Toast.makeText(this, "Failed to leave", Toast.LENGTH_SHORT).show()
                 );
-
             } else {
                 api.joinOrganization(org.optString("id"), userId,
                         response -> {
@@ -144,12 +187,12 @@ public class OrganizationsActivity extends AppCompatActivity {
 
         container.addView(card);
     }
+
     private void openEditDialog(JSONObject org) {
         EditOrganizationDialogFragment dialog = new EditOrganizationDialogFragment();
         dialog.setOrganization(org);
 
         dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {
-
             @Override
             public void onEdit(String id, JSONObject updatedOrg) {
                 api.updateOrganization(id, updatedOrg,

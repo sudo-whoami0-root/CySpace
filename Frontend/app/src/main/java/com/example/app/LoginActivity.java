@@ -39,15 +39,16 @@ public class LoginActivity extends AppCompatActivity {
                             String savedUsername = response.getString("username");
                             //String savedPassword = response.getString("password");
                             Log.d("LOGIN", "userId saved: " + userId);
-                            getSharedPreferences("auth", MODE_PRIVATE)
+                            android.content.SharedPreferences.Editor ed = getSharedPreferences("auth", MODE_PRIVATE)
                                     .edit()
                                     .putInt("userId", userId)
                                     .putString("username", savedUsername)
-                                    //.putString("password", savedPassword)
                                     .putString("firstName", response.getString("firstName"))
                                     .putString("lastName", response.getString("lastName"))
-                                    .putString("email", response.getString("email"))
-                                    .apply();
+                                    .putString("email", response.getString("email"));
+                            String major = response.optString("major", null);
+                            if (major != null && !major.isEmpty()) ed.putString("major", major);
+                            ed.apply();
                             Log.d("LOGIN CHECK", savedUsername);
                         } catch (Exception e) {
                             Log.e("LOGIN", "Failed to get id: " + e.getMessage());

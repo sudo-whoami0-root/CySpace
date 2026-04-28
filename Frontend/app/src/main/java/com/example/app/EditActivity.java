@@ -9,11 +9,7 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Button;
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import android.widget.Toast;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
@@ -36,13 +32,10 @@ public class EditActivity extends AppCompatActivity {
 
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_edit);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.signup), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        Button backBtn = findViewById(R.id.editBackBtn);
+        backBtn.setOnClickListener(v -> finish());
 
         usernameEditText = findViewById(R.id.edit_username_edt2);
         passwordEditText = findViewById(R.id.edit_password_edt2);
@@ -62,8 +55,12 @@ public class EditActivity extends AppCompatActivity {
             emailEditText.setText(prefs.getString("email", ""));
             firstnameEditText.setText(prefs.getString("firstName", ""));
             lastnameEditText.setText(prefs.getString("lastName", ""));
-            int spinnerPosition = adapter.getPosition(prefs.getString("major", ""));
-            majorSelect.setSelection(spinnerPosition);
+            String savedMajor = prefs.getString("major", "");
+            int spinnerPosition = adapter == null ? -1 : adapter.getPosition(savedMajor);
+            majorSelect.setSelection(spinnerPosition < 0 ? 0 : spinnerPosition);
+            major = savedMajor.isEmpty() && adapter != null && adapter.getCount() > 0
+                    ? adapter.getItem(0)
+                    : savedMajor;
             id = prefs.getInt("userId", -1);
         } catch (Exception e){
             e.printStackTrace();
@@ -84,7 +81,7 @@ public class EditActivity extends AppCompatActivity {
                 if(!(confirmPassswordEditText.getText().toString().equals(passwordEditText.getText().toString()))){
                     Toast.makeText(getApplicationContext(), "Passwords Don't Match", Toast.LENGTH_LONG).show();
                 }
-                else if(firstnameEditText.getText().toString().trim().isEmpty() || lastnameEditText.getText().toString().trim().isEmpty() || passwordEditText.getText().toString().trim().isEmpty() || usernameEditText.getText().toString().trim().isEmpty() || emailEditText.getText().toString().trim().isEmpty() || major.trim().isEmpty()){
+                else if(firstnameEditText.getText().toString().trim().isEmpty() || lastnameEditText.getText().toString().trim().isEmpty() || passwordEditText.getText().toString().trim().isEmpty() || usernameEditText.getText().toString().trim().isEmpty() || emailEditText.getText().toString().trim().isEmpty() || major == null || major.trim().isEmpty()){
                     Toast.makeText(getApplicationContext(), "One Or More Fields Empty", Toast.LENGTH_LONG).show();
                 }
                 else {
@@ -105,8 +102,14 @@ public class EditActivity extends AppCompatActivity {
                             new Response.Listener<JSONObject>() {
                                 @Override
                                 public void onResponse(JSONObject response) {
+                                    getSharedPreferences("auth", MODE_PRIVATE).edit()
+                                            .putString("firstName", firstnameEditText.getText().toString())
+                                            .putString("lastName", lastnameEditText.getText().toString())
+                                            .putString("username", usernameEditText.getText().toString())
+                                            .putString("email", emailEditText.getText().toString())
+                                            .putString("major", major)
+                                            .apply();
                                     Toast.makeText(getApplicationContext(), "Editing", Toast.LENGTH_LONG).show();
-                                    /* when signup button is pressed, use intent to switch to Main Activity */
                                     Intent intent = new Intent(EditActivity.this, MainActivity.class);
                                     startActivity(intent);
                                 }
