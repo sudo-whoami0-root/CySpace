@@ -1,5 +1,7 @@
 package onetoone.Events;
 
+import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
 import onetoone.Organizations.OrganizationRepository;
 import onetoone.Users.User;
 import onetoone.Users.UserRepository;
@@ -27,6 +29,9 @@ public class EventService {
 
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    private EntityManager entityManager;
 
     //lists all events in repo
     public List<Events> getAllEvents(){
@@ -83,6 +88,7 @@ public class EventService {
     }
 
     //delete event (del)
+    @Transactional
     public String deleteEvent(long id) {
         Events event = eventsRepository.findByEventId(id);
         if (event == null) {
@@ -90,7 +96,14 @@ public class EventService {
         }
 
         trendingEventsRepository.deleteByEvent_EventId(id);
+        entityManager.createNativeQuery("DELETE FROM event_attendees WHERE event_id = ?1")
+                .setParameter(1, event.getEventId())
+                .executeUpdate();
         eventsRepository.delete(event);
+
+
+
+
         broadcastTrendingEvents();
         return "Success, event has been deleted! ID:" + id;
     }
