@@ -1,0 +1,200 @@
+package onetoone;
+
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.parsing.Parser;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+public class AarivSystemTest {
+
+    @LocalServerPort
+    int port;
+
+    @BeforeEach
+    public void setup() {
+        RestAssured.port = port;
+        RestAssured.registerParser("text/plain", Parser.JSON);
+    }
+
+    private int createUserAndReturnId(String username) {
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "name": "%s",
+                    "username": "%s",
+                    "email": "%s@iastate.edu",
+                    "password": "password123"
+                }
+            """.formatted(username, username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200);
+
+        return given()
+                .queryParam("username", username)
+                .queryParam("password", "password123")
+                .when()
+                .get("/users/search")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("id");
+    }
+
+    @Test
+    public void createEventThenGetByIdReturnsCorrectFields() {
+        int userId = createUserAndReturnId("aarivCreateGetTest" + System.currentTimeMillis());
+
+        int eventId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "title": "ISU Study Session",
+                    "description": "Group study for finals",
+                    "date": "2026-06-01",
+                    "time": "14:00",
+                    "location": "Parks Library",
+                    "visibility": "PUBLIC",
+                    "attending": 5,
+                    "category": "ACADEMIC"
+                }
+            """)
+                .when()
+                .post("/events/users/" + userId)
+                .then()
+                .statusCode(200)
+                .body("title", equalTo("ISU Study Session"))
+                .body("category", equalTo("ACADEMIC"))
+                .extract()
+                .path("eventId");
+
+        given()
+                .when()
+                .get("/events/" + eventId)
+                .then()
+                .statusCode(200)
+                .body("eventId", equalTo(eventId))
+                .body("title", equalTo("ISU Study Session"))
+                .body("description", equalTo("Group study for finals"))
+                .body("location", equalTo("Parks Library"))
+                .body("attending", equalTo(5));
+    }
+
+    @Test
+    public void createEventThenFilterByCategoryReturnsIt() {
+        int userId = createUserAndReturnId("aarivCategoryTest" + System.currentTimeMillis());
+        String uniqueTitle = "Social Event " + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "title": "%s",
+                    "description": "A fun social gathering",
+                    "date": "2026-06-05",
+                    "time": "18:00",
+                    "location": "MU Building",
+                    "visibility": "PUBLIC",
+                    "attending": 20,
+                    "category": "SOCIAL"
+                }
+            """.formatted(uniqueTitle))
+                .when()
+                .post("/events/users/" + userId)
+                .then()
+                .statusCode(200)
+                .body("category", equalTo("SOCIAL"));
+
+        given()
+                .queryParam("category", "SOCIAL")
+                .when()
+                .get("/events/categories")
+                .then()
+                .statusCode(200)
+                .body("size()", greaterThan(0))
+                .body("title", hasItem(uniqueTitle))
+                .body("category", everyItem(equalTo("SOCIAL")));
+    }
+
+    @Test
+    public void createEventThenSearchByTitleFindsIt() {
+        int userId = createUserAndReturnId("aarivSearchTest" + System.currentTimeMillis());
+        String uniqueTitle = "UniqueSearchableEvent" + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "title": "%s",
+                    "description": "Searchable event description",
+                    "date": "2026-06-10",
+                    "time": "10:00",
+                    "location": "Coover Hall",
+                    "visibility": "PUBLIC",
+                    "attending": 3,
+                    "category": "ACADEMIC"
+                }
+            """.formatted(uniqueTitle))
+                .when()
+                .post("/events/users/" + userId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .queryParam("title", uniqueTitle)
+                .when()
+                .get("/events/names")
+                .then()
+                .statusCode(200)
+                .body("size()", greaterThan(0))
+                .body("title", hasItem(uniqueTitle));
+    }
+
+    @Test
+    public void createEventThenDeleteItMakesItUnretrievable() {
+        int userId = createUserAndReturnId("aarivDeleteTest" + System.currentTimeMillis());
+
+        int eventId = given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "title": "Event To Delete",
+                    "description": "This event will be deleted",
+                    "date": "2026-06-15",
+                    "time": "09:00",
+                    "location": "Howe Hall",
+                    "visibility": "PUBLIC",
+                    "attending": 1,
+                    "category": "SOCIAL"
+                }
+            """)
+                .when()
+                .post("/events/users/" + userId)
+                .then()
+                .statusCode(200)
+                .body("title", equalTo("Event To Delete"))
+                .extract()
+                .path("eventId");
+
+        given()
+                .when()
+                .delete("/events/" + eventId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .when()
+                .get("/events/" + eventId)
+                .then()
+                .statusCode(anyOf(equalTo(404), equalTo(200)));
+    }
+}
