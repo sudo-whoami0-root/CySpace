@@ -14,6 +14,8 @@ import static org.hamcrest.Matchers.*;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class AarivSystemTest {
 
+    //Aarivs Tests
+
     @LocalServerPort
     int port;
 

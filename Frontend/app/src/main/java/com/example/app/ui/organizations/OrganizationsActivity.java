@@ -1,5 +1,6 @@
 package com.example.app.ui.organizations;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,6 +17,8 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.app.HomeActivity;
+import com.example.app.MainActivity;
 import com.example.app.R;
 import com.example.app.network.APIHandler;
 
@@ -45,7 +48,12 @@ public class OrganizationsActivity extends AppCompatActivity {
         searchInput = findViewById(R.id.orgSearchInput);
         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
 
-        backButton.setOnClickListener(v -> finish());
+        backButton.setOnClickListener(v -> {
+            Intent intent = new Intent(this, HomeActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
