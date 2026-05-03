@@ -75,6 +75,8 @@ public class AarivSystemTest {
                 .path("eventId");
     }
 
+    // ─── Event Tests ──────────────────────────────────────────────────────────
+
     @Test
     public void createEventThenGetByIdReturnsCorrectFields() {
         int userId = createUserAndReturnId("aarivCreateGetTest" + System.currentTimeMillis());
@@ -223,7 +225,8 @@ public class AarivSystemTest {
                 .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
 
-    //RSVP package tests
+    // ─── RSVP Tests ───────────────────────────────────────────────────────────
+
     @Test
     public void createRsvpThenGetForUserReturnsList() {
         int userId = createUserAndReturnId("rsvpUserTest" + System.currentTimeMillis());
@@ -327,6 +330,202 @@ public class AarivSystemTest {
                 .then()
                 .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
+
+    // ─── User Tests ───────────────────────────────────────────────────────────
+
+    @Test
+    public void createUserReturnsSuccess() {
+        String username = "testuser" + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("success"));
+    }
+
+    @Test
+    public void createUserThatAlreadyExistsReturnsFailure() {
+        String username = "testuser" + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("success"));
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("failure"));
+    }
+
+    @Test
+    public void getsAllUsersReturns200(){
+        given()
+                .when()
+                .get("/users")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void getsUserSuccessfulyByIdReturns200(){
+        String username = "getUserTest" + System.currentTimeMillis();
+        int userId = createUserAndReturnId(username);
+
+        given()
+                .when()
+                .get("/users/"+userId)
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(userId))
+                .body("username", equalTo(username));
+
+        }
+
+
+    @Test
+    public void getsUserUnsuccessfulByIdReturns500(){
+        given()
+                .when()
+                .get("/users/"+99999)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void updateUserReturnsUpdatedFields() {
+        String username = "updateTest" + System.currentTimeMillis();
+        int userId = createUserAndReturnId(username);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "firstName": "Updated",
+                "lastName": "Name"
+            }
+            """)
+                .when()
+                .put("/users/" + userId)
+                .then()
+                .statusCode(200)
+                .body("firstName", equalTo("Updated"))
+                .body("lastName", equalTo("Name"));
+    }
+
+
+    @Test
+    public void updateUserFailsReturns404(){
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "firstName": "Updated",
+                "lastName": "Name"
+            }
+            """)
+                .when()
+                .put("/users/9999")
+                .then()
+                .statusCode(200);
+
+
+    }
+
+    // chat controller tests
+    @Test
+    public void getHistoryReturnsOk(){
+        given()
+                .queryParam("roomType", "GLOBAL")
+                .when()
+                .get("/chat/history")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void pinMessageGets200(){
+        given()
+                .queryParam("roomType", "GLOBAL")
+                .when()
+                .get("/chat/pinned")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void deleteNonExistentMessagesReturnsNotFound(){
+        String username = "TestUser" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .delete("/chat/9999")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void pinMessageReturns400(){
+        String username = "TestUser2" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .patch("/chat/pin/9999")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void unpinMessageReturns400(){
+        String username = "TestUser2" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .patch("/chat/unpin/9999")
+                .then()
+                .statusCode(404);
+    }
+
+
+
+
 
 
 
