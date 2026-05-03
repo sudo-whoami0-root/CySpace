@@ -1,7 +1,7 @@
 package onetoone.Events;
 
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import onetoone.Organizations.OrganizationRepository;
 import onetoone.Rsvp.RsvpRepository;
 import onetoone.Users.User;
