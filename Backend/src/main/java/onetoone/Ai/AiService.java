@@ -97,7 +97,7 @@ public class AiService {
             userContext = "--- Current User: unknown (studentId=" + studentId + ") ---\n";
         }
 
-        return appContext + "\n" + userContext + "\nUser: " + userMessage;
+        return appContext + "\n" + userContext + "\nUser: " + userMessage + "keep the responses concise but informative";
     }
 
 }
