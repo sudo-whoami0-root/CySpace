@@ -1,0 +1,381 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > OrganizationController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">onetoone.Organizations</a>
+</div>
+
+<h1>Coverage Summary for Class: OrganizationController (onetoone.Organizations)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">OrganizationController</td>
+<td class="coverageStat">
+  <span class="percent">
+    12.5%
+  </span>
+  <span class="absValue">
+    (1/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/34)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    4.9%
+  </span>
+  <span class="absValue">
+    (3/61)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">OrganizationController$CreateOrganizationRequest</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">OrganizationController$UpdateOrganizationRequest</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    5%
+  </span>
+  <span class="absValue">
+    (1/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/34)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    4.1%
+  </span>
+  <span class="absValue">
+    (3/73)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Organizations;
+&nbsp;
+&nbsp;import onetoone.Users.User;
+&nbsp;import onetoone.Users.UserRepository;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/organizations&quot;)
+&nbsp;public class OrganizationController {
+&nbsp;
+&nbsp;    private final OrganizationRepository organizationRepository;
+&nbsp;    private final UserRepository userRepository;
+&nbsp;
+&nbsp;    public OrganizationController(OrganizationRepository organizationRepository,
+<b class="fc">&nbsp;                                  UserRepository userRepository) {</b>
+<b class="fc">&nbsp;        this.organizationRepository = organizationRepository;</b>
+<b class="fc">&nbsp;        this.userRepository = userRepository;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    public List&lt;Organization&gt; getAllOrganizations() {
+<b class="nc">&nbsp;        return organizationRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;Organization&gt; getOrganizationById(@PathVariable Long id) {
+<b class="nc">&nbsp;        Optional&lt;Organization&gt; orgOpt = organizationRepository.findById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (orgOpt.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(orgOpt.get());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    public ResponseEntity&lt;?&gt; createOrganization(@RequestBody CreateOrganizationRequest request) {
+<b class="nc">&nbsp;        if (request == null || request.getName() == null || request.getName().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Organization name is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (request.getCreatorId() == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;creatorId is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User creator = userRepository.findById(request.getCreatorId());</b>
+<b class="nc">&nbsp;        if (creator == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Creator user not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Organization org = new Organization();</b>
+<b class="nc">&nbsp;        org.setName(request.getName().trim());</b>
+<b class="nc">&nbsp;        org.setDescription(request.getDescription());</b>
+<b class="nc">&nbsp;        org.setCreator(creator);</b>
+&nbsp;
+&nbsp;        // creator automatically joins as a member
+<b class="nc">&nbsp;        org.getMembers().add(creator);</b>
+&nbsp;
+<b class="nc">&nbsp;        Organization saved = organizationRepository.save(org);</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(saved);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateOrganization(@PathVariable Long id,
+&nbsp;                                                @RequestBody UpdateOrganizationRequest request) {
+<b class="nc">&nbsp;        Optional&lt;Organization&gt; orgOpt = organizationRepository.findById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (orgOpt.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Organization org = orgOpt.get();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (request.getName() != null &amp;&amp; !request.getName().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            org.setName(request.getName().trim());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (request.getDescription() != null) {</b>
+<b class="nc">&nbsp;            org.setDescription(request.getDescription());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Organization saved = organizationRepository.save(org);</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(saved);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; deleteOrganization(@PathVariable Long id) {
+<b class="nc">&nbsp;        Optional&lt;Organization&gt; orgOpt = organizationRepository.findById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (orgOpt.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Organization not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        organizationRepository.delete(orgOpt.get());</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;Organization deleted&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    @PostMapping(&quot;/{id}/join&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; joinOrganization(@PathVariable Long id,
+&nbsp;                                                   @RequestParam int userId) {
+<b class="nc">&nbsp;        Optional&lt;Organization&gt; orgOpt = organizationRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (orgOpt.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Organization not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (user == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Organization org = orgOpt.get();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (org.getMembers().contains(user)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;User is already a member&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        org.getMembers().add(user);</b>
+<b class="nc">&nbsp;        organizationRepository.save(org);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;User joined organization&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{id}/leave&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; leaveOrganization(@PathVariable Long id,
+&nbsp;                                                    @RequestParam int userId) {
+<b class="nc">&nbsp;        Optional&lt;Organization&gt; orgOpt = organizationRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (orgOpt.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Organization not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (user == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Organization org = orgOpt.get();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (!org.getMembers().contains(user)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;User is not a member of this organization&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        org.getMembers().remove(user);</b>
+<b class="nc">&nbsp;        organizationRepository.save(org);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;User left organization&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // helper methods
+&nbsp;
+&nbsp;    public static class CreateOrganizationRequest {
+&nbsp;        private String name;
+&nbsp;        private String description;
+&nbsp;        private Integer creatorId;
+&nbsp;
+<b class="nc">&nbsp;        public CreateOrganizationRequest() {</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public String getName() {
+<b class="nc">&nbsp;            return name;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public String getDescription() {
+<b class="nc">&nbsp;            return description;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public Integer getCreatorId() {
+<b class="nc">&nbsp;            return creatorId;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setName(String name) {
+<b class="nc">&nbsp;            this.name = name;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setDescription(String description) {
+<b class="nc">&nbsp;            this.description = description;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setCreatorId(Integer creatorId) {
+<b class="nc">&nbsp;            this.creatorId = creatorId;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public static class UpdateOrganizationRequest {
+&nbsp;        private String name;
+&nbsp;        private String description;
+&nbsp;
+<b class="nc">&nbsp;        public UpdateOrganizationRequest() {</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public String getName() {
+<b class="nc">&nbsp;            return name;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public String getDescription() {
+<b class="nc">&nbsp;            return description;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setName(String name) {
+<b class="nc">&nbsp;            this.name = name;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        public void setDescription(String description) {
+<b class="nc">&nbsp;            this.description = description;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-01 15:48</div>
+</div>
+</body>
+</html>

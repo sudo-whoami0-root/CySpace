@@ -1,0 +1,283 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > UserProfile</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">onetoone.Profiles</a>
+</div>
+
+<h1>Coverage Summary for Class: UserProfile (onetoone.Profiles)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">UserProfile</td>
+<td class="coverageStat">
+  <span class="percent">
+    18.5%
+  </span>
+  <span class="absValue">
+    (5/27)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    37.1%
+  </span>
+  <span class="absValue">
+    (13/35)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">UserProfile$HibernateInstantiator$c5n0toyM</td>
+  </tr>
+  <tr>
+    <td class="name">UserProfile$HibernateProxy$Ef59NEMX</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    18.5%
+  </span>
+  <span class="absValue">
+    (5/27)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    37.1%
+  </span>
+  <span class="absValue">
+    (13/35)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Profiles;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnore;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import onetoone.Users.User;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;user_profiles&quot;)
+&nbsp;public class UserProfile {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @OneToOne(optional = false)
+&nbsp;    @JoinColumn(name = &quot;user_id&quot;, nullable = false, unique = true)
+&nbsp;    @JsonIgnore
+&nbsp;    private User user;
+&nbsp;
+&nbsp;    @Column(nullable = false, unique = true)
+&nbsp;    private String username;
+&nbsp;
+&nbsp;    @Column(length = 1000)
+&nbsp;    private String bio;
+&nbsp;
+&nbsp;    private String profilePictureUrl;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility firstNameVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility lastNameVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility usernameVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility emailVisibility = ProfileVisibility.PRIVATE;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility bioVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility organizationsVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility createdEventsVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    @Enumerated(EnumType.STRING)</b>
+&nbsp;    @Column(nullable = false)
+&nbsp;    private ProfileVisibility profilePictureVisibility = ProfileVisibility.PUBLIC;
+&nbsp;
+<b class="fc">&nbsp;    public UserProfile() {</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public User getUser() {
+<b class="nc">&nbsp;        return user;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getUsername() {
+<b class="nc">&nbsp;        return username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getBio() {
+<b class="nc">&nbsp;        return bio;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getProfilePictureUrl() {
+<b class="nc">&nbsp;        return profilePictureUrl;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getFirstNameVisibility() {
+<b class="nc">&nbsp;        return firstNameVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getLastNameVisibility() {
+<b class="nc">&nbsp;        return lastNameVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getUsernameVisibility() {
+<b class="nc">&nbsp;        return usernameVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getEmailVisibility() {
+<b class="nc">&nbsp;        return emailVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getBioVisibility() {
+<b class="nc">&nbsp;        return bioVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getOrganizationsVisibility() {
+<b class="nc">&nbsp;        return organizationsVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getCreatedEventsVisibility() {
+<b class="nc">&nbsp;        return createdEventsVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public ProfileVisibility getProfilePictureVisibility() {
+<b class="nc">&nbsp;        return profilePictureVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUser(User user) {
+<b class="fc">&nbsp;        this.user = user;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUsername(String username) {
+<b class="fc">&nbsp;        this.username = username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setBio(String bio) {
+<b class="fc">&nbsp;        this.bio = bio;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setProfilePictureUrl(String profilePictureUrl) {
+<b class="fc">&nbsp;        this.profilePictureUrl = profilePictureUrl;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFirstNameVisibility(ProfileVisibility firstNameVisibility) {
+<b class="nc">&nbsp;        this.firstNameVisibility = firstNameVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setLastNameVisibility(ProfileVisibility lastNameVisibility) {
+<b class="nc">&nbsp;        this.lastNameVisibility = lastNameVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUsernameVisibility(ProfileVisibility usernameVisibility) {
+<b class="nc">&nbsp;        this.usernameVisibility = usernameVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setEmailVisibility(ProfileVisibility emailVisibility) {
+<b class="nc">&nbsp;        this.emailVisibility = emailVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setBioVisibility(ProfileVisibility bioVisibility) {
+<b class="nc">&nbsp;        this.bioVisibility = bioVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setOrganizationsVisibility(ProfileVisibility organizationsVisibility) {
+<b class="nc">&nbsp;        this.organizationsVisibility = organizationsVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCreatedEventsVisibility(ProfileVisibility createdEventsVisibility) {
+<b class="nc">&nbsp;        this.createdEventsVisibility = createdEventsVisibility;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setProfilePictureVisibility(ProfileVisibility profilePictureVisibility) {
+<b class="nc">&nbsp;        this.profilePictureVisibility = profilePictureVisibility;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-01 15:48</div>
+</div>
+</body>
+</html>

@@ -14,4 +14,7 @@ public interface RsvpRepository extends JpaRepository<Rsvp, Long> {
     @Transactional
     void deleteByUser_studentIdAndEvent_eventId(int studentId, Long eventId);
 
+    @Transactional
+    void deleteByEvent_eventId(Long eventId);
+
 }
