@@ -37,20 +37,19 @@ maven-test:
       - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
 
 auto-deploy:
-  stage: mavendeploy    # one of the stages listed above
+  stage: mavendeploy
   tags:
-  - backend_tag      # change to your runner's tag
-  script:               # script to run the deployment service you created
-    - cd Backend        # change 'Backend' to to where you have the pom.xml (do not add / in the beginning)
-    - sudo mv target/*.jar /target/web-demo.jar 
-    - sudo systemctl stop system-web-demo
-    - sudo systemctl start system-web-demo
+    - backend_tag
+  script:
+    - cd Backend
+    - sudo mv target/*.jar /target/web-demo.jar
+    - sudo fuser -k 8080/tcp || true
+    - sudo systemctl restart system-web-demo
   only:
     refs:
-      - main            # only to trigger the pipeline when changes are pushed to
-
+      - main
     changes:
-      - Backend/**/*    # more specifically - only when changes are made inside the 'Backend' folder
+      - Backend/**/*
 
 android-build:
   image: afirefly/android-ci:java17 # Docker image that has Android environments installed     gjandres/android-ci:latest
