@@ -225,7 +225,7 @@ public class test_coverage {
 
     //RSVP package tests
     @Test
-    public int createRsvpThenGetForUserReturnsList() {
+    public void createRsvpThenGetForUserReturnsList() {
         int userId = createUserAndReturnId("rsvpUserTest" + System.currentTimeMillis());
         long eventId = createEventAndReturnId(userId);
 
