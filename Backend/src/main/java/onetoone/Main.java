@@ -12,11 +12,11 @@ import onetoone.Users.UserRepository;
  * 
  * @author Vivek Bengre
  * 
- */ 
-
+ */
 @SpringBootApplication
 @EnableJpaRepositories
-class Main {
+
+public class Main {
 
     public static void main(String[] args) {
         SpringApplication.run(Main.class, args);
