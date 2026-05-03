@@ -71,6 +71,8 @@ public class APIHandler {
                           Response.ErrorListener onError) {
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET,
                 AppConfig.EVENTS_URL, null, onSuccess, onError);
+        // Avoid Volley serving a stale list right after a create/update/delete.
+        request.setShouldCache(false);
         queue.add(request);
     }
 

@@ -389,8 +389,21 @@ import java.util.List;
                 });
 
                 dialog.setOnEventDeletedListener(eventId -> {
-                    android.util.Log.d("DELETE", "Deleting event: " + eventId);
-                    api.deleteEvent(eventId,
+                    // The dialog's id was captured when the card was clicked. If the
+                    // backend reassigned the id during a prior PUT, that captured id
+                    // can be stale. Re-resolve by title+date against the freshest
+                    // backendEvents before issuing the DELETE.
+                    int idToDelete = eventId;
+                    for (Event e : backendEvents) {
+                        if (e.getTitle().equals(event.getTitle())
+                                && e.getDate().equals(event.getDate())) {
+                            idToDelete = e.getEventId();
+                            break;
+                        }
+                    }
+                    android.util.Log.d("DELETE", "Deleting event: " + idToDelete
+                            + " (dialog id was " + eventId + ")");
+                    api.deleteEvent(idToDelete,
                             response -> loadEventsFromBackend(),
                             error -> loadEventsFromBackend()
                     );
@@ -401,10 +414,12 @@ import java.util.List;
                             EventsCreateDialogFragment.newInstanceForEdit(currentEvent);
                     editDialog.setOnEventCreatedListener(updatedEvent -> {
                         try {
-                            String username = requireContext()
-                                    .getSharedPreferences("auth",
-                                            android.content.Context.MODE_PRIVATE)
-                                    .getString("username", "");
+                            // Backend Events entity has creator as User and attendees
+                            // as List<User>; sending creator as a String or attendees
+                            // as an empty array makes Jackson reject the body with 400
+                            // and the update silently fails. Match the CREATE shape
+                            // (which only sends primitives) so the partial-update path
+                            // in EventService.updateEvent runs cleanly.
                             JSONObject body = new JSONObject();
                             body.put("title", updatedEvent.getTitle());
                             body.put("description", updatedEvent.getDescription());
@@ -413,9 +428,7 @@ import java.util.List;
                             body.put("location", updatedEvent.getLocation());
                             body.put("category", updatedEvent.getCategory().name());
                             body.put("visibility", "PUBLIC");
-                            body.put("creator", username);
                             body.put("attending", 0);
-                            body.put("attendees", new JSONArray());
                             api.updateEvent(eventId, body,
                                     response -> loadEventsFromBackend(),
                                     error -> loadEventsFromBackend()

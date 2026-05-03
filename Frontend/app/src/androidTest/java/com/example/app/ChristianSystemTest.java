@@ -1,0 +1,252 @@
+package com.example.app;
+
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.replaceText;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.hasSibling;
+import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.allOf;
+
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+
+import androidx.test.espresso.matcher.ViewMatchers.Visibility;
+import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
+import org.hamcrest.TypeSafeMatcher;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+@RunWith(AndroidJUnit4.class)
+public class ChristianSystemTest {
+
+    private static final String USERNAME = "JarMuser";
+    private static final String PASSWORD = "jarPass";
+
+    @Rule
+    public ActivityScenarioRule<MainActivity> activityRule =
+            new ActivityScenarioRule<>(MainActivity.class);
+
+    private void login() {
+        onView(withId(R.id.button)).perform(click());
+        onView(withId(R.id.username_edit)).perform(typeText(USERNAME), closeSoftKeyboard());
+        onView(withId(R.id.password_edit)).perform(typeText(PASSWORD), closeSoftKeyboard());
+        onView(withId(R.id.loginBtn)).perform(click());
+        sleep(2000);
+    }
+
+    @Test
+    public void testLoginNavigatesToHome() {
+        login();
+        onView(withId(R.id.tabHome)).check(matches(isDisplayed()));
+        onView(withId(R.id.tabHangout)).check(matches(isDisplayed()));
+        onView(withId(R.id.tabEvents)).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void testNavigateToHangoutShowsChatInput() {
+        login();
+        onView(withId(R.id.tabHangout)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.messageInput)).check(matches(isDisplayed()));
+        onView(withId(R.id.sendButton)).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void testNavigateToEventsShowsEventsList() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.eventsContainer)).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void testFullDemoFlow() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title       = "Test Event - #" + suffix;
+        String description = "Test description";
+        String location    = "Test location";
+
+        // CREATE
+        onView(withId(R.id.btnCreateEvent)).perform(click());
+        sleep(500);
+        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
+        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
+        onView(withId(R.id.btnPostEvent)).perform(click());
+        sleep(500);
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000);
+
+        // READ
+        onView(eventCardWithTitle(title)).perform(scrollTo());
+        onView(eventCardWithTitle(title)).check(matches(isDisplayed()));
+        onView(eventCardWithTitle(title)).perform(click());
+        sleep(500);
+        onView(withId(R.id.dialogTitle)).check(matches(withText(title)));
+
+        // EDIT
+        String editedTitle       = "EDITED: " + title;
+        String editedDescription = "EDITED: " + description;
+        String editedLocation    = "EDITED: " + location;
+
+        onView(withId(R.id.btnEditEvent)).perform(click());
+        sleep(500);
+        onView(withId(R.id.inputTitle)).perform(replaceText(editedTitle), closeSoftKeyboard());
+        onView(withId(R.id.inputDescription)).perform(replaceText(editedDescription), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(replaceText(editedLocation), closeSoftKeyboard());
+        onView(withId(R.id.btnPostEvent)).perform(click());
+        sleep(2000);
+
+        onView(eventCardWithTitle(editedTitle)).perform(scrollTo());
+        onView(eventCardWithTitle(editedTitle)).check(matches(isDisplayed()));
+
+        // Filter the list down to the EDITED event so the card sits near the
+        // top — that way the header (with btnViewAttending) stays on-screen
+        // for the rest of the flow. searchInput is itself in the header, so
+        // scroll back up to it first before typing.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(editedTitle), closeSoftKeyboard());
+        sleep(500); // TextWatcher → refreshEvents
+
+        // RSVP to the EDITED event. The dialog auto-dismisses 2s after btnLockIn
+        // (EventsRsvpDialogFragment.java:161), so we just SKIP the calendar prompt.
+        onView(eventCardWithTitle(editedTitle)).perform(click());
+        sleep(500);
+        onView(withId(R.id.btnLockIn)).perform(click());
+        sleep(1000); // wait for RSVP API + calendar prompt to appear
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000); // wait for RSVP dialog auto-dismiss to finish
+
+        // VERIFY in attending list (btnViewAttending is on-screen because the
+        // filtered list is short and the header is still at the top).
+        onView(withId(R.id.btnViewAttending)).perform(click());
+        sleep(1500);
+        // Use withEffectiveVisibility instead of isDisplayed: the popup's
+        // entrance animation leaves the view's getGlobalVisibleRect briefly
+        // empty even with system animations off, so isDisplayed flakes here.
+        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+        onView(withId(R.id.btnCloseAttending)).perform(click());
+        sleep(500);
+
+        // HANGOUTS — Global
+        onView(withId(R.id.tabHangout)).perform(click());
+        sleep(4000); // WebSocket connect
+        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
+        onView(withId(R.id.sendButton)).perform(click());
+        sleep(1500);
+
+        // HANGOUTS — Clubs (first available)
+        onView(withId(R.id.scopeClubs)).perform(click());
+        sleep(2500); // /organizations fetch + dialog
+        onView(firstCardIn(R.id.attendingContainer)).perform(click());
+        sleep(2000); // room switch + WS subscribe
+        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
+        onView(withId(R.id.sendButton)).perform(click());
+        sleep(1500);
+
+        // HANGOUTS — Events (the EDITED event we just RSVP'd to). The picker
+        // dialog's attendingContainer sits inside a ScrollView, and JarMuser
+        // accumulates RSVP'd events across runs, so scroll the EDITED card into
+        // view before clicking.
+        onView(withId(R.id.scopeEvents)).perform(click());
+        sleep(2500); // /rsvp/user/{id} fetch + dialog
+        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+                .perform(scrollTo(), click());
+        sleep(2000);
+        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
+        onView(withId(R.id.sendButton)).perform(click());
+        sleep(1500);
+
+        // CLEANUP — go back to Events and remove the EDITED event from the
+        // RSVP attending list.
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.btnViewAttending)).perform(click());
+        sleep(1500);
+        onView(removeBtnFor(editedTitle)).perform(scrollTo(), click());
+        sleep(1500);
+        // The dialog stays open after REMOVE; the card should be gone from it.
+        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+                .check(doesNotExist());
+        onView(withId(R.id.btnCloseAttending)).perform(click());
+        sleep(500);
+
+        // FINAL VERIFICATION — open the Hangouts events picker and confirm the
+        // removed event no longer appears as an RSVP'd chat option either.
+        onView(withId(R.id.tabHangout)).perform(click());
+        sleep(4000); // WebSocket connect
+        onView(withId(R.id.scopeEvents)).perform(click());
+        sleep(2500); // /rsvp/user/{id} fetch + picker dialog
+        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+                .check(doesNotExist());
+    }
+
+    private static Matcher<View> firstCardIn(final int parentId) {
+        return new TypeSafeMatcher<View>() {
+            @Override
+            public void describeTo(Description description) {
+                description.appendText("first child of view with id " + parentId);
+            }
+            @Override
+            protected boolean matchesSafely(View view) {
+                ViewParent parent = view.getParent();
+                if (!(parent instanceof ViewGroup)) return false;
+                ViewGroup vg = (ViewGroup) parent;
+                return vg.getId() == parentId
+                        && vg.getChildCount() > 0
+                        && vg.getChildAt(0) == view;
+            }
+        };
+    }
+
+    private static Matcher<View> eventCardWithTitle(String title) {
+        return allOf(
+                withId(R.id.eventTitle),
+                withText(title),
+                isDescendantOfA(withId(R.id.eventsContainer)));
+    }
+
+    private static Matcher<View> cardWithTitleIn(int parentId, String title) {
+        return allOf(
+                withId(R.id.eventTitle),
+                withText(title),
+                isDescendantOfA(withId(parentId)));
+    }
+
+    /**
+     * The REMOVE button on an attending-list card. The button is the last
+     * child of cardContent and is a sibling of eventTitle, so we identify the
+     * right one by matching a "REMOVE" TextView whose sibling is the title we
+     * care about. (Avoids any nth-child gymnastics.)
+     */
+    private static Matcher<View> removeBtnFor(String title) {
+        return allOf(
+                withText("REMOVE"),
+                hasSibling(allOf(withId(R.id.eventTitle), withText(title))));
+    }
+
+    private static void sleep(long ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException ignored) {}
+    }
+}
