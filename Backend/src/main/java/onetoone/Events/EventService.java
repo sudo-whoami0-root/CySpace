@@ -3,6 +3,7 @@ package onetoone.Events;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import onetoone.Organizations.OrganizationRepository;
+import onetoone.Rsvp.RsvpRepository;
 import onetoone.Users.User;
 import onetoone.Users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,9 @@ public class EventService {
 
     @Autowired
     private SimpMessagingTemplate messagingTemplate;
+
+    @Autowired
+    private RsvpRepository rsvpRepository;
 
     @Autowired
     private EntityManager entityManager;
@@ -96,6 +100,7 @@ public class EventService {
         }
 
         trendingEventsRepository.deleteByEvent_EventId(id);
+        rsvpRepository.deleteByEvent_eventId(id);
         entityManager.createNativeQuery("DELETE FROM event_attendees WHERE event_id = ?1")
                 .setParameter(1, event.getEventId())
                 .executeUpdate();
