@@ -75,7 +75,7 @@ public class test_coverage {
                 .path("eventId");
     }
 
-    // ─── Event Tests ──────────────────────────────────────────────────────────
+    // ─── Event Tests ──────────────────────────────────────────────────────────--------------------------------------------------------------------------
 
     @Test
     public void createEventThenGetByIdReturnsCorrectFields() {
@@ -225,7 +225,7 @@ public class test_coverage {
                 .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
 
-    // ─── RSVP Tests ───────────────────────────────────────────────────────────
+    // ─── RSVP Tests ───────────────────────────────────────────────────────────----------------------------------------------------------------
 
     @Test
     public void createRsvpThenGetForUserReturnsList() {
@@ -331,7 +331,7 @@ public class test_coverage {
                 .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
 
-    // ─── User Tests ───────────────────────────────────────────────────────────
+    // ─── User Tests ───────────────────────────────────────────────────────────-------------------------------------------------------------------
 
     @Test
     public void createUserReturnsSuccess() {
@@ -466,7 +466,7 @@ public class test_coverage {
 
     }
 
-    // chat controller tests
+    // chat controller tests ------------------------------------------------------------------------------------------------------------
     @Test
     public void getHistoryReturnsOk(){
         given()
@@ -522,6 +522,8 @@ public class test_coverage {
                 .then()
                 .statusCode(404);
     }
+
+
 
 
 
