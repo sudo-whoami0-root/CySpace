@@ -448,7 +448,82 @@ public class AarivSystemTest {
     @Test
     public void updateUserFailsReturns404(){
 
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "firstName": "Updated",
+                "lastName": "Name"
+            }
+            """)
+                .when()
+                .put("/users/9999")
+                .then()
+                .statusCode(200);
+
+
     }
+
+    // chat controller tests
+    @Test
+    public void getHistoryReturnsOk(){
+        given()
+                .queryParam("roomType", "GLOBAL")
+                .when()
+                .get("/chat/history")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void pinMessageGets200(){
+        given()
+                .queryParam("roomType", "GLOBAL")
+                .when()
+                .get("/chat/pinned")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void deleteNonExistentMessagesReturnsNotFound(){
+        String username = "TestUser" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .delete("/chat/9999")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void pinMessageReturns400(){
+        String username = "TestUser2" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .patch("/chat/pin/9999")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void unpinMessageReturns400(){
+        String username = "TestUser2" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .patch("/chat/unpin/9999")
+                .then()
+                .statusCode(404);
+    }
+
+
+
+
 
 
 

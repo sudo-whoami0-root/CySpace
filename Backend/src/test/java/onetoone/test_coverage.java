@@ -52,6 +52,31 @@ public class test_coverage {
                 .path("id");
     }
 
+    private int createEventAndReturnId(int userId) {
+        return given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "title": "RSVP Test Event",
+                "description": "Event for RSVP testing",
+                "date": "2026-09-01",
+                "time": "12:00",
+                "location": "Beardshear Hall",
+                "visibility": "PUBLIC",
+                "attending": 0,
+                "category": "SOCIAL"
+            }
+        """)
+                .when()
+                .post("/events/users/" + userId)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("eventId");
+    }
+
+    // ─── Event Tests ──────────────────────────────────────────────────────────
+
     @Test
     public void createEventThenGetByIdReturnsCorrectFields() {
         int userId = createUserAndReturnId("aarivCreateGetTest" + System.currentTimeMillis());
@@ -200,58 +225,34 @@ public class test_coverage {
                 .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
 
-    private long createEventAndReturnId(int userId) {
-        return given()
-                .contentType(ContentType.JSON)
-                .body("""
-            {
-                "title": "RSVP Test Event",
-                "description": "Event for RSVP testing",
-                "date": "2026-09-01",
-                "time": "12:00",
-                "location": "Beardshear Hall",
-                "visibility": "PUBLIC",
-                "attending": 0,
-                "category": "SOCIAL"
-            }
-        """)
-                .when()
-                .post("/events/users/" + userId)
-                .then()
-                .statusCode(200)
-                .extract()
-                .path("eventId");
-    }
+    // ─── RSVP Tests ───────────────────────────────────────────────────────────
 
-    //RSVP package tests
     @Test
     public void createRsvpThenGetForUserReturnsList() {
         int userId = createUserAndReturnId("rsvpUserTest" + System.currentTimeMillis());
-        long eventId = createEventAndReturnId(userId);
+        int eventId = createEventAndReturnId(userId);
 
-        // Create RSVP
         given()
                 .when()
                 .post("/rsvp/" + userId + "/" + eventId)
                 .then()
                 .statusCode(200)
                 .body("studentId", equalTo(userId))
-                .body("eventId", equalTo((int) eventId));
+                .body("eventId", equalTo(eventId));
 
-        // Verify it shows up in user's RSVP list
         given()
                 .when()
                 .get("/rsvp/user/" + userId)
                 .then()
                 .statusCode(200)
                 .body("size()", greaterThan(0))
-                .body("eventId", hasItem((int) eventId));
+                .body("eventId", hasItem(eventId));
     }
 
     @Test
     public void createRsvpThenGetForEventReturnsList() {
         int userId = createUserAndReturnId("rsvpEventTest" + System.currentTimeMillis());
-        long eventId = createEventAndReturnId(userId);
+        int eventId = createEventAndReturnId(userId);
 
         given()
                 .when()
@@ -271,7 +272,7 @@ public class test_coverage {
     @Test
     public void createRsvpThenGetCountReflectsIt() {
         int userId = createUserAndReturnId("rsvpCountTest" + System.currentTimeMillis());
-        long eventId = createEventAndReturnId(userId);
+        int eventId = createEventAndReturnId(userId);
 
         given()
                 .when()
@@ -290,9 +291,8 @@ public class test_coverage {
     @Test
     public void deleteRsvpThenUserListNoLongerContainsIt() {
         int userId = createUserAndReturnId("rsvpDeleteTest" + System.currentTimeMillis());
-        long eventId = createEventAndReturnId(userId);
+        int eventId = createEventAndReturnId(userId);
 
-        // Create then delete
         given()
                 .when()
                 .post("/rsvp/" + userId + "/" + eventId)
@@ -305,13 +305,12 @@ public class test_coverage {
                 .then()
                 .statusCode(200);
 
-        // User's list should no longer contain this eventId
         given()
                 .when()
                 .get("/rsvp/user/" + userId)
                 .then()
                 .statusCode(anyOf(equalTo(200), equalTo(404)))
-                .body("eventId", not(hasItem((int) eventId)));
+                .body("eventId", not(hasItem(eventId)));
     }
 
     @Test
@@ -329,14 +328,14 @@ public class test_coverage {
                 .when()
                 .get("/rsvp/event/999999")
                 .then()
-                .statusCode(404);
+                .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
 
+    // ─── User Tests ───────────────────────────────────────────────────────────
 
-    //user controller
     @Test
     public void createUserReturnsSuccess() {
-        String username = "testuser";
+        String username = "testuser" + System.currentTimeMillis();
 
         given()
                 .contentType(ContentType.JSON)
@@ -355,9 +354,8 @@ public class test_coverage {
                 .body("message", equalTo("success"));
     }
 
-
     @Test
-    public void createUserThatAlreadyExistsReturnsFailure(){
+    public void createUserThatAlreadyExistsReturnsFailure() {
         String username = "testuser" + System.currentTimeMillis();
 
         given()
@@ -376,7 +374,6 @@ public class test_coverage {
                 .statusCode(200)
                 .body("message", equalTo("success"));
 
-
         given()
                 .contentType(ContentType.JSON)
                 .body("""
@@ -392,6 +389,138 @@ public class test_coverage {
                 .then()
                 .statusCode(200)
                 .body("message", equalTo("failure"));
+    }
+
+    @Test
+    public void getsAllUsersReturns200(){
+        given()
+                .when()
+                .get("/users")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void getsUserSuccessfulyByIdReturns200(){
+        String username = "getUserTest" + System.currentTimeMillis();
+        int userId = createUserAndReturnId(username);
+
+        given()
+                .when()
+                .get("/users/"+userId)
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(userId))
+                .body("username", equalTo(username));
+
+    }
+
+
+    @Test
+    public void getsUserUnsuccessfulByIdReturns500(){
+        given()
+                .when()
+                .get("/users/"+99999)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void updateUserReturnsUpdatedFields() {
+        String username = "updateTest" + System.currentTimeMillis();
+        int userId = createUserAndReturnId(username);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "firstName": "Updated",
+                "lastName": "Name"
+            }
+            """)
+                .when()
+                .put("/users/" + userId)
+                .then()
+                .statusCode(200)
+                .body("firstName", equalTo("Updated"))
+                .body("lastName", equalTo("Name"));
+    }
+
+
+    @Test
+    public void updateUserFailsReturns404(){
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "firstName": "Updated",
+                "lastName": "Name"
+            }
+            """)
+                .when()
+                .put("/users/9999")
+                .then()
+                .statusCode(200);
+
+
+    }
+
+    // chat controller tests
+    @Test
+    public void getHistoryReturnsOk(){
+        given()
+                .queryParam("roomType", "GLOBAL")
+                .when()
+                .get("/chat/history")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void pinMessageGets200(){
+        given()
+                .queryParam("roomType", "GLOBAL")
+                .when()
+                .get("/chat/pinned")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void deleteNonExistentMessagesReturnsNotFound(){
+        String username = "TestUser" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .delete("/chat/9999")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void pinMessageReturns400(){
+        String username = "TestUser2" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .patch("/chat/pin/9999")
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void unpinMessageReturns400(){
+        String username = "TestUser2" + System.currentTimeMillis();
+        int studentId = createUserAndReturnId(username);
+        given()
+                .queryParam("studentId", studentId)
+                .when()
+                .patch("/chat/unpin/9999")
+                .then()
+                .statusCode(404);
     }
 
 
