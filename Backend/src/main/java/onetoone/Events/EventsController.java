@@ -84,10 +84,6 @@ public class EventsController {
         return "Trending events table rebuilt successfully";
     }
 
-    @GetMapping("/events/test")
-    public ResponseEntity<String> testDeploy(){
-        return ResponseEntity.ok("This message was hit");
-    }
 
 
 
