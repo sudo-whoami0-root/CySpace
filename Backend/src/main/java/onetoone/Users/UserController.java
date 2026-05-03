@@ -49,8 +49,12 @@ public class UserController {
     }
 
     @GetMapping(path = "/users/{id}")
-    User getUserById(@PathVariable int id) {
-        return userRepository.findById(id);
+    ResponseEntity<User> getUserById(@PathVariable int id) {
+        User user = userRepository.findById(id);
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(user);
     }
 
     @PostMapping(path = "/users")
@@ -107,7 +111,7 @@ public class UserController {
                 .orElse(ResponseEntity.<User>notFound().build());
     }
 
-    //Deletes a users account by username and password
+    //Deletes a users account by username and password - warren
     @Transactional
     @DeleteMapping("/users")
     public ResponseEntity<Void> deleteUser(@RequestParam String username, @RequestParam String password){

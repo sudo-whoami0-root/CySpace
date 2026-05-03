@@ -1,13 +1,13 @@
 package onetoone;
 
+
+import org.springframework.boot.test.context.SpringBootTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.parsing.Parser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
@@ -49,6 +49,31 @@ public class AarivSystemTest {
                 .extract()
                 .path("id");
     }
+
+    private int createEventAndReturnId(int userId) {
+        return given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "title": "RSVP Test Event",
+                "description": "Event for RSVP testing",
+                "date": "2026-09-01",
+                "time": "12:00",
+                "location": "Beardshear Hall",
+                "visibility": "PUBLIC",
+                "attending": 0,
+                "category": "SOCIAL"
+            }
+        """)
+                .when()
+                .post("/events/users/" + userId)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("eventId");
+    }
+
+    // ─── Event Tests ──────────────────────────────────────────────────────────
 
     @Test
     public void createEventThenGetByIdReturnsCorrectFields() {
@@ -197,4 +222,235 @@ public class AarivSystemTest {
                 .then()
                 .statusCode(anyOf(equalTo(404), equalTo(200)));
     }
+
+    // ─── RSVP Tests ───────────────────────────────────────────────────────────
+
+    @Test
+    public void createRsvpThenGetForUserReturnsList() {
+        int userId = createUserAndReturnId("rsvpUserTest" + System.currentTimeMillis());
+        int eventId = createEventAndReturnId(userId);
+
+        given()
+                .when()
+                .post("/rsvp/" + userId + "/" + eventId)
+                .then()
+                .statusCode(200)
+                .body("studentId", equalTo(userId))
+                .body("eventId", equalTo(eventId));
+
+        given()
+                .when()
+                .get("/rsvp/user/" + userId)
+                .then()
+                .statusCode(200)
+                .body("size()", greaterThan(0))
+                .body("eventId", hasItem(eventId));
+    }
+
+    @Test
+    public void createRsvpThenGetForEventReturnsList() {
+        int userId = createUserAndReturnId("rsvpEventTest" + System.currentTimeMillis());
+        int eventId = createEventAndReturnId(userId);
+
+        given()
+                .when()
+                .post("/rsvp/" + userId + "/" + eventId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .when()
+                .get("/rsvp/event/" + eventId)
+                .then()
+                .statusCode(200)
+                .body("size()", greaterThan(0))
+                .body("studentId", hasItem(userId));
+    }
+
+    @Test
+    public void createRsvpThenGetCountReflectsIt() {
+        int userId = createUserAndReturnId("rsvpCountTest" + System.currentTimeMillis());
+        int eventId = createEventAndReturnId(userId);
+
+        given()
+                .when()
+                .post("/rsvp/" + userId + "/" + eventId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .when()
+                .get("/rsvp/event/" + eventId + "/count")
+                .then()
+                .statusCode(200)
+                .body(greaterThanOrEqualTo("1"));
+    }
+
+    @Test
+    public void deleteRsvpThenUserListNoLongerContainsIt() {
+        int userId = createUserAndReturnId("rsvpDeleteTest" + System.currentTimeMillis());
+        int eventId = createEventAndReturnId(userId);
+
+        given()
+                .when()
+                .post("/rsvp/" + userId + "/" + eventId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .when()
+                .delete("/rsvp/" + userId + "/" + eventId)
+                .then()
+                .statusCode(200);
+
+        given()
+                .when()
+                .get("/rsvp/user/" + userId)
+                .then()
+                .statusCode(anyOf(equalTo(200), equalTo(404)))
+                .body("eventId", not(hasItem(eventId)));
+    }
+
+    @Test
+    public void createRsvpWithInvalidUserReturnsNotFound() {
+        given()
+                .when()
+                .post("/rsvp/999999/999999")
+                .then()
+                .statusCode(anyOf(equalTo(404), equalTo(400)));
+    }
+
+    @Test
+    public void getRsvpsForNonExistentEventReturnsNotFound() {
+        given()
+                .when()
+                .get("/rsvp/event/999999")
+                .then()
+                .statusCode(anyOf(equalTo(404), equalTo(200)));
+    }
+
+    // ─── User Tests ───────────────────────────────────────────────────────────
+
+    @Test
+    public void createUserReturnsSuccess() {
+        String username = "testuser" + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("success"));
+    }
+
+    @Test
+    public void createUserThatAlreadyExistsReturnsFailure() {
+        String username = "testuser" + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("success"));
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("failure"));
+    }
+
+    @Test
+    public void getsAllUsersReturns200(){
+        given()
+                .when()
+                .get("/users")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void getsUserSuccessfulyByIdReturns200(){
+        String username = "getUserTest" + System.currentTimeMillis();
+        int userId = createUserAndReturnId(username);
+
+        given()
+                .when()
+                .get("/users/"+userId)
+                .then()
+                .statusCode(200)
+                .body("id", equalTo(userId))
+                .body("username", equalTo(username));
+
+        }
+
+
+    @Test
+    public void getsUserUnsuccessfulByIdReturns500(){
+        given()
+                .when()
+                .get("/users/"+99999)
+                .then()
+                .statusCode(404);
+    }
+
+    @Test
+    public void updateUserReturnsUpdatedFields() {
+        String username = "updateTest" + System.currentTimeMillis();
+        int userId = createUserAndReturnId(username);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "firstName": "Updated",
+                "lastName": "Name"
+            }
+            """)
+                .when()
+                .put("/users/" + userId)
+                .then()
+                .statusCode(200)
+                .body("firstName", equalTo("Updated"))
+                .body("lastName", equalTo("Name"));
+    }
+
+
+    @Test
+    public void updateUserFailsReturns404(){
+
+    }
+
+
+
+
 }

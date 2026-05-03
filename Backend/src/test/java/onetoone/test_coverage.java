@@ -225,7 +225,7 @@ public class test_coverage {
 
     //RSVP package tests
     @Test
-    public int createRsvpThenGetForUserReturnsList() {
+    public void createRsvpThenGetForUserReturnsList() {
         int userId = createUserAndReturnId("rsvpUserTest" + System.currentTimeMillis());
         long eventId = createEventAndReturnId(userId);
 
@@ -333,10 +333,70 @@ public class test_coverage {
     }
 
 
+    //user controller
+    @Test
+    public void createUserReturnsSuccess() {
+        String username = "testuser";
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("success"));
+    }
+
+
+    @Test
+    public void createUserThatAlreadyExistsReturnsFailure(){
+        String username = "testuser" + System.currentTimeMillis();
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("success"));
+
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+            {
+                "name": "Test User",
+                "username": "%s",
+                "email": "%s@iastate.edu",
+                "password": "password123"
+            }
+            """.formatted(username, username))
+                .when()
+                .post("/users")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("failure"));
+    }
 
 
 
+//warrens tests
 
 
-    //Warrens Tests
 }
