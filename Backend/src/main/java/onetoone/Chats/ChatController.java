@@ -1,23 +1,30 @@
 package onetoone.Chats;
 
 
+import org.springframework.core.io.Resource;
 import onetoone.Users.User;
 import onetoone.Users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.*;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
 
 
 @RestController
@@ -31,6 +38,9 @@ public class ChatController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Value("${upload.dir:uploads}")
+    private String uploadDir;
 
     @MessageMapping("/chat.send")
     public void sendMessage(chatMessage mess){
@@ -51,6 +61,37 @@ public class ChatController {
 
         messagingTemplate.convertAndSend(path, mess);
     }
+
+    @PostMapping("/chat/upload")
+    public ResponseEntity<Map<String,String>> uploadImage(@RequestParam("file") MultipartFile file) throws IOException {
+        File dir = new File(uploadDir);
+        if(!dir.exists()) dir.mkdirs();
+
+        String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
+        Path filePath = Paths.get(uploadDir, filename);
+        Files.copy(file.getInputStream(), filePath);
+
+        String url = "/chat/uploads/" + filename;
+        return ResponseEntity.ok(Map.of("url", url));
+    }
+
+
+    @GetMapping("/chat/uploads/{filename}")
+    public ResponseEntity<Resource> serveFile(@PathVariable String filename) throws IOException{
+        Path filePath = Paths.get(uploadDir, filename);
+        Resource resource = new UrlResource(filePath.toUri());
+
+        if(!resource.exists()) return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, Files.probeContentType(filePath))
+                .body(resource);
+    }
+
+
+
+
+
 
     @DeleteMapping("/chat/{chatId}")
     public ResponseEntity<Void> deleteMessage(@PathVariable Long chatId, @RequestParam int studentId){
