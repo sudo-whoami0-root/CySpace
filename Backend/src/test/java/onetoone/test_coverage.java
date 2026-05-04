@@ -522,6 +522,47 @@ public class test_coverage {
     }
 
 
+    @Test
+    public void uploadImageReturnsUrl() {
+        given()
+                .multiPart("file", "test.png", "fake image bytes".getBytes(), "image/png")
+                .when()
+                .post("/chat/upload")
+                .then()
+                .statusCode(200)
+                .body("url", containsString("/chat/uploads/"))
+                .body("url", containsString("test.png"));
+    }
+
+    @Test
+    public void serveUploadedFileReturnsOk() {
+        String url =
+                given()
+                        .multiPart("file", "test.png", "fake image bytes".getBytes(), "image/png")
+                        .when()
+                        .post("/chat/upload")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .path("url");
+
+        given()
+                .when()
+                .get(url)
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void serveNonExistentFileReturnsNotFound() {
+        given()
+                .when()
+                .get("/chat/uploads/nonexistent.png")
+                .then()
+                .statusCode(404);
+    }
+
+
 
     // AI tests -----------------------------------------------------------------------------------------------
 
