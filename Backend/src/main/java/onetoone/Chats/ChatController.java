@@ -126,7 +126,7 @@ public class ChatController {
 
         if(currUser == null){return ResponseEntity.notFound().build();}
 
-        if(cm.getSender() == null || !cm.getSender().getUsername().equals(currUser.getUsername())){return ResponseEntity.status(403).build();}
+
 
         cm.setPinned(true);
         chatMessageRepository.save(cm);
@@ -143,10 +143,6 @@ public class ChatController {
         }
 
         if(currUser == null){return ResponseEntity.notFound().build();}
-
-        if(cm.getSender() == null || !cm.getSender().getUsername().equals(currUser.getUsername())){
-            return ResponseEntity.status(403).build();
-        }
 
         cm.setPinned(false);
         chatMessageRepository.save(cm);
