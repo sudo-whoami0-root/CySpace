@@ -570,7 +570,6 @@ public class test_coverage {
     public void aiChatReturnsResponse() {
         int userId = createUserAndReturnId("chatAITest" + System.currentTimeMillis());
 
-        // 200 = Gemini responded; 500 = API key not configured or external service unavailable
         given()
                 .contentType(ContentType.JSON)
                 .body("""
