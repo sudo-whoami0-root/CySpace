@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F0E8D0">
+
+    <!-- Top bar (red) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:background="#C8102E"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <ImageButton
+            android:id="@+id/cyborgBackButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/hamburger_button_bg"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            android:contentDescription="Back"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CYBORG"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold|italic"
+                android:textSize="24sp"
+                android:letterSpacing="-0.05"
+                android:textAllCaps="true"
+                android:rotation="-1"
+                android:shadowColor="#7a0c1e"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="0.1" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ASK ANYTHING"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="#000000"
+                android:background="#F1BE48"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp" />
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Message area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/cyborgRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp" />
+
+        <TextView
+            android:id="@+id/cyborgEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Hi! I'm CyBorg. Ask me anything about ISU events, clubs, or campus life."
+            android:textColor="@color/gray_400"
+            android:textSize="14sp"
+            android:textStyle="bold|italic"
+            android:gravity="center"
+            android:maxWidth="280dp"
+            android:padding="20dp" />
+
+        <TextView
+            android:id="@+id/cyborgThinking"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_message_other"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:text="CyBorg is thinking..."
+            android:textColor="#7a0c1e"
+            android:textSize="12sp"
+            android:textStyle="bold|italic"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Input bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:elevation="4dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp"
+        android:rotation="-0.3">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chat_input"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="2dp">
+
+            <EditText
+                android:id="@+id/cyborgInput"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="ask CyBorg something..."
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLines="4"
+                android:paddingVertical="10dp"
+                android:textColor="#7a0c1e"
+                android:textColorHint="#997a0c1e"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/cyborgSendButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_send_btn"
+                android:src="@drawable/ic_send_plane"
+                android:scaleType="center"
+                android:contentDescription="Send" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
