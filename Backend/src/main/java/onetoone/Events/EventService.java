@@ -160,6 +160,7 @@ public class EventService {
     }
 
     // add users to the attending list
+    @Transactional
     public String addAttendees(long eventId, int userId) {
         Events event = eventsRepository.findByEventId(eventId);
         if (event == null) {
@@ -184,6 +185,7 @@ public class EventService {
     }
 
     //removes attendee
+    @Transactional
     public String removeAttendee(long eventId, int userId) {
         Events event = eventsRepository.findByEventId(eventId);
         if (event == null) {
