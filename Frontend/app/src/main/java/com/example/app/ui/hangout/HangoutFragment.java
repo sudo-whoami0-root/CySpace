@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -17,6 +18,8 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -25,6 +28,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
+import com.example.app.chat.ChatImageUploader;
+import com.example.app.chat.EventInvitePayload;
 import com.example.app.chat.MockChatData;
 import com.android.volley.toolbox.Volley;
 import com.example.app.R;
@@ -32,6 +37,7 @@ import com.example.app.chat.ChatMessage;
 import com.example.app.chat.ChatMessageDTO;
 import com.example.app.chat.ChatScope;
 import com.example.app.chat.SubChannel;
+import com.example.app.ui.events.EventsRsvpDialogFragment;
 import com.example.app.ui.hangout.ClubChatPickerDialogFragment;
 import com.example.app.ui.hangout.EventChatPickerDialogFragment;
 import com.example.app.chat.WebSocketManager;
@@ -99,6 +105,9 @@ public class HangoutFragment extends Fragment {
     private String currentUsername = "";
     private int currentUserId = 0;
 
+    private final ActivityResultLauncher<String> imagePicker =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), this::onImagePicked);
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -119,6 +128,7 @@ public class HangoutFragment extends Fragment {
         binding.chatRecyclerView.setLayoutManager(lm);
         chatAdapter = new ChatAdapter(requireContext(), messageList);
         chatAdapter.setOnMessageLongClickListener(this::promptPinToggle);
+        chatAdapter.setOnInviteClickListener(this::onInviteCardTapped);
         binding.chatRecyclerView.setAdapter(chatAdapter);
 
         // Scope tabs
@@ -128,6 +138,9 @@ public class HangoutFragment extends Fragment {
 
         // Send
         binding.sendButton.setOnClickListener(v -> sendMessage());
+
+        // Paperclip — opens floating attach menu (invite / image) just above the icon
+        binding.attachButton.setOnClickListener(this::showAttachMenu);
 
         // New messages button
         binding.newMessagesButton.setOnClickListener(v -> {
@@ -584,6 +597,162 @@ public class HangoutFragment extends Fragment {
                 },
                 error -> Toast.makeText(requireContext(),
                         "Couldn't load pinned messages", Toast.LENGTH_SHORT).show());
+    }
+
+    // ── Attach menu (paperclip → invite / image) ──────────────────────────────
+
+    private void showAttachMenu(View anchor) {
+        if (currentScope != ChatScope.GLOBAL && currentScopeId == null) {
+            Toast.makeText(requireContext(), "Select a room first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (binding == null) return;
+
+        View popupView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.popup_attach_actions, binding.getRoot(), false);
+
+        PopupWindow popup = new PopupWindow(popupView,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        popup.setElevation(8f);
+
+        popupView.findViewById(R.id.pillInvite).setOnClickListener(v -> {
+            popup.dismiss();
+            showInvitePicker();
+        });
+        popupView.findViewById(R.id.pillImage).setOnClickListener(v -> {
+            popup.dismiss();
+            imagePicker.launch("image/*");
+        });
+
+        popupView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        int popupHeight = popupView.getMeasuredHeight();
+        int yOff = -(anchor.getHeight() + popupHeight + 8);
+        popup.showAsDropDown(anchor, 0, yOff);
+
+        popupView.setScaleX(0.6f);
+        popupView.setScaleY(0.6f);
+        popupView.setAlpha(0f);
+        popupView.animate()
+                .scaleX(1f).scaleY(1f).alpha(1f)
+                .setDuration(180)
+                .setInterpolator(new OvershootInterpolator(1.6f))
+                .start();
+    }
+
+    private void onImagePicked(@Nullable Uri uri) {
+        if (uri == null || binding == null) return;
+        Toast.makeText(requireContext(), "Uploading image...", Toast.LENGTH_SHORT).show();
+        ChatImageUploader.upload(requireContext(), uri, new ChatImageUploader.Callback() {
+            @Override
+            public void onSuccess(String absoluteUrl) {
+                if (binding == null) return;
+                if (!WebSocketManager.getInstance().isConnected()) {
+                    Toast.makeText(requireContext(), "Not connected — please wait", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String roomType = currentScope == ChatScope.EVENT ? "EVENT"
+                                : currentScope == ChatScope.CLUB  ? "ORG"
+                                : "GLOBAL";
+                ChatMessageDTO dto = new ChatMessageDTO(
+                        currentUserId, "[img]" + absoluteUrl, roomType, currentScopeId);
+                WebSocketManager.getInstance().send("/app/chat.send", gson.toJson(dto));
+            }
+
+            @Override
+            public void onError(String reason) {
+                if (binding == null) return;
+                Toast.makeText(requireContext(), "Upload failed: " + reason, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Fetches the user's RSVPs and presents an invite picker. */
+    private void showInvitePicker() {
+        if (currentUserId == 0) {
+            Toast.makeText(requireContext(), "Sign in to share invites", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String url = AppConfig.CHAT_BASE_URL + "/rsvp/user/" + currentUserId;
+        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,
+                response -> {
+                    List<Event> attending = new ArrayList<>();
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            org.json.JSONObject obj = response.getJSONObject(i);
+                            int eventId     = (int) obj.optLong("eventId", 0);
+                            String title    = obj.optString("eventName", "Event");
+                            String date     = obj.optString("eventDate", "");
+                            String time     = obj.optString("eventTime", "");
+                            String location = obj.optString("eventLocation", "");
+                            String desc     = obj.optString("eventDescription", "");
+                            attending.add(new Event(eventId, title, desc, date, time, location,
+                                    0, Event.Category.SOCIAL));
+                        } catch (Exception ignored) {}
+                    }
+                    presentInvitePicker(attending);
+                },
+                error -> presentInvitePicker(new ArrayList<>())
+        );
+        Volley.newRequestQueue(requireContext()).add(req);
+    }
+
+    private void presentInvitePicker(List<Event> events) {
+        if (getChildFragmentManager().findFragmentByTag("invite_picker") != null) return;
+        InviteEventPickerDialogFragment dialog = new InviteEventPickerDialogFragment();
+        dialog.setEvents(events);
+        dialog.setOnEventSelectedListener(this::sendEventInvite);
+        dialog.show(getChildFragmentManager(), "invite_picker");
+    }
+
+    private void sendEventInvite(Event event) {
+        if (!WebSocketManager.getInstance().isConnected()) {
+            Toast.makeText(requireContext(), "Not connected — please wait", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String roomType = currentScope == ChatScope.EVENT ? "EVENT"
+                        : currentScope == ChatScope.CLUB  ? "ORG"
+                        : "GLOBAL";
+        EventInvitePayload payload = new EventInvitePayload(
+                event.getEventId(),
+                event.getTitle(),
+                event.getDescription(),
+                event.getDate(),
+                event.getTime(),
+                event.getLocation(),
+                event.getCategory() != null ? event.getCategory().name() : "SOCIAL");
+        ChatMessageDTO dto = new ChatMessageDTO(
+                currentUserId, payload.encode(), roomType, currentScopeId);
+        WebSocketManager.getInstance().send("/app/chat.send", gson.toJson(dto));
+    }
+
+    /** Opens the existing lock-it-in dialog for an invite tapped in the chat list. */
+    private void onInviteCardTapped(EventInvitePayload payload) {
+        Event event;
+        try {
+            event = new Event(payload.id, payload.title, payload.description,
+                    payload.date, payload.time, payload.location,
+                    0, Event.Category.valueOf(payload.category));
+        } catch (IllegalArgumentException ex) {
+            event = new Event(payload.id, payload.title, payload.description,
+                    payload.date, payload.time, payload.location,
+                    0, Event.Category.SOCIAL);
+        }
+
+        EventsRsvpDialogFragment dialog = EventsRsvpDialogFragment.newInstance(event);
+        dialog.setOnRsvpConfirmedListener(confirmed -> {
+            if (currentUserId == 0 || confirmed.getEventId() <= 0) return;
+            APIHandler api = new APIHandler(requireContext());
+            api.rsvpToEvent(currentUserId, confirmed.getEventId(),
+                    response -> Toast.makeText(requireContext(),
+                            "Locked in!", Toast.LENGTH_SHORT).show(),
+                    error -> Toast.makeText(requireContext(),
+                            "RSVP failed", Toast.LENGTH_SHORT).show());
+        });
+        dialog.show(getChildFragmentManager(), "rsvp_from_chat");
     }
 
     @Override

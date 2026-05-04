@@ -15,7 +15,9 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.app.R;
+import com.example.app.chat.ChatImageLoader;
 import com.example.app.chat.ChatMessage;
+import com.example.app.chat.EventInvitePayload;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -29,8 +31,13 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         void onMessageLongClick(View anchor, ChatMessage message);
     }
 
+    public interface OnInviteClickListener {
+        void onInviteClick(EventInvitePayload payload);
+    }
+
     private static final int VIEW_TYPE_OWN   = 1;
     private static final int VIEW_TYPE_OTHER = 0;
+    private static final String IMG_PREFIX = "[img]";
 
     // Bubble tilt values (degrees) applied per message deterministically
     private static final float[] BUBBLE_TILTS = { 0.6f, -0.8f, 1.2f, -0.4f, 1.0f, -1.2f, 0.4f };
@@ -40,6 +47,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final List<ChatMessage> messageList;
     private final Context context;
     private OnMessageLongClickListener longClickListener;
+    private OnInviteClickListener inviteClickListener;
 
     public ChatAdapter(Context context, List<ChatMessage> messageList) {
         this.context = context;
@@ -48,6 +56,10 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public void setOnMessageLongClickListener(OnMessageLongClickListener listener) {
         this.longClickListener = listener;
+    }
+
+    public void setOnInviteClickListener(OnInviteClickListener listener) {
+        this.inviteClickListener = listener;
     }
 
     @Override
@@ -79,7 +91,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
         if (holder instanceof OwnViewHolder) {
             OwnViewHolder h = (OwnViewHolder) holder;
-            h.content.setText(msg.getContent());
+            bindContent(h.content, h.image, h.inviteCard, msg.getContent());
             h.timestamp.setText(time);
             h.bubbleContainer.setRotation(bubbleTilt);
             h.avatar.setRotation(-avatarTilt);
@@ -97,7 +109,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (displayName == null || displayName.isEmpty()) displayName = msg.getSenderUsername();
             h.senderName.setText(displayName);
             h.timestamp.setText(time);
-            h.content.setText(msg.getContent());
+            bindContent(h.content, h.image, h.inviteCard, msg.getContent());
 
             // Avatar variant: pick by username char-sum parity (red vs gold Cy)
             int avatarRes = pickAvatarRes(msg.getSenderUsername());
@@ -111,6 +123,56 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 return true;
             });
         }
+    }
+
+    /** Routes a message to the text view, image view, or invite card. */
+    private void bindContent(TextView text, ImageView image, View inviteCard, String content) {
+        if (content == null) content = "";
+
+        if (content.startsWith(EventInvitePayload.PREFIX)) {
+            EventInvitePayload payload = EventInvitePayload.decode(content);
+            if (payload != null) {
+                text.setVisibility(View.GONE);
+                image.setVisibility(View.GONE);
+                image.setImageBitmap(null);
+                image.setTag(null);
+                inviteCard.setVisibility(View.VISIBLE);
+                bindInviteCard(inviteCard, payload);
+                return;
+            }
+        }
+
+        if (content.startsWith(IMG_PREFIX)) {
+            String url = content.substring(IMG_PREFIX.length()).trim();
+            text.setVisibility(View.GONE);
+            inviteCard.setVisibility(View.GONE);
+            image.setVisibility(View.VISIBLE);
+            ChatImageLoader.load(url, image);
+            return;
+        }
+
+        text.setVisibility(View.VISIBLE);
+        text.setText(content);
+        image.setVisibility(View.GONE);
+        image.setImageBitmap(null);
+        image.setTag(null);
+        inviteCard.setVisibility(View.GONE);
+    }
+
+    private void bindInviteCard(View card, EventInvitePayload payload) {
+        TextView title    = card.findViewById(R.id.inviteEventTitle);
+        TextView date     = card.findViewById(R.id.inviteEventDate);
+        TextView time     = card.findViewById(R.id.inviteEventTime);
+        TextView location = card.findViewById(R.id.inviteEventLocation);
+
+        title.setText(payload.title);
+        date.setText(payload.date);
+        time.setText(payload.time);
+        location.setText(payload.location);
+
+        card.setOnClickListener(v -> {
+            if (inviteClickListener != null) inviteClickListener.onInviteClick(payload);
+        });
     }
 
     /** Adds reaction chips and a "+" button to the given row. */
@@ -189,33 +251,39 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     // ── ViewHolders ───────────────────────────────────────────────────────────
 
     static class OtherViewHolder extends RecyclerView.ViewHolder {
-        final ImageView avatar;
+        final ImageView avatar, image;
         final TextView senderName, content, timestamp;
         final LinearLayout bubbleContainer, reactionsRow;
+        final View inviteCard;
 
         OtherViewHolder(@NonNull View itemView) {
             super(itemView);
             avatar          = itemView.findViewById(R.id.msgAvatar);
+            image           = itemView.findViewById(R.id.msgImage);
             senderName      = itemView.findViewById(R.id.msgSender);
             content         = itemView.findViewById(R.id.msgContent);
             timestamp       = itemView.findViewById(R.id.msgTimestamp);
             bubbleContainer = itemView.findViewById(R.id.bubbleContainer);
             reactionsRow    = itemView.findViewById(R.id.reactionsRow);
+            inviteCard      = itemView.findViewById(R.id.msgInviteCard);
         }
     }
 
     static class OwnViewHolder extends RecyclerView.ViewHolder {
-        final ImageView avatar;
+        final ImageView avatar, image;
         final TextView content, timestamp;
         final LinearLayout bubbleContainer, reactionsRow;
+        final View inviteCard;
 
         OwnViewHolder(@NonNull View itemView) {
             super(itemView);
             avatar          = itemView.findViewById(R.id.msgAvatar);
+            image           = itemView.findViewById(R.id.msgImage);
             content         = itemView.findViewById(R.id.msgContent);
             timestamp       = itemView.findViewById(R.id.msgTimestamp);
             bubbleContainer = itemView.findViewById(R.id.bubbleContainer);
             reactionsRow    = itemView.findViewById(R.id.reactionsRow);
+            inviteCard      = itemView.findViewById(R.id.msgInviteCard);
         }
     }
 }
