@@ -200,6 +200,107 @@ public class ChristianSystemTest {
         sleep(2500); // /rsvp/user/{id} fetch + picker dialog
         onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
                 .check(doesNotExist());
+
+        // Close the picker dialog before tab-switching — while the picker is
+        // open it's the focused window, so onView(tabEvents) can't see the
+        // bottom nav underneath. Same gotcha as testHangoutEventsScopeTab*.
+        onView(withId(R.id.btnCloseAttending)).inRoot(isDialog()).perform(click());
+        sleep(500);
+
+        // DELETE — backend delete is fixed. Close the create→edit→rsvp→remove
+        // cycle by fully deleting the EDITED event from the Events fragment.
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        // Filter again — search resets on tab switch.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(editedTitle), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(editedTitle)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.btnDeleteEvent)).perform(click());
+        sleep(2000); // delete API + loadEventsFromBackend refresh
+        onView(eventCardWithTitle(editedTitle)).check(doesNotExist());
+    }
+
+    /**
+     * Focused CRUD-only flow for a single event, no Hangouts:
+     * create → read → edit → rsvp → remove rsvp → delete.
+     */
+    @Test
+    public void testEventCrudFlow() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title       = "CRUD Event - #" + suffix;
+        String description = "CRUD description";
+        String location    = "CRUD location";
+
+        // CREATE
+        onView(withId(R.id.btnCreateEvent)).perform(click());
+        sleep(500);
+        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
+        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
+        onView(withId(R.id.btnPostEvent)).perform(click());
+        sleep(500);
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000);
+
+        // READ — card is in the events list, dialog opens with correct title.
+        onView(eventCardWithTitle(title)).perform(scrollTo());
+        onView(eventCardWithTitle(title)).check(matches(isDisplayed()));
+        onView(eventCardWithTitle(title)).perform(click());
+        sleep(500);
+        onView(withId(R.id.dialogTitle)).check(matches(withText(title)));
+
+        // EDIT
+        String editedTitle       = "EDITED: " + title;
+        String editedDescription = "EDITED: " + description;
+        String editedLocation    = "EDITED: " + location;
+
+        onView(withId(R.id.btnEditEvent)).perform(click());
+        sleep(500);
+        onView(withId(R.id.inputTitle)).perform(replaceText(editedTitle), closeSoftKeyboard());
+        onView(withId(R.id.inputDescription)).perform(replaceText(editedDescription), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(replaceText(editedLocation), closeSoftKeyboard());
+        onView(withId(R.id.btnPostEvent)).perform(click());
+        sleep(2000);
+
+        onView(eventCardWithTitle(editedTitle)).perform(scrollTo());
+        onView(eventCardWithTitle(editedTitle)).check(matches(isDisplayed()));
+
+        // Filter so the EDITED card stays near the top and btnViewAttending /
+        // header buttons remain on-screen for the rest of the flow.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(editedTitle), closeSoftKeyboard());
+        sleep(500);
+
+        // RSVP — dialog auto-dismisses 2s after btnLockIn, just SKIP calendar.
+        onView(eventCardWithTitle(editedTitle)).perform(click());
+        sleep(500);
+        onView(withId(R.id.btnLockIn)).perform(click());
+        sleep(1000);
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000);
+
+        // REMOVE RSVP from attending list, verify gone from that dialog.
+        onView(withId(R.id.btnViewAttending)).perform(click());
+        sleep(1500);
+        onView(removeBtnFor(editedTitle)).perform(scrollTo(), click());
+        sleep(1500);
+        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+                .check(doesNotExist());
+        onView(withId(R.id.btnCloseAttending)).perform(click());
+        sleep(500);
+
+        // DELETE
+        onView(eventCardWithTitle(editedTitle)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.btnDeleteEvent)).perform(click());
+        sleep(2000); // delete API + loadEventsFromBackend refresh
+        onView(eventCardWithTitle(editedTitle)).check(doesNotExist());
     }
 
     private static Matcher<View> firstCardIn(final int parentId) {
