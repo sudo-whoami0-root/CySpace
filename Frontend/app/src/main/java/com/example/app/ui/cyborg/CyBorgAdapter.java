@@ -16,6 +16,8 @@ import com.example.app.R;
 
 import java.util.List;
 
+import io.noties.markwon.Markwon;
+
 public class CyBorgAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public static class Message {
@@ -35,10 +37,12 @@ public class CyBorgAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
     private final Context context;
     private final List<Message> messages;
+    private final Markwon markwon;
 
     public CyBorgAdapter(Context context, List<Message> messages) {
         this.context = context;
         this.messages = messages;
+        this.markwon = Markwon.create(context);
     }
 
     @Override
@@ -75,7 +79,7 @@ public class CyBorgAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             BotVH h = (BotVH) holder;
             h.senderName.setText("CyBorg");
             h.timestamp.setText("");
-            h.content.setText(msg.text);
+            markwon.setMarkdown(h.content, msg.text);
             h.avatar.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_cyborg));
             h.avatar.setRotation(avatarTilt);
             h.bubbleContainer.setRotation(bubbleTilt);
