@@ -42,7 +42,7 @@ public class User {
     private String lastName;
     private String username;
     private String email;
-
+    private String role = "USER";
     @JsonProperty(access=JsonProperty.Access.WRITE_ONLY)
     private String password;
 
@@ -152,4 +152,13 @@ public class User {
     public void setProfile(UserProfile profile) {
         this.profile = profile;
     }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
 }
+

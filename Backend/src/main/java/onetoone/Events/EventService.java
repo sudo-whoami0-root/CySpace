@@ -1,8 +1,12 @@
 package onetoone.Events;
 
 import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
+import onetoone.OrganizationMembers.OrganizationMemberRepository;
+import onetoone.OrganizationMembers.OrganizationRole;
+import onetoone.Organizations.Organization;
 import onetoone.Organizations.OrganizationRepository;
+import onetoone.Rsvp.RsvpRepository;
 import onetoone.Users.User;
 import onetoone.Users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +19,16 @@ import java.util.List;
 
 @Service
 public class EventService {
+
+    @Autowired
+    private OrganizationRepository organizationRepository;
+
+    @Autowired
+    private OrganizationMemberRepository organizationMemberRepository;
+
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
+
     @Autowired
     EventsRepository eventsRepository;
 
@@ -24,11 +38,10 @@ public class EventService {
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired
-    private OrganizationRepository organizationRepository;
+
 
     @Autowired
-    private SimpMessagingTemplate messagingTemplate;
+    private RsvpRepository rsvpRepository;
 
     @Autowired
     private EntityManager entityManager;
@@ -51,6 +64,28 @@ public class EventService {
         }
 
         ev.setCreator(creator);
+
+        if (ev.getOrganizationId() != null) {
+            Organization organization = organizationRepository.findById(ev.getOrganizationId()).orElse(null);
+
+            if (organization == null) {
+                return null;
+            }
+
+            boolean isAdmin = "ADMIN".equalsIgnoreCase(creator.getRole());
+
+            boolean canCreateForOrganization = organizationMemberRepository
+                    .findByOrganizationAndUser(organization, creator)
+                    .map(member ->
+                            member.getRole() == OrganizationRole.ORGANIZER ||
+                                    member.getRole() == OrganizationRole.STAFF
+                    )
+                    .orElse(false);
+
+            if (!isAdmin && !canCreateForOrganization) {
+                return null;
+            }
+        }
 
         if (ev.getCreatedAt() == null) {
             ev.setCreatedAt(LocalDateTime.now());
@@ -96,6 +131,7 @@ public class EventService {
         }
 
         trendingEventsRepository.deleteByEvent_EventId(id);
+        rsvpRepository.deleteByEvent_eventId(id);
         entityManager.createNativeQuery("DELETE FROM event_attendees WHERE event_id = ?1")
                 .setParameter(1, event.getEventId())
                 .executeUpdate();

@@ -1,0 +1,335 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > UserProfileService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">onetoone.Profiles</a>
+</div>
+
+<h1>Coverage Summary for Class: UserProfileService (onetoone.Profiles)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">UserProfileService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    11.1%
+  </span>
+  <span class="absValue">
+    (1/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/98)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.8%
+  </span>
+  <span class="absValue">
+    (1/120)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Profiles;
+&nbsp;
+&nbsp;import onetoone.Events.Events;
+&nbsp;import onetoone.Events.EventsRepository;
+&nbsp;import onetoone.Organizations.Organization;
+&nbsp;import onetoone.Users.User;
+&nbsp;import onetoone.Users.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.util.*;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class UserProfileService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserProfileRepository userProfileRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private EventsRepository eventsRepository;
+&nbsp;
+&nbsp;    public UserProfile createProfileIfMissing(int userId) {
+<b class="nc">&nbsp;        User user = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (user == null) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Optional&lt;UserProfile&gt; existing = userProfileRepository.findByUser_Id(userId);</b>
+<b class="nc">&nbsp;        if (existing.isPresent()) {</b>
+<b class="nc">&nbsp;            return existing.get();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        UserProfile profile = new UserProfile();</b>
+<b class="nc">&nbsp;        profile.setUser(user);</b>
+<b class="nc">&nbsp;        profile.setUsername(user.getUsername());</b>
+<b class="nc">&nbsp;        profile.setBio(&quot;&quot;);</b>
+<b class="nc">&nbsp;        profile.setProfilePictureUrl(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        return userProfileRepository.save(profile);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Map&lt;String, Object&gt;&gt; getAllProfiles(Integer viewerUserId) {
+<b class="nc">&nbsp;        List&lt;UserProfile&gt; profiles = userProfileRepository.findAll();</b>
+<b class="nc">&nbsp;        return profiles.stream()</b>
+<b class="nc">&nbsp;                .map(profile -&gt; buildProfileResponse(profile, viewerUserId))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Map&lt;String, Object&gt; getProfileByUserId(int userId, Integer viewerUserId) {
+<b class="nc">&nbsp;        UserProfile profile = userProfileRepository.findByUser_Id(userId).orElse(null);</b>
+<b class="nc">&nbsp;        if (profile == null) {</b>
+<b class="nc">&nbsp;            profile = createProfileIfMissing(userId);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (profile == null) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return buildProfileResponse(profile, viewerUserId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Map&lt;String, Object&gt; updateProfile(int userId, Map&lt;String, Object&gt; updates) {
+<b class="nc">&nbsp;        UserProfile profile = userProfileRepository.findByUser_Id(userId).orElse(null);</b>
+<b class="nc">&nbsp;        if (profile == null) {</b>
+<b class="nc">&nbsp;            profile = createProfileIfMissing(userId);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (profile == null) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = profile.getUser();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;username&quot;) &amp;&amp; updates.get(&quot;username&quot;) != null) {</b>
+<b class="nc">&nbsp;            String newUsername = updates.get(&quot;username&quot;).toString();</b>
+&nbsp;
+<b class="nc">&nbsp;            Optional&lt;UserProfile&gt; profileWithUsername = userProfileRepository.findByUsername(newUsername);</b>
+<b class="nc">&nbsp;            if (profileWithUsername.isPresent() &amp;&amp; profileWithUsername.get().getUser().getId() != userId) {</b>
+<b class="nc">&nbsp;                throw new RuntimeException(&quot;Username already in use&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            user.setUsername(newUsername);</b>
+<b class="nc">&nbsp;            profile.setUsername(newUsername);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;firstName&quot;) &amp;&amp; updates.get(&quot;firstName&quot;) != null) {</b>
+<b class="nc">&nbsp;            user.setFirstName(updates.get(&quot;firstName&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;lastName&quot;) &amp;&amp; updates.get(&quot;lastName&quot;) != null) {</b>
+<b class="nc">&nbsp;            user.setLastName(updates.get(&quot;lastName&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;email&quot;) &amp;&amp; updates.get(&quot;email&quot;) != null) {</b>
+<b class="nc">&nbsp;            user.setEmail(updates.get(&quot;email&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;bio&quot;)) {</b>
+<b class="nc">&nbsp;            Object bio = updates.get(&quot;bio&quot;);</b>
+<b class="nc">&nbsp;            profile.setBio(bio == null ? null : bio.toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;profilePictureUrl&quot;)) {</b>
+<b class="nc">&nbsp;            Object profilePictureUrl = updates.get(&quot;profilePictureUrl&quot;);</b>
+<b class="nc">&nbsp;            profile.setProfilePictureUrl(profilePictureUrl == null ? null : profilePictureUrl.toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;firstNameVisibility&quot;) &amp;&amp; updates.get(&quot;firstNameVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setFirstNameVisibility(ProfileVisibility.valueOf(updates.get(&quot;firstNameVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;lastNameVisibility&quot;) &amp;&amp; updates.get(&quot;lastNameVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setLastNameVisibility(ProfileVisibility.valueOf(updates.get(&quot;lastNameVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;usernameVisibility&quot;) &amp;&amp; updates.get(&quot;usernameVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setUsernameVisibility(ProfileVisibility.valueOf(updates.get(&quot;usernameVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;emailVisibility&quot;) &amp;&amp; updates.get(&quot;emailVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setEmailVisibility(ProfileVisibility.valueOf(updates.get(&quot;emailVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;bioVisibility&quot;) &amp;&amp; updates.get(&quot;bioVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setBioVisibility(ProfileVisibility.valueOf(updates.get(&quot;bioVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;organizationsVisibility&quot;) &amp;&amp; updates.get(&quot;organizationsVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setOrganizationsVisibility(ProfileVisibility.valueOf(updates.get(&quot;organizationsVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;createdEventsVisibility&quot;) &amp;&amp; updates.get(&quot;createdEventsVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setCreatedEventsVisibility(ProfileVisibility.valueOf(updates.get(&quot;createdEventsVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (updates.containsKey(&quot;profilePictureVisibility&quot;) &amp;&amp; updates.get(&quot;profilePictureVisibility&quot;) != null) {</b>
+<b class="nc">&nbsp;            profile.setProfilePictureVisibility(ProfileVisibility.valueOf(updates.get(&quot;profilePictureVisibility&quot;).toString().toUpperCase()));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        userRepository.save(user);</b>
+<b class="nc">&nbsp;        userProfileRepository.save(profile);</b>
+&nbsp;
+<b class="nc">&nbsp;        return buildProfileResponse(profile, userId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean canView(ProfileVisibility visibility, boolean isOwner) {
+<b class="nc">&nbsp;        return isOwner || visibility == ProfileVisibility.PUBLIC;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private Map&lt;String, Object&gt; buildProfileResponse(UserProfile profile, Integer viewerUserId) {
+<b class="nc">&nbsp;        User user = profile.getUser();</b>
+<b class="nc">&nbsp;        boolean isOwner = viewerUserId != null &amp;&amp; viewerUserId == user.getId();</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        response.put(&quot;userId&quot;, user.getId());</b>
+<b class="nc">&nbsp;        response.put(&quot;profileId&quot;, profile.getId());</b>
+&nbsp;
+<b class="nc">&nbsp;        response.put(&quot;firstName&quot;, canView(profile.getFirstNameVisibility(), isOwner) ? user.getFirstName() : null);</b>
+<b class="nc">&nbsp;        response.put(&quot;lastName&quot;, canView(profile.getLastNameVisibility(), isOwner) ? user.getLastName() : null);</b>
+<b class="nc">&nbsp;        response.put(&quot;username&quot;, canView(profile.getUsernameVisibility(), isOwner) ? profile.getUsername() : null);</b>
+<b class="nc">&nbsp;        response.put(&quot;email&quot;, canView(profile.getEmailVisibility(), isOwner) ? user.getEmail() : null);</b>
+<b class="nc">&nbsp;        response.put(&quot;bio&quot;, canView(profile.getBioVisibility(), isOwner) ? profile.getBio() : null);</b>
+<b class="nc">&nbsp;        response.put(&quot;profilePictureUrl&quot;, canView(profile.getProfilePictureVisibility(), isOwner) ? profile.getProfilePictureUrl() : null);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (canView(profile.getOrganizationsVisibility(), isOwner)) {</b>
+<b class="nc">&nbsp;            Set&lt;Organization&gt; organizations = user.getOrganizations();</b>
+<b class="nc">&nbsp;            List&lt;Map&lt;String, Object&gt;&gt; organizationList = organizations.stream().map(org -&gt; {</b>
+<b class="nc">&nbsp;                Map&lt;String, Object&gt; orgData = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;                orgData.put(&quot;id&quot;, org.getId());</b>
+<b class="nc">&nbsp;                orgData.put(&quot;name&quot;, org.getName());</b>
+<b class="nc">&nbsp;                orgData.put(&quot;description&quot;, org.getDescription());</b>
+<b class="nc">&nbsp;                return orgData;</b>
+<b class="nc">&nbsp;            }).collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;organizations&quot;, organizationList);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            response.put(&quot;organizations&quot;, null);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (canView(profile.getCreatedEventsVisibility(), isOwner)) {</b>
+<b class="nc">&nbsp;            List&lt;Events&gt; createdEvents = eventsRepository.findByCreator(user);</b>
+<b class="nc">&nbsp;            List&lt;Map&lt;String, Object&gt;&gt; eventList = createdEvents.stream().map(event -&gt; {</b>
+<b class="nc">&nbsp;                Map&lt;String, Object&gt; eventData = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;                eventData.put(&quot;eventId&quot;, event.getEventId());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;title&quot;, event.getTitle());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;description&quot;, event.getDescription());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;date&quot;, event.getDate());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;time&quot;, event.getTime());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;location&quot;, event.getLocation());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;creator&quot;, event.getCreator() != null ? event.getCreator().getUsername() : null);</b>
+<b class="nc">&nbsp;                eventData.put(&quot;attending&quot;, event.getAttending());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;category&quot;, event.getCategory());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;organizationId&quot;, event.getOrganizationId());</b>
+<b class="nc">&nbsp;                eventData.put(&quot;createdAt&quot;, event.getCreatedAt());</b>
+<b class="nc">&nbsp;                return eventData;</b>
+<b class="nc">&nbsp;            }).collect(Collectors.toList());</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;createdEvents&quot;, eventList);</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            response.put(&quot;createdEvents&quot;, null);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; visibility = new LinkedHashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        visibility.put(&quot;firstNameVisibility&quot;, profile.getFirstNameVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;lastNameVisibility&quot;, profile.getLastNameVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;usernameVisibility&quot;, profile.getUsernameVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;emailVisibility&quot;, profile.getEmailVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;bioVisibility&quot;, profile.getBioVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;organizationsVisibility&quot;, profile.getOrganizationsVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;createdEventsVisibility&quot;, profile.getCreatedEventsVisibility());</b>
+<b class="nc">&nbsp;        visibility.put(&quot;profilePictureVisibility&quot;, profile.getProfilePictureVisibility());</b>
+&nbsp;
+<b class="nc">&nbsp;        response.put(&quot;visibility&quot;, visibility);</b>
+&nbsp;
+<b class="nc">&nbsp;        return response;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-01 15:48</div>
+</div>
+</body>
+</html>
