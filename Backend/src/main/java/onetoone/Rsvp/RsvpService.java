@@ -56,6 +56,7 @@ public class RsvpService{
     @Transactional
     public boolean deleteRsvp(int studentId, Long eventId){
         Rsvp rsvp = rsvpRepository.findByUser_studentIdAndEvent_eventId(studentId, eventId).orElse(null);
+
         if(rsvp == null){
             return false;
         }
