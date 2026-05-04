@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import jakarta.transaction.Transactional;
 import onetoone.Organizations.Organization;
+import onetoone.Rsvp.Rsvp;
+import onetoone.Rsvp.RsvpRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,6 +41,9 @@ public class UserController {
 
     @Autowired
     UserProfileRepository userProfileRepository;
+
+    @Autowired
+    RsvpRepository rsvpRepository;
 
     private String success = "{\"message\":\"success\"}";
     private String failure = "{\"message\":\"failure\"}";
@@ -81,18 +86,24 @@ public class UserController {
 
     //roundtrip1 update account - aariv patel
     @PutMapping("/users/{id}")
-    User updateUser(@PathVariable int id, @RequestBody User req){
+    ResponseEntity<User> updateUser(@PathVariable int id, @RequestBody User req){
         User user = userRepository.findById(id);
         if(user == null){
-            return null;
+            return ResponseEntity.notFound().build();
         }
         if(req.getFirstName() != null) user.setFirstName(req.getFirstName());
         if(req.getLastName() != null) user.setLastName(req.getLastName());
-        if(req.getUsername() != null) user.setUsername(req.getUsername());
+        if(req.getUsername() != null) {
+            user.setUsername(req.getUsername());
+            userProfileRepository.findByUser_Id(id).ifPresent(profile -> {
+                profile.setUsername(req.getUsername());
+                userProfileRepository.save(profile);
+            });
+        }
         if(req.getEmail() != null) user.setEmail(req.getEmail());
         if(req.getPassword() != null) user.setPassword(req.getPassword());
         userRepository.save(user);
-        return userRepository.findById(id);
+        return ResponseEntity.ok(userRepository.findById(id));
     }
 
     //Helper method to search for a user by email and password
@@ -138,6 +149,12 @@ public class UserController {
         entityManager.createNativeQuery("UPDATE chat_messages SET student_id = NULL WHERE student_id = ?1")
                 .setParameter(1, user.getId())
                 .executeUpdate();
+
+
+        List<Rsvp> rsvp = rsvpRepository.findByUser_studentId(user.getId());
+        rsvpRepository.deleteAll(rsvp);
+
+
 
         userRepository.delete(user);
 

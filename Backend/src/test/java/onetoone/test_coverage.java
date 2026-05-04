@@ -222,7 +222,7 @@ public class test_coverage {
                 .when()
                 .get("/events/" + eventId)
                 .then()
-                .statusCode(anyOf(equalTo(404), equalTo(200)));
+                .statusCode(404);
     }
 
     // ─── RSVP Tests ───────────────────────────────────────────────────────────----------------------------------------------------------------
@@ -323,12 +323,13 @@ public class test_coverage {
     }
 
     @Test
-    public void getRsvpsForNonExistentEventReturnsNotFound() {
+    public void getRsvpsForNonExistentEventReturnsEmptyList() {
         given()
                 .when()
                 .get("/rsvp/event/999999")
                 .then()
-                .statusCode(anyOf(equalTo(404), equalTo(200)));
+                .statusCode(200)
+                .body("size()", equalTo(0));
     }
 
     // ─── User Tests ───────────────────────────────────────────────────────────-------------------------------------------------------------------
@@ -417,7 +418,7 @@ public class test_coverage {
 
 
     @Test
-    public void getsUserUnsuccessfulByIdReturns500(){
+    public void getsUserUnsuccessfulByIdReturns404(){
         given()
                 .when()
                 .get("/users/"+99999)
@@ -449,7 +450,6 @@ public class test_coverage {
 
     @Test
     public void updateUserFailsReturns404(){
-
         given()
                 .contentType(ContentType.JSON)
                 .body("""
@@ -461,9 +461,7 @@ public class test_coverage {
                 .when()
                 .put("/users/9999")
                 .then()
-                .statusCode(200);
-
-
+                .statusCode(404);
     }
 
     // chat controller tests ------------------------------------------------------------------------------------------------------------
@@ -524,8 +522,67 @@ public class test_coverage {
     }
 
 
+    @Test
+    public void uploadImageReturnsUrl() {
+        given()
+                .multiPart("file", "test.png", "fake image bytes".getBytes(), "image/png")
+                .when()
+                .post("/chat/upload")
+                .then()
+                .statusCode(200)
+                .body("url", containsString("/chat/uploads/"))
+                .body("url", containsString("test.png"));
+    }
+
+    @Test
+    public void serveUploadedFileReturnsOk() {
+        String url =
+                given()
+                        .multiPart("file", "test.png", "fake image bytes".getBytes(), "image/png")
+                        .when()
+                        .post("/chat/upload")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .path("url");
+
+        given()
+                .when()
+                .get(url)
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void serveNonExistentFileReturnsNotFound() {
+        given()
+                .when()
+                .get("/chat/uploads/nonexistent.png")
+                .then()
+                .statusCode(404);
+    }
 
 
+
+    // AI tests -----------------------------------------------------------------------------------------------
+
+    @Test
+    public void aiChatReturnsResponse() {
+        int userId = createUserAndReturnId("chatAITest" + System.currentTimeMillis());
+
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "message": "Hello",
+                    "studentId": "%d"
+                }
+                """.formatted(userId))
+                .when()
+                .post("/api/ai/chat")
+                .then()
+                .statusCode(anyOf(equalTo(200), equalTo(500)));
+    }
 
 //warrens tests
 
