@@ -222,7 +222,7 @@ public class test_coverage {
                 .when()
                 .get("/events/" + eventId)
                 .then()
-                .statusCode(anyOf(equalTo(404), equalTo(200)));
+                .statusCode(404);
     }
 
     // ─── RSVP Tests ───────────────────────────────────────────────────────────----------------------------------------------------------------
@@ -323,12 +323,13 @@ public class test_coverage {
     }
 
     @Test
-    public void getRsvpsForNonExistentEventReturnsNotFound() {
+    public void getRsvpsForNonExistentEventReturnsEmptyList() {
         given()
                 .when()
                 .get("/rsvp/event/999999")
                 .then()
-                .statusCode(anyOf(equalTo(404), equalTo(200)));
+                .statusCode(200)
+                .body("size()", equalTo(0));
     }
 
     // ─── User Tests ───────────────────────────────────────────────────────────-------------------------------------------------------------------
@@ -417,7 +418,7 @@ public class test_coverage {
 
 
     @Test
-    public void getsUserUnsuccessfulByIdReturns500(){
+    public void getsUserUnsuccessfulByIdReturns404(){
         given()
                 .when()
                 .get("/users/"+99999)
@@ -449,7 +450,6 @@ public class test_coverage {
 
     @Test
     public void updateUserFailsReturns404(){
-
         given()
                 .contentType(ContentType.JSON)
                 .body("""
@@ -461,9 +461,7 @@ public class test_coverage {
                 .when()
                 .put("/users/9999")
                 .then()
-                .statusCode(200);
-
-
+                .statusCode(404);
     }
 
     // chat controller tests ------------------------------------------------------------------------------------------------------------
@@ -525,7 +523,26 @@ public class test_coverage {
 
 
 
+    // AI tests -----------------------------------------------------------------------------------------------
 
+    @Test
+    public void aiChatReturnsResponse() {
+        int userId = createUserAndReturnId("chatAITest" + System.currentTimeMillis());
+
+        // 200 = Gemini responded; 500 = API key not configured or external service unavailable
+        given()
+                .contentType(ContentType.JSON)
+                .body("""
+                {
+                    "message": "Hello",
+                    "studentId": "%d"
+                }
+                """.formatted(userId))
+                .when()
+                .post("/api/ai/chat")
+                .then()
+                .statusCode(anyOf(equalTo(200), equalTo(500)));
+    }
 
 //warrens tests
 

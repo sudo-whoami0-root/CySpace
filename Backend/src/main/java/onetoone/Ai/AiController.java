@@ -18,7 +18,7 @@ public class AiController {
     private AiService aiService;
 
     @PostMapping("/chat")
-    private ResponseEntity<String> chat(@RequestBody Map<String, String> body){
+    public ResponseEntity<String> chat(@RequestBody Map<String, String> body){
         String message = body.get("message");
         int studentId = Integer.parseInt(body.get("studentId"));
         String response = aiService.chat(message, studentId);

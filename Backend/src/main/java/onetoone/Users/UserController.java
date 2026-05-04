@@ -81,10 +81,10 @@ public class UserController {
 
     //roundtrip1 update account - aariv patel
     @PutMapping("/users/{id}")
-    User updateUser(@PathVariable int id, @RequestBody User req){
+    ResponseEntity<User> updateUser(@PathVariable int id, @RequestBody User req){
         User user = userRepository.findById(id);
         if(user == null){
-            return null;
+            return ResponseEntity.notFound().build();
         }
         if(req.getFirstName() != null) user.setFirstName(req.getFirstName());
         if(req.getLastName() != null) user.setLastName(req.getLastName());
@@ -92,7 +92,7 @@ public class UserController {
         if(req.getEmail() != null) user.setEmail(req.getEmail());
         if(req.getPassword() != null) user.setPassword(req.getPassword());
         userRepository.save(user);
-        return userRepository.findById(id);
+        return ResponseEntity.ok(userRepository.findById(id));
     }
 
     //Helper method to search for a user by email and password
