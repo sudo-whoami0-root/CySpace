@@ -10,7 +10,10 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,6 +37,7 @@ import com.example.app.ui.hangout.EventChatPickerDialogFragment;
 import com.example.app.chat.WebSocketManager;
 import com.example.app.databinding.FragmentHangoutBinding;
 import com.example.app.model.Event;
+import com.example.app.network.APIHandler;
 import com.example.app.network.AppConfig;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -114,6 +118,7 @@ public class HangoutFragment extends Fragment {
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         binding.chatRecyclerView.setLayoutManager(lm);
         chatAdapter = new ChatAdapter(requireContext(), messageList);
+        chatAdapter.setOnMessageLongClickListener(this::promptPinToggle);
         binding.chatRecyclerView.setAdapter(chatAdapter);
 
         // Scope tabs
@@ -173,12 +178,26 @@ public class HangoutFragment extends Fragment {
             }
             subscribeToCurrentScope();
         });
+        showPinHeaderButton(true);
     }
 
     @Override
     public void onPause() {
         super.onPause();
         WebSocketManager.getInstance().disconnect();
+        showPinHeaderButton(false);
+    }
+
+    private void showPinHeaderButton(boolean show) {
+        if (getActivity() == null) return;
+        ImageButton pinBtn = getActivity().findViewById(R.id.pinButton);
+        if (pinBtn == null) return;
+        pinBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            pinBtn.setOnClickListener(v -> openPinnedDialog());
+        } else {
+            pinBtn.setOnClickListener(null);
+        }
     }
 
     // ── Scope switching ───────────────────────────────────────────────────────
@@ -465,6 +484,106 @@ public class HangoutFragment extends Fragment {
         } else {
             binding.newMessagesButton.setVisibility(View.VISIBLE);
         }
+    }
+
+    // ── Pinning ───────────────────────────────────────────────────────────────
+
+    private void promptPinToggle(View anchor, ChatMessage msg) {
+        if (msg.getChatId() <= 0 || binding == null) return;
+
+        View popupView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.popup_pin_action, binding.getRoot(), false);
+        TextView label = popupView.findViewById(R.id.pinPopupAction);
+        label.setText(msg.isPinned() ? "UNPIN" : "PIN");
+
+        PopupWindow popup = new PopupWindow(popupView,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        popup.setElevation(8f);
+
+        popupView.setOnClickListener(v -> {
+            doPinToggle(msg);
+            popup.dismiss();
+        });
+
+        // Anchor above the bubble, slightly offset so the popup tail "points" at it
+        popupView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        int popupHeight = popupView.getMeasuredHeight();
+        int yOff = -(anchor.getHeight() + popupHeight + 8);
+        popup.showAsDropDown(anchor, 12, yOff);
+
+        // Entrance pop
+        popupView.setScaleX(0.6f);
+        popupView.setScaleY(0.6f);
+        popupView.setAlpha(0f);
+        popupView.animate()
+                .scaleX(1f).scaleY(1f).alpha(1f)
+                .setDuration(180)
+                .setInterpolator(new OvershootInterpolator(1.6f))
+                .start();
+    }
+
+    private void doPinToggle(ChatMessage msg) {
+        APIHandler api = new APIHandler(requireContext());
+        long chatId = msg.getChatId();
+        boolean wasPinned = msg.isPinned();
+        if (wasPinned) {
+            api.unpinChatMessage(chatId, currentUserId,
+                    response -> {
+                        msg.setPinned(false);
+                        Toast.makeText(requireContext(), "Unpinned", Toast.LENGTH_SHORT).show();
+                    },
+                    error -> Toast.makeText(requireContext(), "Failed to unpin", Toast.LENGTH_SHORT).show());
+        } else {
+            api.pinChatMessage(chatId, currentUserId,
+                    response -> {
+                        msg.setPinned(true);
+                        Toast.makeText(requireContext(), "Pinned", Toast.LENGTH_SHORT).show();
+                    },
+                    error -> Toast.makeText(requireContext(), "Failed to pin", Toast.LENGTH_SHORT).show());
+        }
+    }
+
+    private void openPinnedDialog() {
+        if (currentScope != ChatScope.GLOBAL && currentScopeId == null) {
+            Toast.makeText(requireContext(), "Select a room first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (getChildFragmentManager().findFragmentByTag("pinned_dialog") != null) return;
+
+        String roomType = currentScope == ChatScope.EVENT ? "EVENT"
+                        : currentScope == ChatScope.CLUB  ? "ORG"
+                        : "GLOBAL";
+
+        new APIHandler(requireContext()).getPinnedMessages(roomType, currentScopeId,
+                response -> {
+                    List<ChatMessage> pinned = new ArrayList<>();
+                    for (int i = 0; i < response.length(); i++) {
+                        try {
+                            ChatMessage m = gson.fromJson(
+                                    response.getJSONObject(i).toString(), ChatMessage.class);
+                            pinned.add(m);
+                        } catch (Exception ignored) {}
+                    }
+                    HangoutPinnedDialogFragment dialog = new HangoutPinnedDialogFragment();
+                    dialog.setPinnedMessages(pinned);
+                    dialog.setOnUnpinListener(chatId -> {
+                        new APIHandler(requireContext()).unpinChatMessage(chatId, currentUserId,
+                                resp -> {
+                                    for (ChatMessage cm : messageList) {
+                                        if (cm.getChatId() == chatId) cm.setPinned(false);
+                                    }
+                                },
+                                err -> Toast.makeText(requireContext(),
+                                        "Failed to unpin", Toast.LENGTH_SHORT).show());
+                    });
+                    dialog.show(getChildFragmentManager(), "pinned_dialog");
+                },
+                error -> Toast.makeText(requireContext(),
+                        "Couldn't load pinned messages", Toast.LENGTH_SHORT).show());
     }
 
     @Override

@@ -25,6 +25,10 @@ import java.util.Locale;
 
 public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+    public interface OnMessageLongClickListener {
+        void onMessageLongClick(View anchor, ChatMessage message);
+    }
+
     private static final int VIEW_TYPE_OWN   = 1;
     private static final int VIEW_TYPE_OTHER = 0;
 
@@ -35,10 +39,15 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private final List<ChatMessage> messageList;
     private final Context context;
+    private OnMessageLongClickListener longClickListener;
 
     public ChatAdapter(Context context, List<ChatMessage> messageList) {
         this.context = context;
         this.messageList = messageList;
+    }
+
+    public void setOnMessageLongClickListener(OnMessageLongClickListener listener) {
+        this.longClickListener = listener;
     }
 
     @Override
@@ -75,6 +84,10 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             h.bubbleContainer.setRotation(bubbleTilt);
             h.avatar.setRotation(-avatarTilt);
             bindReactions(h.reactionsRow, msg, true);
+            h.bubbleContainer.setOnLongClickListener(v -> {
+                if (longClickListener != null) longClickListener.onMessageLongClick(v, msg);
+                return true;
+            });
 
         } else {
             OtherViewHolder h = (OtherViewHolder) holder;
@@ -93,6 +106,10 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
             h.bubbleContainer.setRotation(bubbleTilt);
             bindReactions(h.reactionsRow, msg, false);
+            h.bubbleContainer.setOnLongClickListener(v -> {
+                if (longClickListener != null) longClickListener.onMessageLongClick(v, msg);
+                return true;
+            });
         }
     }
 
