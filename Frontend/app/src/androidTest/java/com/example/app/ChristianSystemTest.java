@@ -654,6 +654,108 @@ public class ChristianSystemTest {
     }
 
     /**
+     * Segment D — verifies that the "Add to Google Calendar?" AlertDialog
+     * appears after a successful RSVP. EventsFragment.promptAddToCalendar()
+     * fires from the rsvpToEvent success callback.
+     */
+    @Test
+    public void testRsvpShowsCalendarPrompt() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title = "CalPrompt Test - #" + suffix;
+
+        createEvent(title, "desc", "loc", false);
+
+        // Filter to the new event so its card sits near the top.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(title), closeSoftKeyboard());
+        sleep(500);
+
+        // Open the RSVP dialog and lock in.
+        onView(eventCardWithTitle(title)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.btnLockIn)).perform(click());
+        sleep(1000); // RSVP API + calendar prompt to appear
+
+        // ASSERT — calendar prompt is shown. Title text is unique to this AlertDialog.
+        onView(withText("Add to Google Calendar?"))
+                .inRoot(isDialog())
+                .check(matches(isDisplayed()));
+
+        // Dismiss the prompt to clean up before continuing.
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000); // RSVP dialog auto-dismiss
+
+        // CLEANUP — remove RSVP and delete the event.
+        onView(withId(R.id.btnViewAttending)).perform(scrollTo(), click());
+        sleep(1500);
+        onView(removeBtnFor(title)).perform(scrollTo(), click());
+        sleep(1500);
+        onView(withId(R.id.btnCloseAttending)).perform(click());
+        sleep(500);
+
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(title);
+    }
+
+    /**
+     * Segment D — tapping SKIP on the calendar prompt dismisses cleanly without
+     * crashing, and the RSVP itself is still recorded (the API call fired
+     * before promptAddToCalendar opened, so SKIP only suppresses the calendar
+     * intent, not the RSVP).
+     */
+    @Test
+    public void testCalendarSkipDismissesCleanly() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title = "CalSkip Test - #" + suffix;
+
+        createEvent(title, "desc", "loc", false);
+
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(title), closeSoftKeyboard());
+        sleep(500);
+
+        onView(eventCardWithTitle(title)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.btnLockIn)).perform(click());
+        sleep(1000);
+
+        // SKIP the prompt.
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000); // RSVP dialog auto-dismiss
+
+        // ASSERT 1 — the calendar prompt's title text is gone from every root.
+        onView(withText("Add to Google Calendar?")).check(doesNotExist());
+
+        // ASSERT 2 — the RSVP was still recorded (card present in attending list).
+        onView(withId(R.id.btnViewAttending)).perform(scrollTo(), click());
+        sleep(1500);
+        onView(cardWithTitleIn(R.id.attendingContainer, title)).perform(scrollTo());
+        onView(cardWithTitleIn(R.id.attendingContainer, title))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+
+        // CLEANUP
+        onView(removeBtnFor(title)).perform(scrollTo(), click());
+        sleep(1500);
+        onView(withId(R.id.btnCloseAttending)).perform(click());
+        sleep(500);
+
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(title);
+    }
+
+    /**
      * Captures a TextView's text into a single-element holder. Lets a test
      * grab a dynamically-rendered title (e.g. from the external ISU API) and
      * use it in later assertions.
