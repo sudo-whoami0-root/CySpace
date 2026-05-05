@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HangoutFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.hangout</a> &gt; <span class="el_source">HangoutFragment.java</span></div><h1>HangoutFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.hangout;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.example.app.chat.MockChatData;
+import com.android.volley.toolbox.Volley;
+import com.example.app.R;
+import com.example.app.chat.ChatMessage;
+import com.example.app.chat.ChatMessageDTO;
+import com.example.app.chat.ChatScope;
+import com.example.app.chat.SubChannel;
+import com.example.app.ui.hangout.ClubChatPickerDialogFragment;
+import com.example.app.ui.hangout.EventChatPickerDialogFragment;
+import com.example.app.chat.WebSocketManager;
+import com.example.app.databinding.FragmentHangoutBinding;
+import com.example.app.model.Event;
+import com.example.app.network.AppConfig;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="nc" id="L48">public class HangoutFragment extends Fragment {</span>
+
+    private FragmentHangoutBinding binding;
+    private ChatAdapter chatAdapter;
+<span class="nc" id="L52">    private final List&lt;ChatMessage&gt; messageList = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L53">    private final Gson gson = new GsonBuilder()</span>
+<span class="nc" id="L54">            .registerTypeAdapter(ChatMessage.class, (JsonDeserializer&lt;ChatMessage&gt;) (json, typeOfT, ctx) -&gt; {</span>
+<span class="nc" id="L55">                JsonObject obj = json.getAsJsonObject();</span>
+<span class="nc" id="L56">                ChatMessage msg = new ChatMessage();</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">                if (obj.has(&quot;chatId&quot;))  msg.setChatId(obj.get(&quot;chatId&quot;).getAsLong());</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">                if (obj.has(&quot;message&quot;)) msg.setMessage(obj.get(&quot;message&quot;).getAsString());</span>
+<span class="nc bnc" id="L59" title="All 4 branches missed.">                if (obj.has(&quot;roomType&quot;) &amp;&amp; !obj.get(&quot;roomType&quot;).isJsonNull())</span>
+<span class="nc" id="L60">                    msg.setRoomType(obj.get(&quot;roomType&quot;).getAsString());</span>
+<span class="nc bnc" id="L61" title="All 4 branches missed.">                if (obj.has(&quot;roomId&quot;) &amp;&amp; !obj.get(&quot;roomId&quot;).isJsonNull())</span>
+<span class="nc" id="L62">                    msg.setRoomId(obj.get(&quot;roomId&quot;).getAsLong());</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">                if (obj.has(&quot;pinned&quot;))  msg.setPinned(obj.get(&quot;pinned&quot;).getAsBoolean());</span>
+                // timeStamp may arrive as [year,month,day,hour,min,sec] array or ISO string
+<span class="nc bnc" id="L65" title="All 2 branches missed.">                if (obj.has(&quot;timeStamp&quot;)) {</span>
+<span class="nc" id="L66">                    JsonElement ts = obj.get(&quot;timeStamp&quot;);</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">                    if (ts.isJsonArray()) {</span>
+<span class="nc" id="L68">                        JsonArray a = ts.getAsJsonArray();</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">                        if (a.size() &gt;= 5) {</span>
+<span class="nc" id="L70">                            msg.setTimeStamp(String.format(&quot;%04d-%02d-%02dT%02d:%02d:%02d&quot;,</span>
+<span class="nc" id="L71">                                    a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(),</span>
+<span class="nc" id="L72">                                    a.get(3).getAsInt(), a.get(4).getAsInt(),</span>
+<span class="nc bnc" id="L73" title="All 2 branches missed.">                                    a.size() &gt; 5 ? a.get(5).getAsInt() : 0));</span>
+                        }
+<span class="nc bnc" id="L75" title="All 2 branches missed.">                    } else if (ts.isJsonPrimitive()) {</span>
+<span class="nc" id="L76">                        msg.setTimeStamp(ts.getAsString());</span>
+                    }
+                }
+<span class="nc bnc" id="L79" title="All 4 branches missed.">                if (obj.has(&quot;sender&quot;) &amp;&amp; obj.get(&quot;sender&quot;).isJsonObject()) {</span>
+<span class="nc" id="L80">                    JsonObject s = obj.getAsJsonObject(&quot;sender&quot;);</span>
+<span class="nc" id="L81">                    ChatMessage.Sender sender = new ChatMessage.Sender();</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">                    if (s.has(&quot;id&quot;))        sender.setId(s.get(&quot;id&quot;).getAsInt());</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">                    if (s.has(&quot;username&quot;))  sender.setUsername(s.get(&quot;username&quot;).getAsString());</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">                    if (s.has(&quot;firstName&quot;)) sender.setFirstName(s.get(&quot;firstName&quot;).getAsString());</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">                    if (s.has(&quot;lastName&quot;))  sender.setLastName(s.get(&quot;lastName&quot;).getAsString());</span>
+<span class="nc" id="L86">                    msg.setSender(sender);</span>
+                }
+<span class="nc" id="L88">                return msg;</span>
+            })
+<span class="nc" id="L90">            .create();</span>
+
+<span class="nc" id="L92">    private ChatScope currentScope = ChatScope.GLOBAL;</span>
+<span class="nc" id="L93">    private Long currentScopeId = null;</span>
+<span class="nc" id="L94">    private String currentTopic = &quot;/topic/chat.global&quot;;</span>
+<span class="nc" id="L95">    private String currentUsername = &quot;&quot;;</span>
+<span class="nc" id="L96">    private int currentUserId = 0;</span>
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container, Bundle savedInstanceState) {
+<span class="nc" id="L101">        binding = FragmentHangoutBinding.inflate(inflater, container, false);</span>
+<span class="nc" id="L102">        return binding.getRoot();</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L107">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="nc" id="L109">        SharedPreferences prefs = requireContext().getSharedPreferences(&quot;auth&quot;, Context.MODE_PRIVATE);</span>
+<span class="nc" id="L110">        currentUsername = prefs.getString(&quot;username&quot;, &quot;&quot;);</span>
+<span class="nc" id="L111">        currentUserId   = prefs.getInt(&quot;userId&quot;, 0);</span>
+
+        // RecyclerView
+<span class="nc" id="L114">        LinearLayoutManager lm = new LinearLayoutManager(requireContext());</span>
+<span class="nc" id="L115">        binding.chatRecyclerView.setLayoutManager(lm);</span>
+<span class="nc" id="L116">        chatAdapter = new ChatAdapter(requireContext(), messageList);</span>
+<span class="nc" id="L117">        binding.chatRecyclerView.setAdapter(chatAdapter);</span>
+
+        // Scope tabs
+<span class="nc" id="L120">        binding.scopeGlobal.setOnClickListener(v -&gt; switchScope(ChatScope.GLOBAL));</span>
+<span class="nc" id="L121">        binding.scopeEvents.setOnClickListener(v -&gt; switchScope(ChatScope.EVENT));</span>
+<span class="nc" id="L122">        binding.scopeClubs.setOnClickListener(v -&gt; switchScope(ChatScope.CLUB));</span>
+
+        // Send
+<span class="nc" id="L125">        binding.sendButton.setOnClickListener(v -&gt; sendMessage());</span>
+
+        // New messages button
+<span class="nc" id="L128">        binding.newMessagesButton.setOnClickListener(v -&gt; {</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">            if (!messageList.isEmpty()) {</span>
+<span class="nc" id="L130">                binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);</span>
+            }
+<span class="nc" id="L132">            binding.newMessagesButton.setVisibility(View.GONE);</span>
+<span class="nc" id="L133">        });</span>
+
+        // Character counter
+<span class="nc" id="L136">        binding.messageInput.addTextChangedListener(new TextWatcher() {</span>
+<span class="nc" id="L137">            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}</span>
+<span class="nc" id="L138">            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}</span>
+            @Override
+            public void afterTextChanged(Editable s) {
+<span class="nc" id="L141">                int len = s.length();</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                if (len &gt; 400) {</span>
+<span class="nc" id="L143">                    binding.charCounter.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L144">                    binding.charCounter.setText(len + &quot;/500&quot;);</span>
+<span class="nc" id="L145">                    binding.charCounter.setTextColor(</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">                            len &gt; 500 ? Color.parseColor(&quot;#C8102E&quot;) : Color.parseColor(&quot;#999999&quot;));</span>
+                } else {
+<span class="nc" id="L148">                    binding.charCounter.setVisibility(View.GONE);</span>
+                }
+<span class="nc" id="L150">            }</span>
+        });
+
+        // WebSocket callbacks
+<span class="nc" id="L154">        WebSocketManager.getInstance().setReconnectCallback(this::subscribeToCurrentScope);</span>
+<span class="nc" id="L155">        WebSocketManager.getInstance().setDisconnectedCallback(() -&gt; {</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">            if (binding == null) return;</span>
+<span class="nc" id="L157">            binding.reconnectingBanner.setVisibility(View.VISIBLE);</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            if (messageList.isEmpty()) {</span>
+<span class="nc" id="L159">                loadMockData();</span>
+            }
+<span class="nc" id="L161">        });</span>
+
+<span class="nc" id="L163">        updateScopeTabStyles(ChatScope.GLOBAL);</span>
+<span class="nc" id="L164">        updateEmptyState();</span>
+<span class="nc" id="L165">    }</span>
+
+    @Override
+    public void onResume() {
+<span class="nc" id="L169">        super.onResume();</span>
+<span class="nc" id="L170">        WebSocketManager.getInstance().connect(AppConfig.CHAT_HOST, () -&gt; {</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">            if (binding != null) {</span>
+<span class="nc" id="L172">                binding.reconnectingBanner.setVisibility(View.GONE);</span>
+            }
+<span class="nc" id="L174">            subscribeToCurrentScope();</span>
+<span class="nc" id="L175">        });</span>
+<span class="nc" id="L176">    }</span>
+
+    @Override
+    public void onPause() {
+<span class="nc" id="L180">        super.onPause();</span>
+<span class="nc" id="L181">        WebSocketManager.getInstance().disconnect();</span>
+<span class="nc" id="L182">    }</span>
+
+    // ── Scope switching ───────────────────────────────────────────────────────
+
+    private void switchScope(ChatScope scope) {
+<span class="nc" id="L187">        currentScope = scope;</span>
+<span class="nc" id="L188">        currentScopeId = null;</span>
+<span class="nc" id="L189">        updateScopeTabStyles(scope);</span>
+
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (scope == ChatScope.GLOBAL) {</span>
+<span class="nc" id="L192">            binding.subChannelScrollView.setVisibility(View.GONE);</span>
+<span class="nc" id="L193">            switchRoom(ChatScope.GLOBAL, null);</span>
+<span class="nc bnc" id="L194" title="All 2 branches missed.">        } else if (scope == ChatScope.EVENT) {</span>
+<span class="nc" id="L195">            fetchEventSubChannels();</span>
+        } else {
+<span class="nc" id="L197">            fetchClubSubChannels();</span>
+        }
+<span class="nc" id="L199">    }</span>
+
+    private void switchRoom(ChatScope scope, Long scopeId) {
+<span class="nc" id="L202">        WebSocketManager.getInstance().unsubscribe(currentTopic);</span>
+<span class="nc" id="L203">        messageList.clear();</span>
+<span class="nc" id="L204">        chatAdapter.notifyDataSetChanged();</span>
+<span class="nc" id="L205">        updateEmptyState();</span>
+
+<span class="nc" id="L207">        currentTopic = buildTopic(scope, scopeId);</span>
+<span class="nc" id="L208">        fetchHistory(scope, scopeId);</span>
+
+<span class="nc" id="L210">        WebSocketManager.getInstance().subscribe(currentTopic, stompMessage -&gt; {</span>
+<span class="nc" id="L211">            ChatMessage msg = gson.fromJson(stompMessage.getPayload(), ChatMessage.class);</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">            msg.setOwn(msg.getSenderUsername() != null</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">                    &amp;&amp; msg.getSenderUsername().equals(currentUsername));</span>
+<span class="nc" id="L214">            messageList.add(msg);</span>
+<span class="nc" id="L215">            updateEmptyState();</span>
+<span class="nc" id="L216">            chatAdapter.notifyItemInserted(messageList.size() - 1);</span>
+<span class="nc" id="L217">            maybeScrollToBottom();</span>
+<span class="nc" id="L218">        });</span>
+<span class="nc" id="L219">    }</span>
+
+    private String buildTopic(ChatScope scope, Long scopeId) {
+<span class="nc bnc" id="L222" title="All 3 branches missed.">        switch (scope) {</span>
+<span class="nc" id="L223">            case EVENT: return &quot;/topic/chat.event.&quot; + scopeId;</span>
+<span class="nc" id="L224">            case CLUB:  return &quot;/topic/chat.org.&quot;   + scopeId;</span>
+<span class="nc" id="L225">            default:    return &quot;/topic/chat.global&quot;;</span>
+        }
+    }
+
+    private void subscribeToCurrentScope() {
+<span class="nc" id="L230">        switchRoom(currentScope, currentScopeId);</span>
+<span class="nc" id="L231">    }</span>
+
+    // ── Sub-channels ──────────────────────────────────────────────────────────
+
+    private void fetchEventSubChannels() {
+<span class="nc" id="L236">        String url = AppConfig.CHAT_BASE_URL + &quot;/rsvp/user/&quot; + currentUserId;</span>
+<span class="nc" id="L237">        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,</span>
+                url, null,
+                response -&gt; {
+<span class="nc" id="L240">                    List&lt;Event&gt; attending = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L241" title="All 2 branches missed.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="nc" id="L243">                            org.json.JSONObject obj = response.getJSONObject(i);</span>
+<span class="nc" id="L244">                            int eventId      = (int) obj.optLong(&quot;eventId&quot;, 0);</span>
+<span class="nc" id="L245">                            String title     = obj.optString(&quot;eventName&quot;, &quot;Event&quot;);</span>
+<span class="nc" id="L246">                            String date      = obj.optString(&quot;eventDate&quot;, &quot;&quot;);</span>
+<span class="nc" id="L247">                            String time      = obj.optString(&quot;eventTime&quot;, &quot;&quot;);</span>
+<span class="nc" id="L248">                            String location  = obj.optString(&quot;eventLocation&quot;, &quot;&quot;);</span>
+<span class="nc" id="L249">                            attending.add(new Event(eventId, title, &quot;&quot;, date, time, location,</span>
+                                    0, Event.Category.SOCIAL));
+<span class="nc" id="L251">                        } catch (Exception ignored) {}</span>
+                    }
+<span class="nc" id="L253">                    showEventChatPicker(attending);</span>
+<span class="nc" id="L254">                },</span>
+<span class="nc" id="L255">                error -&gt; showEventChatPicker(new ArrayList&lt;&gt;())</span>
+        );
+<span class="nc" id="L257">        Volley.newRequestQueue(requireContext()).add(req);</span>
+<span class="nc" id="L258">    }</span>
+
+    private void showEventChatPicker(List&lt;Event&gt; events) {
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if (getChildFragmentManager().findFragmentByTag(&quot;event_chat_picker&quot;) != null) return;</span>
+<span class="nc" id="L262">        EventChatPickerDialogFragment dialog = new EventChatPickerDialogFragment();</span>
+<span class="nc" id="L263">        dialog.setEvents(events);</span>
+<span class="nc" id="L264">        dialog.setOnEventSelectedListener((eventId, name) -&gt; {</span>
+<span class="nc" id="L265">            currentScopeId = eventId;</span>
+<span class="nc" id="L266">            switchRoom(ChatScope.EVENT, eventId);</span>
+<span class="nc" id="L267">        });</span>
+<span class="nc" id="L268">        dialog.show(getChildFragmentManager(), &quot;event_chat_picker&quot;);</span>
+<span class="nc" id="L269">    }</span>
+
+    private void fetchClubSubChannels() {
+<span class="nc" id="L272">        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET,</span>
+                AppConfig.ORGANIZATIONS_URL, null,
+                response -&gt; {
+<span class="nc" id="L275">                    List&lt;ClubChatPickerDialogFragment.ClubItem&gt; clubs = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="nc" id="L278">                            org.json.JSONObject obj = response.getJSONObject(i);</span>
+<span class="nc" id="L279">                            long id     = obj.optLong(&quot;id&quot;, obj.optLong(&quot;orgId&quot;, i));</span>
+<span class="nc" id="L280">                            String name = obj.optString(&quot;name&quot;, obj.optString(&quot;orgName&quot;, &quot;Club&quot;));</span>
+<span class="nc" id="L281">                            String desc = obj.optString(&quot;description&quot;, &quot;&quot;);</span>
+
+<span class="nc" id="L283">                            org.json.JSONArray members = obj.optJSONArray(&quot;members&quot;);</span>
+<span class="nc" id="L284">                            boolean isMember = false;</span>
+<span class="nc bnc" id="L285" title="All 2 branches missed.">                            if (members != null) {</span>
+<span class="nc bnc" id="L286" title="All 2 branches missed.">                                for (int k = 0; k &lt; members.length(); k++) {</span>
+<span class="nc" id="L287">                                    org.json.JSONObject m = members.optJSONObject(k);</span>
+<span class="nc bnc" id="L288" title="All 4 branches missed.">                                    if (m != null &amp;&amp; currentUsername.equals(m.optString(&quot;username&quot;, &quot;&quot;))) {</span>
+<span class="nc" id="L289">                                        isMember = true;</span>
+<span class="nc" id="L290">                                        break;</span>
+                                    }
+                                }
+                            }
+<span class="nc bnc" id="L294" title="All 2 branches missed.">                            if (isMember) clubs.add(new ClubChatPickerDialogFragment.ClubItem(id, name, desc));</span>
+<span class="nc" id="L295">                        } catch (Exception ignored) {}</span>
+                    }
+<span class="nc" id="L297">                    showClubChatPicker(clubs);</span>
+<span class="nc" id="L298">                },</span>
+<span class="nc" id="L299">                error -&gt; showClubChatPicker(new ArrayList&lt;&gt;())</span>
+        );
+<span class="nc" id="L301">        Volley.newRequestQueue(requireContext()).add(req);</span>
+<span class="nc" id="L302">    }</span>
+
+    private void showClubChatPicker(List&lt;ClubChatPickerDialogFragment.ClubItem&gt; clubs) {
+<span class="nc bnc" id="L305" title="All 2 branches missed.">        if (getChildFragmentManager().findFragmentByTag(&quot;club_chat_picker&quot;) != null) return;</span>
+<span class="nc" id="L306">        ClubChatPickerDialogFragment dialog = new ClubChatPickerDialogFragment();</span>
+<span class="nc" id="L307">        dialog.setClubs(clubs);</span>
+<span class="nc" id="L308">        dialog.setOnClubSelectedListener((clubId, name) -&gt; {</span>
+<span class="nc" id="L309">            currentScopeId = clubId;</span>
+<span class="nc" id="L310">            switchRoom(ChatScope.CLUB, clubId);</span>
+<span class="nc" id="L311">        });</span>
+<span class="nc" id="L312">        dialog.show(getChildFragmentManager(), &quot;club_chat_picker&quot;);</span>
+<span class="nc" id="L313">    }</span>
+
+    private void populateSubChannels(List&lt;SubChannel&gt; items) {
+<span class="nc bnc" id="L316" title="All 2 branches missed.">        if (binding == null) return;</span>
+<span class="nc" id="L317">        binding.subChannelContainer.removeAllViews();</span>
+<span class="nc bnc" id="L318" title="All 2 branches missed.">        binding.subChannelScrollView.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);</span>
+
+<span class="nc bnc" id="L320" title="All 2 branches missed.">        for (SubChannel item : items) {</span>
+<span class="nc" id="L321">            TextView chip = new TextView(requireContext());</span>
+<span class="nc" id="L322">            chip.setText(item.getName());</span>
+<span class="nc" id="L323">            chip.setTextSize(12f);</span>
+<span class="nc" id="L324">            chip.setPadding(24, 12, 24, 12);</span>
+<span class="nc" id="L325">            chip.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L326">            chip.setBackground(ContextCompat.getDrawable(requireContext(), R.drawable.bg_chip));</span>
+
+<span class="nc" id="L328">            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(</span>
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+<span class="nc" id="L332">            params.setMarginEnd(8);</span>
+<span class="nc" id="L333">            chip.setLayoutParams(params);</span>
+
+<span class="nc" id="L335">            chip.setOnClickListener(v -&gt; onSubChannelSelected(item));</span>
+<span class="nc" id="L336">            binding.subChannelContainer.addView(chip);</span>
+<span class="nc" id="L337">        }</span>
+<span class="nc" id="L338">    }</span>
+
+    private void onSubChannelSelected(SubChannel item) {
+<span class="nc" id="L341">        currentScopeId = item.getId();</span>
+<span class="nc" id="L342">        switchRoom(currentScope, currentScopeId);</span>
+<span class="nc" id="L343">    }</span>
+
+    // ── Messaging ─────────────────────────────────────────────────────────────
+
+    private void sendMessage() {
+<span class="nc" id="L348">        String content = binding.messageInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L349" title="All 2 branches missed.">        if (content.isEmpty()) return;</span>
+<span class="nc bnc" id="L350" title="All 2 branches missed.">        if (content.length() &gt; 500) {</span>
+<span class="nc" id="L351">            Toast.makeText(requireContext(), &quot;Max 500 characters&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L352">            return;</span>
+        }
+<span class="nc bnc" id="L354" title="All 4 branches missed.">        if (currentScope != ChatScope.GLOBAL &amp;&amp; currentScopeId == null) {</span>
+<span class="nc" id="L355">            Toast.makeText(requireContext(), &quot;Select a room first&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L356">            return;</span>
+        }
+<span class="nc bnc" id="L358" title="All 2 branches missed.">        if (!WebSocketManager.getInstance().isConnected()) {</span>
+<span class="nc" id="L359">            Toast.makeText(requireContext(), &quot;Not connected — please wait&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L360">            return;</span>
+        }
+
+<span class="nc bnc" id="L363" title="All 2 branches missed.">        String roomType = currentScope == ChatScope.EVENT ? &quot;EVENT&quot;</span>
+<span class="nc bnc" id="L364" title="All 2 branches missed.">                        : currentScope == ChatScope.CLUB  ? &quot;ORG&quot;</span>
+<span class="nc" id="L365">                        : &quot;GLOBAL&quot;;</span>
+<span class="nc" id="L366">        ChatMessageDTO dto = new ChatMessageDTO(currentUserId, content, roomType, currentScopeId);</span>
+<span class="nc" id="L367">        WebSocketManager.getInstance().send(&quot;/app/chat.send&quot;, gson.toJson(dto));</span>
+<span class="nc" id="L368">        binding.messageInput.setText(&quot;&quot;);</span>
+        // Don't optimistically add — wait for server echo so all clients stay in sync
+<span class="nc" id="L370">    }</span>
+
+    private void fetchHistory(ChatScope scope, Long scopeId) {
+<span class="nc" id="L373">        String url = buildHistoryUrl(scope, scopeId);</span>
+<span class="nc" id="L374">        JsonArrayRequest req = new JsonArrayRequest(Request.Method.GET, url, null,</span>
+                response -&gt; {
+<span class="nc" id="L376">                    List&lt;ChatMessage&gt; history = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L377" title="All 2 branches missed.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="nc" id="L379">                            ChatMessage msg = gson.fromJson(</span>
+<span class="nc" id="L380">                                    response.getJSONObject(i).toString(), ChatMessage.class);</span>
+<span class="nc bnc" id="L381" title="All 2 branches missed.">                            msg.setOwn(msg.getSenderUsername() != null</span>
+<span class="nc bnc" id="L382" title="All 2 branches missed.">                                    &amp;&amp; msg.getSenderUsername().equals(currentUsername));</span>
+<span class="nc" id="L383">                            history.add(msg);</span>
+<span class="nc" id="L384">                        } catch (Exception ignored) {}</span>
+                    }
+                    // history is already oldest-first (ORDER BY timeStamp ASC)
+<span class="nc" id="L387">                    messageList.addAll(0, history);</span>
+<span class="nc" id="L388">                    updateEmptyState();</span>
+<span class="nc" id="L389">                    chatAdapter.notifyDataSetChanged();</span>
+<span class="nc bnc" id="L390" title="All 2 branches missed.">                    if (!messageList.isEmpty()) {</span>
+<span class="nc" id="L391">                        binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);</span>
+                    }
+<span class="nc" id="L393">                },</span>
+<span class="nc" id="L394">                error -&gt; {} // Silently fail — live messages still work without history</span>
+        );
+<span class="nc" id="L396">        Volley.newRequestQueue(requireContext()).add(req);</span>
+<span class="nc" id="L397">    }</span>
+
+    private String buildHistoryUrl(ChatScope scope, Long scopeId) {
+<span class="nc" id="L400">        String base = AppConfig.CHAT_BASE_URL + &quot;/chat/history?roomType=&quot;;</span>
+<span class="nc bnc" id="L401" title="All 3 branches missed.">        switch (scope) {</span>
+<span class="nc" id="L402">            case EVENT: return base + &quot;EVENT&amp;roomId=&quot; + scopeId;</span>
+<span class="nc" id="L403">            case CLUB:  return base + &quot;ORG&amp;roomId=&quot;   + scopeId;</span>
+<span class="nc" id="L404">            default:    return base + &quot;GLOBAL&quot;;</span>
+        }
+    }
+
+    // ── Mock / demo data ──────────────────────────────────────────────────────
+
+    /** Populates the list with offline demo messages matching the current scope. */
+    private void loadMockData() {
+        List&lt;ChatMessage&gt; mock;
+<span class="nc bnc" id="L413" title="All 2 branches missed.">        if (currentScope == ChatScope.EVENT) {</span>
+<span class="nc" id="L414">            mock = MockChatData.getEventMessages(&quot;the event&quot;);</span>
+<span class="nc bnc" id="L415" title="All 2 branches missed.">        } else if (currentScope == ChatScope.CLUB) {</span>
+<span class="nc" id="L416">            mock = MockChatData.getClubMessages(&quot;your club&quot;);</span>
+        } else {
+<span class="nc" id="L418">            mock = MockChatData.getGlobalMessages();</span>
+        }
+<span class="nc" id="L420">        messageList.addAll(mock);</span>
+<span class="nc" id="L421">        chatAdapter.notifyDataSetChanged();</span>
+<span class="nc" id="L422">        updateEmptyState();</span>
+<span class="nc bnc" id="L423" title="All 2 branches missed.">        if (!messageList.isEmpty()) {</span>
+<span class="nc" id="L424">            binding.chatRecyclerView.scrollToPosition(messageList.size() - 1);</span>
+        }
+<span class="nc" id="L426">    }</span>
+
+    // ── UI helpers ────────────────────────────────────────────────────────────
+
+    private void updateScopeTabStyles(ChatScope selected) {
+<span class="nc bnc" id="L431" title="All 2 branches missed.">        if (binding == null) return;</span>
+<span class="nc" id="L432">        TextView[] tabs    = { binding.scopeGlobal, binding.scopeEvents, binding.scopeClubs };</span>
+<span class="nc" id="L433">        ChatScope[] scopes = { ChatScope.GLOBAL,     ChatScope.EVENT,     ChatScope.CLUB };</span>
+
+<span class="nc bnc" id="L435" title="All 2 branches missed.">        for (int i = 0; i &lt; tabs.length; i++) {</span>
+<span class="nc bnc" id="L436" title="All 2 branches missed.">            if (scopes[i] == selected) {</span>
+<span class="nc" id="L437">                tabs[i].setTextColor(Color.parseColor(&quot;#7a0c1e&quot;));   // dark crimson text</span>
+<span class="nc" id="L438">                tabs[i].setTypeface(null, Typeface.BOLD);</span>
+<span class="nc" id="L439">                tabs[i].setBackground(</span>
+<span class="nc" id="L440">                        ContextCompat.getDrawable(requireContext(), R.drawable.bg_scope_selected));</span>
+<span class="nc bnc" id="L441" title="All 2 branches missed.">                tabs[i].setRotation((i % 2 == 0) ? -0.8f : 0.8f);  // slight Y2K tilt</span>
+            } else {
+<span class="nc" id="L443">                tabs[i].setTextColor(Color.parseColor(&quot;#C8102E&quot;));   // red but lighter</span>
+<span class="nc" id="L444">                tabs[i].setTypeface(null, Typeface.BOLD);</span>
+<span class="nc" id="L445">                tabs[i].setBackground(null);</span>
+<span class="nc" id="L446">                tabs[i].setRotation(0f);</span>
+            }
+        }
+<span class="nc" id="L449">    }</span>
+
+    private void updateEmptyState() {
+<span class="nc bnc" id="L452" title="All 2 branches missed.">        if (binding == null) return;</span>
+<span class="nc bnc" id="L453" title="All 2 branches missed.">        binding.emptyStateText.setVisibility(messageList.isEmpty() ? View.VISIBLE : View.GONE);</span>
+<span class="nc" id="L454">    }</span>
+
+    private void maybeScrollToBottom() {
+<span class="nc bnc" id="L457" title="All 2 branches missed.">        if (binding == null) return;</span>
+<span class="nc" id="L458">        LinearLayoutManager lm =</span>
+<span class="nc" id="L459">                (LinearLayoutManager) binding.chatRecyclerView.getLayoutManager();</span>
+<span class="nc bnc" id="L460" title="All 4 branches missed.">        if (lm == null || messageList.isEmpty()) return;</span>
+<span class="nc" id="L461">        int lastVisible = lm.findLastCompletelyVisibleItemPosition();</span>
+<span class="nc" id="L462">        int lastItem    = messageList.size() - 1;</span>
+<span class="nc bnc" id="L463" title="All 2 branches missed.">        if (lastVisible &gt;= lastItem - 1) {</span>
+<span class="nc" id="L464">            binding.chatRecyclerView.scrollToPosition(lastItem);</span>
+        } else {
+<span class="nc" id="L466">            binding.newMessagesButton.setVisibility(View.VISIBLE);</span>
+        }
+<span class="nc" id="L468">    }</span>
+
+    @Override
+    public void onDestroyView() {
+<span class="nc" id="L472">        super.onDestroyView();</span>
+<span class="nc" id="L473">        binding = null;</span>
+<span class="nc" id="L474">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

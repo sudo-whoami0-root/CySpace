@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventsCreateDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.events</a> &gt; <span class="el_source">EventsCreateDialogFragment.java</span></div><h1>EventsCreateDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.events;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.model.Event;
+
+<span class="nc" id="L25">public class EventsCreateDialogFragment extends DialogFragment {</span>
+
+    private static final String ARG_EVENT_ID = &quot;eventId&quot;;
+    private static final String ARG_TITLE = &quot;title&quot;;
+    private static final String ARG_DESC = &quot;desc&quot;;
+    private static final String ARG_DATE = &quot;date&quot;;
+    private static final String ARG_TIME = &quot;time&quot;;
+    private static final String ARG_LOCATION = &quot;location&quot;;
+    private static final String ARG_CATEGORY = &quot;category&quot;;
+
+    public interface OnEventCreatedListener {
+        void onEventCreated(Event event);
+    }
+
+    private OnEventCreatedListener listener;
+<span class="nc" id="L40">    private String selectedCategory = &quot;academic&quot;;</span>
+
+    public void setOnEventCreatedListener(OnEventCreatedListener listener) {
+<span class="nc" id="L43">        this.listener = listener;</span>
+<span class="nc" id="L44">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="nc" id="L48">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L49">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="nc" id="L50">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L57">        return inflater.inflate(R.layout.events_create_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L62">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="nc" id="L64">        android.widget.EditText inputTitle = view.findViewById(R.id.inputTitle);</span>
+<span class="nc" id="L65">        android.widget.EditText inputDesc = view.findViewById(R.id.inputDescription);</span>
+<span class="nc" id="L66">        android.widget.EditText inputLocation = view.findViewById(R.id.inputLocation);</span>
+<span class="nc" id="L67">        TextView tabAcademic = view.findViewById(R.id.createTabAcademic);</span>
+<span class="nc" id="L68">        TextView tabSocial = view.findViewById(R.id.createTabSocial);</span>
+<span class="nc" id="L69">        TextView btnPost = view.findViewById(R.id.btnPostEvent);</span>
+<span class="nc" id="L70">        TextView btnCancel = view.findViewById(R.id.btnCancelCreate);</span>
+<span class="nc" id="L71">        ImageView btnClose = view.findViewById(R.id.btnCloseCreate);</span>
+
+        // Date spinners
+<span class="nc" id="L74">        Spinner spinnerMonth = view.findViewById(R.id.spinnerMonth);</span>
+<span class="nc" id="L75">        Spinner spinnerDay   = view.findViewById(R.id.spinnerDay);</span>
+<span class="nc" id="L76">        Spinner spinnerYear  = view.findViewById(R.id.spinnerYear);</span>
+
+<span class="nc" id="L78">        String[] months = {&quot;JAN&quot;,&quot;FEB&quot;,&quot;MAR&quot;,&quot;APR&quot;,&quot;MAY&quot;,&quot;JUN&quot;,&quot;JUL&quot;,&quot;AUG&quot;,&quot;SEP&quot;,&quot;OCT&quot;,&quot;NOV&quot;,&quot;DEC&quot;};</span>
+<span class="nc" id="L79">        spinnerMonth.setAdapter(makeAdapter(months));</span>
+
+<span class="nc" id="L81">        List&lt;String&gt; days = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        for (int d = 1; d &lt;= 31; d++) days.add(String.valueOf(d));</span>
+<span class="nc" id="L83">        spinnerDay.setAdapter(makeAdapter(days.toArray(new String[0])));</span>
+
+<span class="nc" id="L85">        int currentYear = Calendar.getInstance().get(Calendar.YEAR);</span>
+<span class="nc" id="L86">        List&lt;String&gt; years = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L87" title="All 2 branches missed.">        for (int y = currentYear; y &lt;= currentYear + 5; y++) years.add(String.valueOf(y));</span>
+<span class="nc" id="L88">        spinnerYear.setAdapter(makeAdapter(years.toArray(new String[0])));</span>
+
+        // Time spinners
+<span class="nc" id="L91">        Spinner spinnerHour   = view.findViewById(R.id.spinnerHour);</span>
+<span class="nc" id="L92">        Spinner spinnerMinute = view.findViewById(R.id.spinnerMinute);</span>
+
+<span class="nc" id="L94">        List&lt;String&gt; hours = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        for (int h = 0; h &lt;= 23; h++) hours.add(String.format(&quot;%02d&quot;, h));</span>
+<span class="nc" id="L96">        spinnerHour.setAdapter(makeAdapter(hours.toArray(new String[0])));</span>
+
+<span class="nc" id="L98">        spinnerMinute.setAdapter(makeAdapter(new String[]{&quot;00&quot;,&quot;15&quot;,&quot;30&quot;,&quot;45&quot;}));</span>
+
+        // Default to current date/time
+<span class="nc" id="L101">        Calendar now = Calendar.getInstance();</span>
+<span class="nc" id="L102">        spinnerMonth.setSelection(now.get(Calendar.MONTH));</span>
+<span class="nc" id="L103">        spinnerDay.setSelection(now.get(Calendar.DAY_OF_MONTH) - 1);</span>
+<span class="nc" id="L104">        spinnerYear.setSelection(0);</span>
+<span class="nc" id="L105">        spinnerHour.setSelection(now.get(Calendar.HOUR_OF_DAY));</span>
+<span class="nc" id="L106">        spinnerMinute.setSelection(now.get(Calendar.MINUTE) / 15);</span>
+
+<span class="nc" id="L108">        Bundle args = getArguments();</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (args != null) {</span>
+<span class="nc" id="L110">            inputTitle.setText(args.getString(ARG_TITLE, &quot;&quot;));</span>
+<span class="nc" id="L111">            inputDesc.setText(args.getString(ARG_DESC, &quot;&quot;));</span>
+<span class="nc" id="L112">            inputLocation.setText(args.getString(ARG_LOCATION, &quot;&quot;));</span>
+<span class="nc" id="L113">            selectedCategory = args.getString(ARG_CATEGORY, &quot;ACADEMIC&quot;).toLowerCase();</span>
+<span class="nc" id="L114">            btnPost.setText(&quot;SAVE CHANGES&quot;);</span>
+
+            // Pre-fill spinners from existing event date (&quot;YYYY-MM-DD&quot;) and time (&quot;HH:MM&quot;)
+            try {
+<span class="nc" id="L118">                String[] dateParts = args.getString(ARG_DATE, &quot;&quot;).split(&quot;-&quot;);</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">                if (dateParts.length == 3) {</span>
+<span class="nc" id="L120">                    int yr = Integer.parseInt(dateParts[0]);</span>
+<span class="nc" id="L121">                    int mo = Integer.parseInt(dateParts[1]) - 1; // 0-indexed</span>
+<span class="nc" id="L122">                    int dy = Integer.parseInt(dateParts[2]) - 1; // 0-indexed (day list starts at 1)</span>
+<span class="nc" id="L123">                    int yearIdx = yr - currentYear;</span>
+<span class="nc bnc" id="L124" title="All 4 branches missed.">                    if (yearIdx &gt;= 0 &amp;&amp; yearIdx &lt; years.size()) spinnerYear.setSelection(yearIdx);</span>
+<span class="nc bnc" id="L125" title="All 4 branches missed.">                    if (mo &gt;= 0 &amp;&amp; mo &lt; 12) spinnerMonth.setSelection(mo);</span>
+<span class="nc bnc" id="L126" title="All 4 branches missed.">                    if (dy &gt;= 0 &amp;&amp; dy &lt; 31) spinnerDay.setSelection(dy);</span>
+                }
+<span class="nc" id="L128">            } catch (Exception ignored) {}</span>
+            try {
+<span class="nc" id="L130">                String[] timeParts = args.getString(ARG_TIME, &quot;&quot;).split(&quot;:&quot;);</span>
+<span class="nc bnc" id="L131" title="All 2 branches missed.">                if (timeParts.length == 2) {</span>
+<span class="nc" id="L132">                    int hr = Integer.parseInt(timeParts[0]);</span>
+<span class="nc" id="L133">                    int min = Integer.parseInt(timeParts[1]) / 15;</span>
+<span class="nc bnc" id="L134" title="All 4 branches missed.">                    if (hr &gt;= 0 &amp;&amp; hr &lt; 24) spinnerHour.setSelection(hr);</span>
+<span class="nc bnc" id="L135" title="All 4 branches missed.">                    if (min &gt;= 0 &amp;&amp; min &lt; 4) spinnerMinute.setSelection(min);</span>
+                }
+<span class="nc" id="L137">            } catch (Exception ignored) {}</span>
+
+            // Restore category tab state
+<span class="nc bnc" id="L140" title="All 2 branches missed.">            if (&quot;social&quot;.equals(selectedCategory)) {</span>
+<span class="nc" id="L141">                tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);</span>
+<span class="nc" id="L142">                tabSocial.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L143">                tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="nc" id="L144">                tabAcademic.setTextColor(Color.BLACK);</span>
+            }
+        }
+
+        // Category tab switching
+<span class="nc" id="L149">        tabAcademic.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L150">            selectedCategory = &quot;academic&quot;;</span>
+<span class="nc" id="L151">            tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);</span>
+<span class="nc" id="L152">            tabAcademic.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L153">            tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="nc" id="L154">            tabSocial.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L155">        });</span>
+
+<span class="nc" id="L157">        tabSocial.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L158">            selectedCategory = &quot;social&quot;;</span>
+<span class="nc" id="L159">            tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);</span>
+<span class="nc" id="L160">            tabSocial.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L161">            tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="nc" id="L162">            tabAcademic.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L163">        });</span>
+
+        // Close / Cancel
+<span class="nc" id="L166">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="nc" id="L167">        btnCancel.setOnClickListener(v -&gt; dismiss());</span>
+<span class="nc" id="L168">        view.setOnClickListener(v -&gt; dismiss());</span>
+
+        // POST IT
+<span class="nc" id="L171">        btnPost.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L172">            String title    = inputTitle.getText().toString().trim();</span>
+<span class="nc" id="L173">            String desc     = inputDesc.getText().toString().trim();</span>
+<span class="nc" id="L174">            String location = inputLocation.getText().toString().trim();</span>
+
+<span class="nc bnc" id="L176" title="All 2 branches missed.">            if (title.isEmpty()) {</span>
+<span class="nc" id="L177">                inputTitle.setHintTextColor(Color.parseColor(&quot;#C8102E&quot;));</span>
+<span class="nc" id="L178">                return;</span>
+            }
+
+<span class="nc" id="L181">            int selectedYear  = Integer.parseInt((String) spinnerYear.getSelectedItem());</span>
+<span class="nc" id="L182">            int selectedMonth = spinnerMonth.getSelectedItemPosition() + 1;</span>
+<span class="nc" id="L183">            int selectedDay   = spinnerDay.getSelectedItemPosition() + 1;</span>
+<span class="nc" id="L184">            int selectedHour  = spinnerHour.getSelectedItemPosition();</span>
+<span class="nc" id="L185">            int selectedMin   = spinnerMinute.getSelectedItemPosition() * 15;</span>
+
+<span class="nc" id="L187">            String date = String.format(&quot;%04d-%02d-%02d&quot;, selectedYear, selectedMonth, selectedDay);</span>
+<span class="nc" id="L188">            String time = String.format(&quot;%02d:%02d&quot;, selectedHour, selectedMin);</span>
+
+<span class="nc" id="L190">            Event event = new Event(</span>
+                    -1,
+                    title,
+<span class="nc bnc" id="L193" title="All 2 branches missed.">                    desc.isEmpty() ? &quot;No description.&quot; : desc,</span>
+                    date,
+                    time,
+<span class="nc bnc" id="L196" title="All 2 branches missed.">                    location.isEmpty() ? &quot;TBD&quot; : location,</span>
+                    0,
+<span class="nc" id="L198">                    Event.Category.valueOf(selectedCategory.toUpperCase()));</span>
+
+<span class="nc bnc" id="L200" title="All 2 branches missed.">            if (listener != null) listener.onEventCreated(event);</span>
+<span class="nc" id="L201">            dismiss();</span>
+<span class="nc" id="L202">        });</span>
+
+        // Entrance animation
+<span class="nc" id="L205">        View popup = view.findViewById(R.id.createPopupContainer);</span>
+<span class="nc" id="L206">        popup.setScaleX(0.8f);</span>
+<span class="nc" id="L207">        popup.setScaleY(0.8f);</span>
+<span class="nc" id="L208">        popup.setAlpha(0f);</span>
+<span class="nc" id="L209">        popup.setRotation(-8f);</span>
+<span class="nc" id="L210">        popup.animate()</span>
+<span class="nc" id="L211">                .scaleX(1f).scaleY(1f)</span>
+<span class="nc" id="L212">                .alpha(1f).rotation(0f)</span>
+<span class="nc" id="L213">                .setDuration(300)</span>
+<span class="nc" id="L214">                .setInterpolator(new OvershootInterpolator(0.8f))</span>
+<span class="nc" id="L215">                .start();</span>
+<span class="nc" id="L216">    }</span>
+
+    private ArrayAdapter&lt;String&gt; makeAdapter(String[] items) {
+<span class="nc" id="L219">        ArrayAdapter&lt;String&gt; adapter = new ArrayAdapter&lt;&gt;(</span>
+<span class="nc" id="L220">                requireContext(),</span>
+                R.layout.layout_spinner_item,
+                items);
+<span class="nc" id="L223">        adapter.setDropDownViewResource(R.layout.layout_spinner_item);</span>
+<span class="nc" id="L224">        return adapter;</span>
+    }
+
+    //EDIT Events
+    public static EventsCreateDialogFragment newInstanceForEdit(Event event) {
+<span class="nc" id="L229">        EventsCreateDialogFragment frag = new EventsCreateDialogFragment();</span>
+<span class="nc" id="L230">        Bundle args = new Bundle();</span>
+<span class="nc" id="L231">        args.putInt(ARG_EVENT_ID, event.getEventId());</span>
+<span class="nc" id="L232">        args.putString(ARG_TITLE, event.getTitle());</span>
+<span class="nc" id="L233">        args.putString(ARG_DESC, event.getDescription());</span>
+<span class="nc" id="L234">        args.putString(ARG_DATE, event.getDate());</span>
+<span class="nc" id="L235">        args.putString(ARG_TIME, event.getTime());</span>
+<span class="nc" id="L236">        args.putString(ARG_LOCATION, event.getLocation());</span>
+<span class="nc" id="L237">        args.putString(ARG_CATEGORY, event.getCategory().name());</span>
+<span class="nc" id="L238">        frag.setArguments(args);</span>
+<span class="nc" id="L239">        return frag;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>
