@@ -222,5 +222,11 @@ public class APIHandler {
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
         queue.add(request);
     }
+
+    public void getChatStatsToday(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/stats/today";
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
 }
 
