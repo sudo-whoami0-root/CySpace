@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > DeleteTokenRepository</title>
+  <title>Coverage Report > ChatStatsDashboardDTO</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -19,17 +19,53 @@
 <div class="breadCrumbs">
 Current scope:     <a href="../../index.html">all classes</a>
     <span class="separator">|</span>
-    <a href="../index.html">onetoone.Email</a>
+    <a href="../index.html">onetoone.Chats</a>
 </div>
 
-<h1>Coverage Summary for Class: DeleteTokenRepository (onetoone.Email)</h1>
+<h1>Coverage Summary for Class: ChatStatsDashboardDTO (onetoone.Chats)</h1>
 
 <table class="coverageStats">
 <tr>
   <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
 </tr>
 <tr>
-  <td class="name">DeleteTokenRepository</td>
+  <td class="name">ChatStatsDashboardDTO</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
 </tr>
 
 </table>
@@ -39,28 +75,13 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 
 <pre>
-<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Email;
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Chats;
 &nbsp;
-&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
-&nbsp;import org.springframework.transaction.annotation.Transactional;
-&nbsp;import java.util.Optional;
-&nbsp;import onetoone.Users.User;
-&nbsp;
-&nbsp;public interface DeleteTokenRepository extends JpaRepository&lt;DeleteToken, Long&gt; {
-&nbsp;
-&nbsp;    // Find a token row by the token string
-&nbsp;    Optional&lt;DeleteToken&gt; findByToken(String token);
-&nbsp;
-&nbsp;    // Delete any old tokens for a user
-&nbsp;    @Transactional
-&nbsp;    void deleteByUser(onetoone.Users.User user);
-&nbsp;
-&nbsp;    // Used by generate6DigitUniqueToken()
-&nbsp;    boolean existsByToken(String token);
-&nbsp;
-&nbsp;    // Deletes expired tokens after time has elasped in sysytem time in ms
-&nbsp;    @Transactional
-&nbsp;    void deleteByExpireSysoTimeLessThan(Long timeMs);
+<b class="nc">&nbsp;public record ChatStatsDashboardDTO(</b>
+&nbsp;        ChatStatsDTO today,
+&nbsp;        ChatStatsDTO last12hours,
+&nbsp;        ChatStatsDTO week
+&nbsp;) {
 &nbsp;}
 </code>
 </pre>
@@ -85,7 +106,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-05-01 15:48</div>
+    <div style="float:right;">generated on 2026-05-05 18:40</div>
 </div>
 </body>
 </html>
