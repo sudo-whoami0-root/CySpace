@@ -50,6 +50,39 @@ public class ChristianSystemTest {
         sleep(2000);
     }
 
+    /**
+     * Open the create dialog from the Events fragment, fill in the fields,
+     * and post. If isSocial is true, taps the Social category tab in the
+     * dialog before posting; otherwise leaves the default Academic tab.
+     * Skips the "Add to Google Calendar?" prompt that appears after create.
+     */
+    private void createEvent(String title, String description, String location,
+                             boolean isSocial) {
+        onView(withId(R.id.btnCreateEvent)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
+        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
+        if (isSocial) {
+            onView(withId(R.id.createTabSocial)).perform(click());
+        }
+        onView(withId(R.id.btnPostEvent)).perform(click());
+        sleep(500);
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000); // create + loadEventsFromBackend refresh
+    }
+
+    /**
+     * Delete the event whose card has the given title. Card must already be
+     * visible in eventsContainer (search-filter to it first if needed).
+     */
+    private void deleteEvent(String title) {
+        onView(eventCardWithTitle(title)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.btnDeleteEvent)).perform(click());
+        sleep(2000);
+    }
+
     @Test
     public void testLoginNavigatesToHome() {
         login();
@@ -367,6 +400,164 @@ public class ChristianSystemTest {
                 withId(R.id.eventCreatorRow),
                 isDescendantOfA(firstCardIn(R.id.eventsContainer))))
                 .check(matches(withEffectiveVisibility(Visibility.GONE)));
+    }
+
+    /**
+     * Segment A — verifies the Academic / Social category tabs filter the
+     * events list. Creates one event in each category, then proves each is
+     * hidden when the OTHER tab is active.
+     */
+    @Test
+    public void testCategoryTabsFilterEvents() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String acadTitle = "AcadTab Test - #" + suffix;
+        String socTitle  = "SocTab Test - #" + suffix;
+
+        createEvent(acadTitle, "academic body", "loc", false);
+        createEvent(socTitle,  "social body",   "loc", true);
+
+        // On Academic tab (default), searching for the Social title yields nothing —
+        // the Social event is filtered out by category.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(socTitle), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(socTitle)).check(doesNotExist());
+
+        // Clear search, switch to Social tab, search for the Academic title —
+        // also yields nothing.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(""), closeSoftKeyboard());
+        sleep(500);
+        onView(withId(R.id.tabSocial)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(acadTitle), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(acadTitle)).check(doesNotExist());
+
+        // Sanity: Social event IS visible on Social tab when we search its title.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(socTitle), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(socTitle)).perform(scrollTo());
+        onView(eventCardWithTitle(socTitle))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+
+        // CLEANUP — delete Social on Social tab, then switch back and delete Academic.
+        deleteEvent(socTitle);
+        onView(withId(R.id.tabAcademic)).perform(scrollTo(), click());
+        sleep(500);
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(acadTitle), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(acadTitle);
+    }
+
+    /**
+     * Segment A — searching for a unique substring of an event TITLE matches
+     * the corresponding card; a non-matching query hides it.
+     */
+    @Test
+    public void testSearchInputFiltersByTitle() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String marker = "TUNIQ" + suffix;       // appears only in title, not desc
+        String title  = "TitleSearch " + marker;
+        String desc   = "generic body text";
+
+        createEvent(title, desc, "loc", false);
+
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(marker), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(title))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText("ZZZZ_NO_MATCH"), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(title)).check(doesNotExist());
+
+        // CLEANUP
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(title);
+    }
+
+    /**
+     * Segment A — searching for a substring that appears only in the
+     * DESCRIPTION (not the title) still matches the card. Proves the OR
+     * branch of the title-or-description filter in EventsFragment.refreshEvents.
+     */
+    @Test
+    public void testSearchInputFiltersByDescription() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String descMarker = "DMARK" + suffix;        // only in description
+        String title      = "DescSearch Event " + suffix;
+        String desc       = "body containing " + descMarker + " marker";
+
+        createEvent(title, desc, "loc", false);
+
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(descMarker), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(title))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+
+        // CLEANUP
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(title);
+    }
+
+    /**
+     * Segment A — clearing the search input restores the full event list.
+     * Filters down to nothing, then clears, then verifies the created card
+     * reappears (proving the empty-query branch shows all events).
+     */
+    @Test
+    public void testClearingSearchRestoresList() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title = "ClearSearch Event " + suffix;
+
+        createEvent(title, "desc", "loc", false);
+
+        // Filter to a query matching nothing — card disappears.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText("ZZZZ_NO_MATCH"), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(title)).check(doesNotExist());
+
+        // Clear — card reappears in the list.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(""), closeSoftKeyboard());
+        sleep(500);
+        onView(eventCardWithTitle(title)).perform(scrollTo());
+        onView(eventCardWithTitle(title))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+
+        // CLEANUP
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(title);
     }
 
     private static Matcher<View> firstCardIn(final int parentId) {
