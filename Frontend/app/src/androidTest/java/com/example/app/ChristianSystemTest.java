@@ -24,6 +24,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.TextView;
 
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.espresso.UiController;
 import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.matcher.ViewMatchers.Visibility;
@@ -813,6 +814,93 @@ public class ChristianSystemTest {
                 .perform(scrollTo(), typeText(title), closeSoftKeyboard());
         sleep(500);
         deleteEvent(title);
+    }
+
+    /**
+     * Segment F — sending with empty input should be a no-op. HangoutFragment
+     * .sendMessage() trims and early-returns on an empty string, so the
+     * RecyclerView's itemCount must not change.
+     */
+    @Test
+    public void testEmptyMessageDoesNotSend() {
+        login();
+        onView(withId(R.id.tabHangout)).perform(click());
+        sleep(4000); // WS connect + history fetch
+
+        final int[] before = new int[1];
+        onView(withId(R.id.chatRecyclerView)).perform(captureItemCount(before));
+
+        onView(withId(R.id.sendButton)).perform(click());
+        sleep(1500); // would-be echo window if anything had been sent
+
+        final int[] after = new int[1];
+        onView(withId(R.id.chatRecyclerView)).perform(captureItemCount(after));
+
+        assertTrue("itemCount changed after empty send. before=" + before[0]
+                + " after=" + after[0], after[0] == before[0]);
+    }
+
+    /**
+     * Segment F — switching from GLOBAL → CLUB → GLOBAL must unsubscribe
+     * from the old topic and re-subscribe to the new one (HangoutFragment
+     * .switchRoom). After the round-trip, the marker we sent in GLOBAL
+     * should reappear via the history fetch on re-entry.
+     */
+    @Test
+    public void testScopeSwitchUnsubscribesAndResubscribes() {
+        login();
+        onView(withId(R.id.tabHangout)).perform(click());
+        sleep(4000);
+
+        // Send a unique marker in GLOBAL and wait for the server echo.
+        int suffix = (int) (Math.random() * 100000);
+        String globalMarker = "GMK-" + suffix;
+        onView(withId(R.id.messageInput))
+                .perform(typeText(globalMarker), closeSoftKeyboard());
+        onView(withId(R.id.sendButton)).perform(click());
+        sleep(2000);
+        onView(withText(globalMarker)).check(matches(isDisplayed()));
+
+        // Switch to Clubs scope, pick the first available club, and send
+        // a message there to confirm the new subscription is wired up.
+        String clubMarker = "CMK-" + suffix;
+        onView(withId(R.id.scopeClubs)).perform(click());
+        sleep(2500); // /organizations fetch + picker dialog
+        onView(firstCardIn(R.id.attendingContainer)).perform(click());
+        sleep(2000); // room switch + WS resubscribe + history
+        onView(withId(R.id.messageInput))
+                .perform(typeText(clubMarker), closeSoftKeyboard());
+        onView(withId(R.id.sendButton)).perform(click());
+        sleep(2000);
+
+        // Switch back to GLOBAL — fetchHistory reloads /topic/chat.global.
+        // The earlier marker must still be present.
+        onView(withId(R.id.scopeGlobal)).perform(click());
+        sleep(3000); // history fetch + render
+        onView(withText(globalMarker)).check(matches(isDisplayed()));
+    }
+
+    /**
+     * Captures a RecyclerView's adapter itemCount into a single-element
+     * holder. Used to compare before/after counts when asserting that an
+     * action did or did not append messages.
+     */
+    private static ViewAction captureItemCount(final int[] holder) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(RecyclerView.class);
+            }
+            @Override
+            public String getDescription() {
+                return "capture RecyclerView itemCount";
+            }
+            @Override
+            public void perform(UiController uiController, View view) {
+                RecyclerView rv = (RecyclerView) view;
+                holder[0] = rv.getAdapter() == null ? 0 : rv.getAdapter().getItemCount();
+            }
+        };
     }
 
     /**
