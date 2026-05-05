@@ -10,6 +10,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.hasSibling;
+import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility;
@@ -20,7 +21,10 @@ import static org.hamcrest.Matchers.allOf;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.widget.TextView;
 
+import androidx.test.espresso.UiController;
+import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.matcher.ViewMatchers.Visibility;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -558,6 +562,117 @@ public class ChristianSystemTest {
                 .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
         sleep(500);
         deleteEvent(title);
+    }
+
+    /**
+     * Segment B — verifies the ISU tab populates eventsContainer with at least
+     * one card (data sourced from the external ISU API; this test fails if
+     * that API is unreachable).
+     */
+    @Test
+    public void testIsuTabLoadsCards() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.tabIsu)).perform(scrollTo(), click());
+        sleep(3000); // ISU API fetch + render
+
+        onView(firstCardIn(R.id.eventsContainer))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+    }
+
+    /**
+     * Segment B — tapping an ISU card opens IsuEventDialogFragment. The dialog
+     * shares its layout with EventsRsvpDialogFragment but sets the edit/delete
+     * buttons to GONE in code (IsuEventDialogFragment.java:101-102), and shows
+     * the btnIsuPage button which is hidden for user-created events.
+     */
+    @Test
+    public void testIsuEventCardOpensReadOnlyDialog() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.tabIsu)).perform(scrollTo(), click());
+        sleep(3000);
+
+        onView(firstCardIn(R.id.eventsContainer)).perform(scrollTo(), click());
+        sleep(800); // dialog entrance animation
+
+        onView(withId(R.id.dialogTitle))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+        onView(withId(R.id.btnIsuPage))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+        onView(withId(R.id.btnEditEvent))
+                .check(matches(withEffectiveVisibility(Visibility.GONE)));
+        onView(withId(R.id.btnDeleteEvent))
+                .check(matches(withEffectiveVisibility(Visibility.GONE)));
+
+        onView(withId(R.id.btnClose)).perform(click());
+        sleep(500);
+    }
+
+    /**
+     * Segment B — RSVP'ing an ISU event places its card in the attending list.
+     * ISU titles come from the external API and aren't predictable, so we
+     * capture the first ISU card's title at runtime via a small ViewAction.
+     * No calendar prompt fires for ISU events; the dialog auto-dismisses 2s
+     * after btnLockIn.
+     */
+    @Test
+    public void testIsuRsvpAddsToAttending() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.tabIsu)).perform(scrollTo(), click());
+        sleep(3000);
+
+        final String[] capturedTitle = new String[1];
+        onView(allOf(
+                withId(R.id.eventTitle),
+                isDescendantOfA(firstCardIn(R.id.eventsContainer))))
+                .perform(captureText(capturedTitle));
+
+        onView(firstCardIn(R.id.eventsContainer)).perform(scrollTo(), click());
+        sleep(800);
+        onView(withId(R.id.btnLockIn)).perform(click());
+        sleep(3000); // RSVP API + 2s auto-dismiss
+
+        onView(withId(R.id.btnViewAttending)).perform(scrollTo(), click());
+        sleep(1500);
+        onView(cardWithTitleIn(R.id.attendingContainer, capturedTitle[0]))
+                .perform(scrollTo());
+        onView(cardWithTitleIn(R.id.attendingContainer, capturedTitle[0]))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+
+        // CLEANUP — best-effort remove. Backend's removeRsvp(eventId) may not
+        // map cleanly to ISU groupIds, but the local listener clears the
+        // in-memory list either way (EventsFragment lines ~134-137).
+        onView(removeBtnFor(capturedTitle[0])).perform(scrollTo(), click());
+        sleep(1500);
+        onView(withId(R.id.btnCloseAttending)).perform(click());
+        sleep(500);
+    }
+
+    /**
+     * Captures a TextView's text into a single-element holder. Lets a test
+     * grab a dynamically-rendered title (e.g. from the external ISU API) and
+     * use it in later assertions.
+     */
+    private static ViewAction captureText(final String[] holder) {
+        return new ViewAction() {
+            @Override
+            public Matcher<View> getConstraints() {
+                return isAssignableFrom(TextView.class);
+            }
+            @Override
+            public String getDescription() {
+                return "capture TextView text into holder";
+            }
+            @Override
+            public void perform(UiController uiController, View view) {
+                holder[0] = ((TextView) view).getText().toString();
+            }
+        };
     }
 
     private static Matcher<View> firstCardIn(final int parentId) {
