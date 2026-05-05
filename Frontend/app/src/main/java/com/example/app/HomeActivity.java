@@ -12,7 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import com.google.android.libraries.places.api.Places;
 import com.android.volley.VolleyError;
 import com.example.app.network.APIHandler;
 import com.example.app.ui.ProfileActivity;

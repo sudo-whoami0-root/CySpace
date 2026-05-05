@@ -14,6 +14,8 @@ import android.view.View;
 import android.widget.Button;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.google.android.libraries.places.api.Places;
+
 public class MainActivity extends AppCompatActivity {
 
     private Button signupButton;
@@ -23,6 +25,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+
+        new Thread(() -> {
+            if (!Places.isInitialized()) {
+                Places.initialize(getApplicationContext(), "AIzaSyA-sn4ZmKDQPoVXTiShmC6Q8qCrqb-xST0");
+            }
+        }).start();
+
         setContentView(R.layout.activity_main);
 
         // TODO: dev skip — remove before release
