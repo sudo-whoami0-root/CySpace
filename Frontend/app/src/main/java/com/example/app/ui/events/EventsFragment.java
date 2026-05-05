@@ -321,6 +321,7 @@ import java.util.List;
             ((TextView) card.findViewById(R.id.eventDescription)).setText(desc);
             ((TextView) card.findViewById(R.id.eventDate)).setText(date);
             ((TextView) card.findViewById(R.id.eventTime)).setText(time);
+            card.findViewById(R.id.eventCreatorRow).setVisibility(View.GONE);
 
             final int finalEventId = eventId;
             card.setOnClickListener(v -> {
@@ -362,11 +363,21 @@ import java.util.List;
             TextView desc = card.findViewById(R.id.eventDescription);
             TextView date = card.findViewById(R.id.eventDate);
             TextView time = card.findViewById(R.id.eventTime);
+            TextView creatorName = card.findViewById(R.id.eventCreatorName);
+            View creatorRow = card.findViewById(R.id.eventCreatorRow);
 
             title.setText(event.getTitle());
             desc.setText(event.getDescription());
             date.setText(event.getDate());
             time.setText(event.getTime());
+
+            String creator = event.getCreator();
+            if (creator != null && !creator.trim().isEmpty()) {
+                creatorName.setText(creator);
+                creatorRow.setVisibility(View.VISIBLE);
+            } else {
+                creatorRow.setVisibility(View.GONE);
+            }
 
             card.setOnClickListener(v -> {
                 EventsRsvpDialogFragment dialog =
