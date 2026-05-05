@@ -303,6 +303,72 @@ public class ChristianSystemTest {
         onView(eventCardWithTitle(editedTitle)).check(doesNotExist());
     }
 
+    /**
+     * Segment C — verifies the new "posted by" creator row on user-created
+     * event cards. Creates an event as JarMuser, filters the list down to it,
+     * asserts the creator row is VISIBLE and the username text matches.
+     */
+    @Test
+    public void testCreatedEventShowsCreatorRow() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title = "Creator Row Test - #" + suffix;
+
+        // CREATE
+        onView(withId(R.id.btnCreateEvent)).perform(click());
+        sleep(500);
+        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
+        onView(withId(R.id.inputDescription)).perform(typeText("creator row test"), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(typeText("test loc"), closeSoftKeyboard());
+        onView(withId(R.id.btnPostEvent)).perform(click());
+        sleep(500);
+        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+        sleep(2000); // create + loadEventsFromBackend refresh
+
+        // Filter so the new card is near the top of the list.
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(title), closeSoftKeyboard());
+        sleep(500);
+
+        // VERIFY — creator row visible, name TextView shows the logged-in username.
+        // (Backend returns creator as nested User object; Event.fromJson pulls username.)
+        onView(eventCardWithTitle(title)).perform(scrollTo());
+        onView(creatorRowForCard(title))
+                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+        onView(creatorNameForCard(title))
+                .check(matches(withText(USERNAME)));
+
+        // CLEANUP — delete the event so the test is idempotent across runs.
+        onView(eventCardWithTitle(title)).perform(click());
+        sleep(500);
+        onView(withId(R.id.btnDeleteEvent)).perform(click());
+        sleep(2000);
+    }
+
+    /**
+     * Segment C — verifies ISU-sourced event cards hide the creator row (they
+     * have no user creator). Depends on the external ISU API being reachable;
+     * if it's down, isuEvents is empty and this test fails NoMatchingView.
+     */
+    @Test
+    public void testIsuEventHidesCreatorRow() {
+        login();
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+
+        onView(withId(R.id.tabIsu)).perform(click());
+        sleep(3000); // ISU API fetch + render
+
+        // Scope to the first ISU card to avoid AmbiguousViewMatcher across rows.
+        onView(allOf(
+                withId(R.id.eventCreatorRow),
+                isDescendantOfA(firstCardIn(R.id.eventsContainer))))
+                .check(matches(withEffectiveVisibility(Visibility.GONE)));
+    }
+
     private static Matcher<View> firstCardIn(final int parentId) {
         return new TypeSafeMatcher<View>() {
             @Override
@@ -333,6 +399,26 @@ public class ChristianSystemTest {
                 withId(R.id.eventTitle),
                 withText(title),
                 isDescendantOfA(withId(parentId)));
+    }
+
+    /**
+     * The "posted by" row on a specific event card. eventCreatorRow and
+     * eventTitle are siblings inside the card's vertical LinearLayout, so we
+     * scope by sibling-of-title.
+     */
+    private static Matcher<View> creatorRowForCard(String title) {
+        return allOf(
+                withId(R.id.eventCreatorRow),
+                hasSibling(allOf(withId(R.id.eventTitle), withText(title))));
+    }
+
+    /**
+     * The username TextView inside the creator row of a specific event card.
+     */
+    private static Matcher<View> creatorNameForCard(String title) {
+        return allOf(
+                withId(R.id.eventCreatorName),
+                isDescendantOfA(creatorRowForCard(title)));
     }
 
     /**
