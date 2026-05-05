@@ -17,6 +17,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibilit
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
+import static org.junit.Assert.assertTrue;
 
 import android.view.View;
 import android.view.ViewGroup;
@@ -751,6 +752,65 @@ public class ChristianSystemTest {
 
         onView(withId(R.id.searchInput))
                 .perform(scrollTo(), replaceText(title), closeSoftKeyboard());
+        sleep(500);
+        deleteEvent(title);
+    }
+
+    /**
+     * Segment E — verifies the Home dashboard's "Events Live" count is
+     * populated as a non-negative integer after HomeFragment.onCreateView
+     * runs api.getEvents() and writes events.length() into eventsLiveCount.
+     * Default placeholder text is "—" — if the API hasn't responded by the
+     * sleep window, parseInt fails with a clear NumberFormatException.
+     */
+    @Test
+    public void testEventsLiveCountIsNumeric() {
+        login();
+        sleep(3000); // getEvents() round-trip + UI update
+
+        final String[] count = new String[1];
+        onView(withId(R.id.eventsLiveCount)).perform(captureText(count));
+
+        int parsed = Integer.parseInt(count[0]);
+        assertTrue("Expected non-negative count, got " + parsed, parsed >= 0);
+    }
+
+    /**
+     * Segment E — creating an event in the Events fragment then returning to
+     * the Home tab should show an incremented count. NavController's default
+     * replace() rebuilds HomeFragment, which re-fires api.getEvents().
+     */
+    @Test
+    public void testEventsLiveCountUpdatesAfterCreate() {
+        login();
+        sleep(3000);
+
+        final String[] before = new String[1];
+        onView(withId(R.id.eventsLiveCount)).perform(captureText(before));
+        int beforeCount = Integer.parseInt(before[0]);
+
+        int suffix = (int) (Math.random() * 100000);
+        String title = "HomeCount Test - #" + suffix;
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        createEvent(title, "desc", "loc", false);
+
+        // Back to Home — HomeFragment recreates and refetches the count.
+        onView(withId(R.id.tabHome)).perform(click());
+        sleep(4000);
+
+        final String[] after = new String[1];
+        onView(withId(R.id.eventsLiveCount)).perform(captureText(after));
+        int afterCount = Integer.parseInt(after[0]);
+
+        assertTrue("Expected count to grow after create. before=" + beforeCount
+                + " after=" + afterCount, afterCount > beforeCount);
+
+        // CLEANUP — go back to Events and delete the event we created.
+        onView(withId(R.id.tabEvents)).perform(click());
+        sleep(1500);
+        onView(withId(R.id.searchInput))
+                .perform(scrollTo(), typeText(title), closeSoftKeyboard());
         sleep(500);
         deleteEvent(title);
     }
