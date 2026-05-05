@@ -20,8 +20,10 @@ public class EventsController {
 
     //gets specific event by id
     @GetMapping("/events/{id}")
-    public Events getEventById(@PathVariable long id){
-        return eventService.getEventByID(id);
+    public ResponseEntity<Events> getEventById(@PathVariable long id){
+        Events event = eventService.getEventByID(id);
+        if (event == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(event);
     }
 
     //gets filtered event list by category (CATEGORY IS AN ENUM)

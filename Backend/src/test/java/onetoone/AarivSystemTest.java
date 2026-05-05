@@ -461,7 +461,7 @@ public class AarivSystemTest {
                 .when()
                 .put("/users/9999")
                 .then()
-                .statusCode(200);
+                .statusCode(404);
 
 
     }

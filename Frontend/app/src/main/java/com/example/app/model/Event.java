@@ -133,6 +133,10 @@ public class Event {
             try {
                 category = Category.valueOf(obj.optString("category", "SOCIAL"));
             } catch (Exception ignored) {}
+            JSONObject creatorObj = obj.optJSONObject("creator");
+            String creatorName = (creatorObj != null)
+                    ? creatorObj.optString("username", "")
+                    : obj.optString("creator", "");
             return new Event(
                     obj.optInt("eventId", 0),
                     obj.optString("title", ""),
@@ -141,7 +145,7 @@ public class Event {
                     obj.optString("time", ""),
                     obj.optString("location", ""),
                     visibility,
-                    obj.optString("creator", ""),
+                    creatorName,
                     attendeeList,
                     obj.optInt("attending", 0),
                     category
