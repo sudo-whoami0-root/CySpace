@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.home</a> &gt; <span class="el_source">HomeFragment.java</span></div><h1>HomeFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.home;
+
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import android.os.Handler;
+import android.os.Looper;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
+import com.example.app.HomeActivity;
+import com.example.app.R;
+import com.example.app.databinding.FragmentHomeBinding;
+import com.example.app.network.APIHandler;
+
+<span class="fc" id="L24">public class HomeFragment extends Fragment {</span>
+
+    private FragmentHomeBinding binding;
+    private ImageButton menuButton;
+    private String username;
+    private TrendingWebSocketManager wsManager;
+    private TextView trendingTitleText;
+    private TextView trendingDetailsText;
+    private TextView trendingRankBadge;
+    private LinearLayout trendingDots;
+    private TextView eventsLiveCount;
+<span class="fc" id="L35">    private List&lt;JSONObject&gt; trendingList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L36">    private int currentIndex = 0;</span>
+<span class="fc" id="L37">    private final Handler handler = new Handler(Looper.getMainLooper());</span>
+<span class="fc" id="L38">    private final Runnable rotateRunnable = new Runnable() {</span>
+        @Override
+        public void run() {
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (!trendingList.isEmpty()) {</span>
+<span class="fc" id="L42">                int index = currentIndex % trendingList.size();</span>
+<span class="fc" id="L43">                JSONObject event = trendingList.get(index);</span>
+
+<span class="fc" id="L45">                String title = event.optString(&quot;title&quot;);</span>
+<span class="fc" id="L46">                String location = event.optString(&quot;location&quot;);</span>
+<span class="fc" id="L47">                int attending = event.optInt(&quot;attending&quot;);</span>
+
+<span class="fc" id="L49">                int rank = index + 1;</span>
+                String badge;
+<span class="pc bpc" id="L51" title="1 of 4 branches missed.">                switch (rank) {</span>
+<span class="fc" id="L52">                    case 1: badge = &quot;\uD83E\uDD47&quot;; break; // 🥇</span>
+<span class="fc" id="L53">                    case 2: badge = &quot;\uD83E\uDD48&quot;; break; // 🥈</span>
+<span class="fc" id="L54">                    case 3: badge = &quot;\uD83E\uDD49&quot;; break; // 🥉</span>
+<span class="nc" id="L55">                    default: badge = &quot;#&quot; + rank;</span>
+                }
+
+<span class="fc" id="L58">                trendingRankBadge.setText(badge);</span>
+<span class="fc" id="L59">                trendingTitleText.setText(title);</span>
+<span class="fc" id="L60">                trendingDetailsText.setText(location + &quot;   &quot; + attending + &quot; going&quot;);</span>
+
+<span class="fc" id="L62">                updateDots(index);</span>
+
+<span class="fc" id="L64">                currentIndex++;</span>
+            }
+<span class="fc" id="L66">            handler.postDelayed(this, 2500);</span>
+<span class="fc" id="L67">        }</span>
+    };
+
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container, Bundle savedInstanceState) {
+<span class="fc" id="L72">        binding = FragmentHomeBinding.inflate(inflater, container, false);</span>
+<span class="fc" id="L73">        View root = binding.getRoot();</span>
+
+<span class="fc" id="L75">        SharedPreferences prefs = requireActivity().getSharedPreferences(&quot;auth&quot;, requireActivity().MODE_PRIVATE);</span>
+<span class="fc" id="L76">        username = prefs.getString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="fc" id="L78">        trendingTitleText = root.findViewById(R.id.trendingEventTitle);</span>
+<span class="fc" id="L79">        trendingDetailsText = root.findViewById(R.id.trendingEventDetails);</span>
+<span class="fc" id="L80">        trendingRankBadge = root.findViewById(R.id.trendingRankBadge);</span>
+<span class="fc" id="L81">        trendingDots = root.findViewById(R.id.trendingDots);</span>
+<span class="fc" id="L82">        eventsLiveCount = root.findViewById(R.id.eventsLiveCount);</span>
+
+<span class="fc" id="L84">        APIHandler api = new APIHandler(getContext());</span>
+<span class="fc" id="L85">        wsManager = new TrendingWebSocketManager();</span>
+
+<span class="fc" id="L87">        api.getTrendingEvents(response -&gt; {</span>
+<span class="fc" id="L88">            trendingList.clear();</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc" id="L90">                trendingList.add(response.optJSONObject(i));</span>
+            }
+<span class="fc" id="L92">            rebuildDots();</span>
+<span class="fc" id="L93">            currentIndex = 0;</span>
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">            if (!trendingList.isEmpty()) {</span>
+<span class="fc" id="L95">                handler.removeCallbacks(rotateRunnable);</span>
+<span class="fc" id="L96">                handler.post(rotateRunnable);</span>
+            }
+<span class="pc" id="L98">        }, error -&gt; Log.e(&quot;TRENDING&quot;, &quot;Failed initial load&quot;));</span>
+
+<span class="pc" id="L100">        wsManager.connect(eventsArray -&gt; requireActivity().runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L101">            trendingList.clear();</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">            for (int i = 0; i &lt; eventsArray.length(); i++) {</span>
+<span class="nc" id="L103">                trendingList.add(eventsArray.optJSONObject(i));</span>
+            }
+<span class="nc" id="L105">            rebuildDots();</span>
+<span class="nc" id="L106">            currentIndex = 0;</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">            if (!trendingList.isEmpty()) {</span>
+<span class="nc" id="L108">                handler.removeCallbacks(rotateRunnable);</span>
+<span class="nc" id="L109">                handler.post(rotateRunnable);</span>
+            }
+<span class="nc" id="L111">        }));</span>
+
+<span class="fc" id="L113">        api.getEvents(events -&gt; {</span>
+<span class="fc" id="L114">            eventsLiveCount.setText(String.valueOf(events.length()));</span>
+<span class="pc" id="L115">        }, error -&gt; Log.e(&quot;HOME&quot;, &quot;Failed to load events count&quot;));</span>
+
+<span class="fc" id="L117">        menuButton = requireActivity().findViewById(R.id.menuButton);</span>
+<span class="fc" id="L118">        menuButton.setOnClickListener(v -&gt; ((HomeActivity) requireActivity()).openDrawer());</span>
+
+<span class="fc" id="L120">        return root;</span>
+    }
+
+    private void rebuildDots() {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if (trendingDots == null) return;</span>
+<span class="fc" id="L125">        trendingDots.removeAllViews();</span>
+<span class="fc" id="L126">        int size = (int) (8 * getResources().getDisplayMetrics().density);</span>
+<span class="fc" id="L127">        int margin = (int) (3 * getResources().getDisplayMetrics().density);</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        for (int i = 0; i &lt; trendingList.size(); i++) {</span>
+<span class="fc" id="L129">            View dot = new View(getContext());</span>
+<span class="fc" id="L130">            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);</span>
+<span class="fc" id="L131">            lp.setMargins(margin, 0, margin, 0);</span>
+<span class="fc" id="L132">            dot.setLayoutParams(lp);</span>
+<span class="fc" id="L133">            dot.setBackgroundResource(R.drawable.dot_trending_inactive);</span>
+<span class="fc" id="L134">            trendingDots.addView(dot);</span>
+        }
+<span class="fc" id="L136">    }</span>
+
+    private void updateDots(int activeIndex) {
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">        if (trendingDots == null) return;</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        for (int i = 0; i &lt; trendingDots.getChildCount(); i++) {</span>
+<span class="fc" id="L141">            View dot = trendingDots.getChildAt(i);</span>
+<span class="fc bfc" id="L142" title="All 2 branches covered.">            dot.setBackgroundResource(i == activeIndex</span>
+<span class="fc" id="L143">                    ? R.drawable.dot_trending_active</span>
+<span class="fc" id="L144">                    : R.drawable.dot_trending_inactive);</span>
+        }
+<span class="fc" id="L146">    }</span>
+
+    @Override
+    public void onDestroyView() {
+<span class="fc" id="L150">        super.onDestroyView();</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        if (wsManager != null) wsManager.disconnect();</span>
+<span class="fc" id="L152">        handler.removeCallbacks(rotateRunnable);</span>
+<span class="fc" id="L153">        binding = null;</span>
+<span class="fc" id="L154">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

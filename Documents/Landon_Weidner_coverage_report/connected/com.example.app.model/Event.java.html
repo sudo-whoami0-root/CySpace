@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Event.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.model</a> &gt; <span class="el_source">Event.java</span></div><h1>Event.java</h1><pre class="source lang-java linenums">package com.example.app.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public class Event {
+    private int eventId;
+    private String title;
+    private String description;
+    private String date;
+    private String time;
+    private String location;
+<span class="nc" id="L15">    public enum Visibility {</span>
+<span class="nc" id="L16">        PUBLIC, PRIVATE</span>
+    }
+    private Visibility visibility;
+    private String creator;
+    private List&lt;String&gt; attendees;
+    private int attending;
+<span class="nc" id="L22">    public enum Category {</span>
+<span class="nc" id="L23">        SOCIAL, ACADEMIC, ISU</span>
+    }
+    private Category category;
+
+    // Constructors
+
+    public Event(int eventId, String title, String description, String date,
+                 String time, String location, Visibility visibility, String creator,
+                 List&lt;String&gt; attendees, int attending, Category category)
+<span class="nc" id="L32">    {</span>
+<span class="nc" id="L33">        this.eventId = eventId;</span>
+<span class="nc" id="L34">        this.title = title;</span>
+<span class="nc" id="L35">        this.description = description;</span>
+<span class="nc" id="L36">        this.date = date;</span>
+<span class="nc" id="L37">        this.time = time;</span>
+<span class="nc" id="L38">        this.location = location;</span>
+<span class="nc" id="L39">        this.visibility = visibility;</span>
+<span class="nc" id="L40">        this.creator = creator;</span>
+<span class="nc" id="L41">        this.attending = attending;</span>
+<span class="nc" id="L42">        this.category = category;</span>
+<span class="nc" id="L43">        this.attendees = attendees;</span>
+<span class="nc" id="L44">    }</span>
+
+    // Simplified constructor (for RSVP dialog, mock data, etc.)
+    public Event(int eventId, String title, String description, String date,
+<span class="nc" id="L48">                 String time, String location, int attending, Category category) {</span>
+<span class="nc" id="L49">        this.eventId = eventId;</span>
+<span class="nc" id="L50">        this.title = title;</span>
+<span class="nc" id="L51">        this.description = description;</span>
+<span class="nc" id="L52">        this.date = date;</span>
+<span class="nc" id="L53">        this.time = time;</span>
+<span class="nc" id="L54">        this.location = location;</span>
+<span class="nc" id="L55">        this.attending = attending;</span>
+<span class="nc" id="L56">        this.visibility = Visibility.PUBLIC;</span>
+<span class="nc" id="L57">        this.creator = &quot;&quot;;</span>
+<span class="nc" id="L58">        this.attendees = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L59">        this.category = category;</span>
+<span class="nc" id="L60">    }</span>
+
+    // Getters and setters
+    public int getEventId() {
+<span class="nc" id="L64">        return eventId;</span>
+    }
+
+    public String getTitle() {
+<span class="nc" id="L68">        return title;</span>
+    }
+
+    public String getDescription() {
+<span class="nc" id="L72">        return description;</span>
+    }
+
+    public String getDate() {
+<span class="nc" id="L76">        return date;</span>
+    }
+
+    public String getTime() {
+<span class="nc" id="L80">        return time;</span>
+    }
+
+    public String getLocation() {
+<span class="nc" id="L84">        return location;</span>
+    }
+
+    public Visibility getVisibility() {
+<span class="nc" id="L88">        return visibility;</span>
+    }
+
+    public String getCreator() {
+<span class="nc" id="L92">        return creator;</span>
+    }
+
+    public int getAttending() {
+<span class="nc" id="L96">        return attending;</span>
+    }
+
+    public Category getCategory() {
+<span class="nc" id="L100">        return category;</span>
+    }
+
+    public List&lt;String&gt; getAttendees() {
+<span class="nc" id="L104">        return attendees;</span>
+    }
+
+    public void setAttendees(List&lt;String&gt; attendees) {
+<span class="nc" id="L108">        this.attendees = attendees;</span>
+<span class="nc" id="L109">    }</span>
+
+    public String getShortLocation() {
+<span class="nc" id="L112">        int comma = location.indexOf(',');</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        return (comma &gt; 0) ? location.substring(0, comma) : location;</span>
+    }
+
+    public static Event fromJson(JSONObject obj) {
+        try {
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            if (obj.has(&quot;event&quot;)) {</span>
+<span class="nc" id="L119">                obj = obj.getJSONObject(&quot;event&quot;);</span>
+            }
+<span class="nc" id="L121">            List&lt;String&gt; attendeeList = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L122">            JSONArray arr = obj.optJSONArray(&quot;attendees&quot;);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            if (arr != null) {</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">                for (int j = 0; j &lt; arr.length(); j++) {</span>
+<span class="nc" id="L125">                    attendeeList.add(arr.getString(j));</span>
+                }
+            }
+<span class="nc" id="L128">            Visibility visibility = Visibility.PUBLIC;</span>
+            try {
+<span class="nc" id="L130">                visibility = Visibility.valueOf(obj.optString(&quot;visibility&quot;, &quot;PUBLIC&quot;));</span>
+<span class="nc" id="L131">            } catch (Exception ignored) {}</span>
+<span class="nc" id="L132">            Category category = Category.SOCIAL;</span>
+            try {
+<span class="nc" id="L134">                category = Category.valueOf(obj.optString(&quot;category&quot;, &quot;SOCIAL&quot;));</span>
+<span class="nc" id="L135">            } catch (Exception ignored) {}</span>
+<span class="nc" id="L136">            return new Event(</span>
+<span class="nc" id="L137">                    obj.optInt(&quot;eventId&quot;, 0),</span>
+<span class="nc" id="L138">                    obj.optString(&quot;title&quot;, &quot;&quot;),</span>
+<span class="nc" id="L139">                    obj.optString(&quot;description&quot;, &quot;&quot;),</span>
+<span class="nc" id="L140">                    obj.optString(&quot;date&quot;, &quot;&quot;),</span>
+<span class="nc" id="L141">                    obj.optString(&quot;time&quot;, &quot;&quot;),</span>
+<span class="nc" id="L142">                    obj.optString(&quot;location&quot;, &quot;&quot;),</span>
+                    visibility,
+<span class="nc" id="L144">                    obj.optString(&quot;creator&quot;, &quot;&quot;),</span>
+                    attendeeList,
+<span class="nc" id="L146">                    obj.optInt(&quot;attending&quot;, 0),</span>
+                    category
+            );
+<span class="nc" id="L149">        } catch (Exception e) {</span>
+<span class="nc" id="L150">            e.printStackTrace(); // 🔥 ADD THIS FOR DEBUGGING</span>
+<span class="nc" id="L151">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

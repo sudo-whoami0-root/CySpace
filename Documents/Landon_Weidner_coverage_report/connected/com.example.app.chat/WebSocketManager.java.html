@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WebSocketManager.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.chat</a> &gt; <span class="el_source">WebSocketManager.java</span></div><h1>WebSocketManager.java</h1><pre class="source lang-java linenums">package com.example.app.chat;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.CompositeDisposable;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.functions.Consumer;
+import io.reactivex.schedulers.Schedulers;
+import ua.naiksoftware.stomp.Stomp;
+import ua.naiksoftware.stomp.StompClient;
+import ua.naiksoftware.stomp.dto.StompMessage;
+
+public class WebSocketManager {
+
+    private static final String TAG = &quot;WebSocketManager&quot;;
+    private static volatile WebSocketManager instance;
+
+    private StompClient stompClient;
+<span class="nc" id="L25">    private final Map&lt;String, Disposable&gt; subscriptions = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L26">    private CompositeDisposable compositeDisposable = new CompositeDisposable();</span>
+<span class="nc" id="L27">    private boolean isConnected = false;</span>
+<span class="nc" id="L28">    private boolean intentionalDisconnect = false;</span>
+
+    // Callback run after a successful reconnect — set by HangoutFragment to re-subscribe
+    private Runnable reconnectCallback;
+    // Callback run when connection is lost — set by HangoutFragment to show the banner
+    private Runnable disconnectedCallback;
+
+<span class="nc" id="L35">    private final Handler reconnectHandler = new Handler(Looper.getMainLooper());</span>
+<span class="nc" id="L36">    private int reconnectDelay = 2000; // ms, doubles each attempt up to 30s</span>
+
+<span class="nc" id="L38">    private WebSocketManager() {}</span>
+
+    public static WebSocketManager getInstance() {
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (instance == null) {</span>
+<span class="nc" id="L42">            synchronized (WebSocketManager.class) {</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">                if (instance == null) {</span>
+<span class="nc" id="L44">                    instance = new WebSocketManager();</span>
+                }
+<span class="nc" id="L46">            }</span>
+        }
+<span class="nc" id="L48">        return instance;</span>
+    }
+
+    public void setReconnectCallback(Runnable callback) {
+<span class="nc" id="L52">        this.reconnectCallback = callback;</span>
+<span class="nc" id="L53">    }</span>
+
+    public void setDisconnectedCallback(Runnable callback) {
+<span class="nc" id="L56">        this.disconnectedCallback = callback;</span>
+<span class="nc" id="L57">    }</span>
+
+    public void connect(String host, Runnable onConnected) {
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (isConnected) {</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">            if (onConnected != null) onConnected.run();</span>
+<span class="nc" id="L62">            return;</span>
+        }
+
+<span class="nc" id="L65">        intentionalDisconnect = false;</span>
+<span class="nc" id="L66">        String url = &quot;ws://&quot; + host + &quot;/ws&quot;;</span>
+<span class="nc" id="L67">        stompClient = Stomp.over(Stomp.ConnectionProvider.OKHTTP, url);</span>
+
+<span class="nc" id="L69">        Disposable lifecycle = stompClient.lifecycle()</span>
+<span class="nc" id="L70">            .subscribeOn(Schedulers.io())</span>
+<span class="nc" id="L71">            .observeOn(AndroidSchedulers.mainThread())</span>
+<span class="nc" id="L72">            .subscribe(event -&gt; {</span>
+<span class="nc bnc" id="L73" title="All 4 branches missed.">                switch (event.getType()) {</span>
+                    case OPENED:
+<span class="nc" id="L75">                        isConnected = true;</span>
+<span class="nc" id="L76">                        reconnectDelay = 2000;</span>
+<span class="nc" id="L77">                        Log.d(TAG, &quot;WebSocket opened&quot;);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">                        if (onConnected != null) onConnected.run();</span>
+                        break;
+                    case CLOSED:
+<span class="nc" id="L81">                        isConnected = false;</span>
+<span class="nc" id="L82">                        Log.d(TAG, &quot;WebSocket closed (intentional=&quot; + intentionalDisconnect + &quot;)&quot;);</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">                        if (!intentionalDisconnect) {</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">                            if (disconnectedCallback != null) disconnectedCallback.run();</span>
+<span class="nc" id="L85">                            scheduleReconnect(host, onConnected);</span>
+                        }
+                        break;
+                    case ERROR:
+<span class="nc" id="L89">                        isConnected = false;</span>
+<span class="nc" id="L90">                        Log.e(TAG, &quot;WebSocket error: &quot; + event.getException());</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">                        if (!intentionalDisconnect) {</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">                            if (disconnectedCallback != null) disconnectedCallback.run();</span>
+<span class="nc" id="L93">                            scheduleReconnect(host, onConnected);</span>
+                        }
+                        break;
+                    default:
+                        break;
+                }
+<span class="nc" id="L99">            }, throwable -&gt; Log.e(TAG, &quot;Lifecycle subscribe error&quot;, throwable));</span>
+
+<span class="nc" id="L101">        compositeDisposable.add(lifecycle);</span>
+<span class="nc" id="L102">        stompClient.connect();</span>
+<span class="nc" id="L103">    }</span>
+
+    private void scheduleReconnect(String host, Runnable onConnected) {
+<span class="nc" id="L106">        int delay = reconnectDelay;</span>
+<span class="nc" id="L107">        reconnectDelay = Math.min(reconnectDelay * 2, 30000);</span>
+<span class="nc" id="L108">        Log.d(TAG, &quot;Reconnecting in &quot; + delay + &quot;ms&quot;);</span>
+<span class="nc" id="L109">        reconnectHandler.postDelayed(() -&gt; {</span>
+<span class="nc bnc" id="L110" title="All 4 branches missed.">            for (Disposable d : subscriptions.values()) { if (d != null) d.dispose(); }</span>
+<span class="nc" id="L111">            subscriptions.clear();</span>
+<span class="nc" id="L112">            compositeDisposable.clear();</span>
+<span class="nc" id="L113">            compositeDisposable = new CompositeDisposable();</span>
+<span class="nc" id="L114">            connect(host, () -&gt; {</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                if (onConnected != null) onConnected.run();</span>
+<span class="nc bnc" id="L116" title="All 2 branches missed.">                if (reconnectCallback != null) reconnectCallback.run();</span>
+<span class="nc" id="L117">            });</span>
+<span class="nc" id="L118">        }, delay);</span>
+<span class="nc" id="L119">    }</span>
+
+    public void subscribe(String destination, Consumer&lt;StompMessage&gt; onMessage) {
+<span class="nc" id="L122">        Disposable existing = subscriptions.remove(destination);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">        if (existing != null) existing.dispose();</span>
+
+<span class="nc" id="L125">        Log.d(TAG, &quot;Subscribing to: &quot; + destination);</span>
+<span class="nc" id="L126">        Disposable d = stompClient.topic(destination)</span>
+<span class="nc" id="L127">            .subscribeOn(Schedulers.io())</span>
+<span class="nc" id="L128">            .observeOn(AndroidSchedulers.mainThread())</span>
+<span class="nc" id="L129">            .subscribe(</span>
+                message -&gt; {
+<span class="nc" id="L131">                    Log.d(TAG, &quot;Received on &quot; + destination + &quot;: &quot; + message.getPayload());</span>
+                    try {
+<span class="nc" id="L133">                        onMessage.accept(message);</span>
+<span class="nc" id="L134">                    } catch (Exception e) {</span>
+<span class="nc" id="L135">                        Log.e(TAG, &quot;Message handling error for &quot; + destination, e);</span>
+<span class="nc" id="L136">                    }</span>
+<span class="nc" id="L137">                },</span>
+<span class="nc" id="L138">                throwable -&gt; Log.e(TAG, &quot;Subscribe error for &quot; + destination, throwable)</span>
+            );
+<span class="nc" id="L140">        subscriptions.put(destination, d);</span>
+<span class="nc" id="L141">        compositeDisposable.add(d);</span>
+<span class="nc" id="L142">    }</span>
+
+    public void send(String destination, String jsonPayload) {
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        if (stompClient == null) return;</span>
+<span class="nc" id="L146">        stompClient.send(destination, jsonPayload)</span>
+<span class="nc" id="L147">            .subscribeOn(Schedulers.io())</span>
+<span class="nc" id="L148">            .subscribe(</span>
+<span class="nc" id="L149">                () -&gt; Log.d(TAG, &quot;Sent to &quot; + destination),</span>
+<span class="nc" id="L150">                throwable -&gt; Log.e(TAG, &quot;Send failed&quot;, throwable)</span>
+            );
+<span class="nc" id="L152">    }</span>
+
+    public void unsubscribe(String destination) {
+<span class="nc" id="L155">        Disposable d = subscriptions.remove(destination);</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">        if (d != null) d.dispose();</span>
+<span class="nc" id="L157">    }</span>
+
+    public void disconnect() {
+<span class="nc" id="L160">        intentionalDisconnect = true;</span>
+<span class="nc" id="L161">        reconnectHandler.removeCallbacksAndMessages(null);</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">        for (Disposable d : subscriptions.values()) {</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">            if (d != null) d.dispose();</span>
+<span class="nc" id="L164">        }</span>
+<span class="nc" id="L165">        subscriptions.clear();</span>
+<span class="nc" id="L166">        compositeDisposable.clear();</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">        if (stompClient != null) stompClient.disconnect();</span>
+<span class="nc" id="L168">        isConnected = false;</span>
+<span class="nc" id="L169">    }</span>
+
+    public boolean isConnected() {
+<span class="nc" id="L172">        return isConnected;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>
