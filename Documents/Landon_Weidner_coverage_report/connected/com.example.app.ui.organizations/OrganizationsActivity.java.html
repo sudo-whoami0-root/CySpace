@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrganizationsActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.organizations</a> &gt; <span class="el_source">OrganizationsActivity.java</span></div><h1>OrganizationsActivity.java</h1><pre class="source lang-java linenums">package com.example.app.ui.organizations;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.app.HomeActivity;
+import com.example.app.MainActivity;
+import com.example.app.R;
+import com.example.app.network.APIHandler;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+<span class="fc" id="L28">public class OrganizationsActivity extends AppCompatActivity {</span>
+
+    private LinearLayout container;
+    private APIHandler api;
+    private TextView btnAddOrganization;
+    private ImageButton backButton;
+    private EditText searchInput;
+
+<span class="fc" id="L36">    private JSONArray allOrganizations = new JSONArray();</span>
+<span class="fc" id="L37">    private String searchQuery = &quot;&quot;;</span>
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L41">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L42">        setContentView(R.layout.activity_organizations);</span>
+
+<span class="fc" id="L44">        container = findViewById(R.id.organizationsContainer);</span>
+<span class="fc" id="L45">        api = new APIHandler(this);</span>
+<span class="fc" id="L46">        btnAddOrganization = findViewById(R.id.addOrganization);</span>
+<span class="fc" id="L47">        backButton = findViewById(R.id.orgBackButton);</span>
+<span class="fc" id="L48">        searchInput = findViewById(R.id.orgSearchInput);</span>
+<span class="fc" id="L49">        SharedPreferences prefs = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE);</span>
+
+<span class="fc" id="L51">        backButton.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L52">            Intent intent = new Intent(this, HomeActivity.class);</span>
+<span class="fc" id="L53">            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);</span>
+<span class="fc" id="L54">            startActivity(intent);</span>
+<span class="fc" id="L55">            finish();</span>
+<span class="fc" id="L56">        });</span>
+
+<span class="fc" id="L58">        searchInput.addTextChangedListener(new TextWatcher() {</span>
+<span class="nc" id="L59">            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}</span>
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
+<span class="nc" id="L61">                searchQuery = s.toString().trim().toLowerCase();</span>
+<span class="nc" id="L62">                renderOrganizations();</span>
+<span class="nc" id="L63">            }</span>
+<span class="nc" id="L64">            @Override public void afterTextChanged(Editable s) {}</span>
+        });
+
+<span class="fc" id="L67">        loadOrganizations();</span>
+
+<span class="fc" id="L69">        btnAddOrganization.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L70">            OrganizationsCreateDialogFragment dialog = new OrganizationsCreateDialogFragment();</span>
+<span class="fc" id="L71">            dialog.setOnOrganizationCreatedListener(org -&gt; {</span>
+                try {
+<span class="fc" id="L73">                    JSONObject body = new JSONObject();</span>
+<span class="fc" id="L74">                    body.put(&quot;name&quot;, org.getString(&quot;name&quot;));</span>
+<span class="fc" id="L75">                    body.put(&quot;description&quot;, org.getString(&quot;description&quot;));</span>
+<span class="fc" id="L76">                    body.put(&quot;creatorId&quot;, prefs.getInt(&quot;userId&quot;, -1));</span>
+<span class="fc" id="L77">                    api.createOrganization(body,</span>
+<span class="fc" id="L78">                            response -&gt; loadOrganizations(),</span>
+<span class="nc" id="L79">                            error -&gt; Toast.makeText(this, &quot;Failed to create organization&quot;, Toast.LENGTH_SHORT).show()</span>
+                    );
+<span class="nc" id="L81">                } catch (Exception e) {</span>
+<span class="nc" id="L82">                    e.printStackTrace();</span>
+<span class="fc" id="L83">                }</span>
+<span class="fc" id="L84">            });</span>
+<span class="fc" id="L85">            dialog.show(getSupportFragmentManager(), &quot;create_org&quot;);</span>
+<span class="fc" id="L86">        });</span>
+<span class="fc" id="L87">    }</span>
+
+    private void loadOrganizations() {
+<span class="fc" id="L90">        api.getOrganizations(</span>
+                response -&gt; {
+<span class="fc" id="L92">                    allOrganizations = response;</span>
+<span class="fc" id="L93">                    renderOrganizations();</span>
+<span class="fc" id="L94">                },</span>
+<span class="nc" id="L95">                error -&gt; error.printStackTrace()</span>
+        );
+<span class="fc" id="L97">    }</span>
+
+    private void renderOrganizations() {
+<span class="fc" id="L100">        container.removeAllViews();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (int i = 0; i &lt; allOrganizations.length(); i++) {</span>
+            try {
+<span class="fc" id="L103">                JSONObject org = allOrganizations.getJSONObject(i);</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">                if (matchesSearch(org)) {</span>
+<span class="fc" id="L105">                    addOrganizationCard(org);</span>
+                }
+<span class="nc" id="L107">            } catch (Exception e) {</span>
+<span class="nc" id="L108">                Log.e(&quot;ORG_DEBUG&quot;, &quot;render fail&quot;, e);</span>
+<span class="fc" id="L109">            }</span>
+        }
+<span class="fc" id="L111">    }</span>
+
+    private boolean matchesSearch(JSONObject org) {
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        if (searchQuery.isEmpty()) return true;</span>
+<span class="nc" id="L115">        String name = org.optString(&quot;name&quot;, &quot;&quot;).toLowerCase();</span>
+<span class="nc" id="L116">        String desc = org.optString(&quot;description&quot;, &quot;&quot;).toLowerCase();</span>
+<span class="nc bnc" id="L117" title="All 4 branches missed.">        return name.contains(searchQuery) || desc.contains(searchQuery);</span>
+    }
+
+    private void addOrganizationCard(JSONObject org) {
+<span class="fc" id="L121">        View card = LayoutInflater.from(this)</span>
+<span class="fc" id="L122">                .inflate(R.layout.organizations_item_card, container, false);</span>
+
+<span class="fc" id="L124">        TextView name = card.findViewById(R.id.orgName);</span>
+<span class="fc" id="L125">        TextView description = card.findViewById(R.id.orgDescription);</span>
+<span class="fc" id="L126">        TextView members = card.findViewById(R.id.orgMembers);</span>
+<span class="fc" id="L127">        TextView hint = card.findViewById(R.id.orgHint);</span>
+
+<span class="fc" id="L129">        name.setText(org.optString(&quot;name&quot;, &quot;No Name&quot;));</span>
+<span class="fc" id="L130">        description.setText(org.optString(&quot;description&quot;, &quot;&quot;));</span>
+
+<span class="fc" id="L132">        SharedPreferences prefs = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE);</span>
+<span class="fc" id="L133">        int userId = prefs.getInt(&quot;userId&quot;, -1);</span>
+
+<span class="fc" id="L135">        boolean isMember = false;</span>
+<span class="fc" id="L136">        boolean isCreator = false;</span>
+<span class="fc" id="L137">        int memberCount = 0;</span>
+
+        try {
+<span class="fc" id="L140">            JSONObject creator = org.optJSONObject(&quot;creator&quot;);</span>
+<span class="pc bpc" id="L141" title="1 of 4 branches missed.">            if (creator != null &amp;&amp; creator.optInt(&quot;id&quot;, -1) == userId) {</span>
+<span class="fc" id="L142">                isCreator = true;</span>
+<span class="fc" id="L143">                isMember = true;</span>
+            }
+
+<span class="fc" id="L146">            JSONArray membersArr = org.optJSONArray(&quot;members&quot;);</span>
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">            if (membersArr != null) {</span>
+<span class="fc" id="L148">                memberCount = membersArr.length();</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                for (int i = 0; i &lt; membersArr.length(); i++) {</span>
+<span class="fc" id="L150">                    JSONObject m = membersArr.getJSONObject(i);</span>
+<span class="fc bfc" id="L151" title="All 2 branches covered.">                    if (m.optInt(&quot;id&quot;, -1) == userId) {</span>
+<span class="fc" id="L152">                        isMember = true;</span>
+<span class="fc" id="L153">                        break;</span>
+                    }
+                }
+            }
+<span class="nc" id="L157">        } catch (Exception e) {</span>
+<span class="nc" id="L158">            e.printStackTrace();</span>
+<span class="fc" id="L159">        }</span>
+
+<span class="fc" id="L161">        members.setText(getString(R.string.orgs_members_count, memberCount));</span>
+
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        if (isCreator) {</span>
+<span class="fc" id="L164">            hint.setText(R.string.orgs_card_hint_edit);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">        } else if (isMember) {</span>
+<span class="fc" id="L166">            hint.setText(R.string.orgs_card_hint_leave);</span>
+        } else {
+<span class="fc" id="L168">            hint.setText(R.string.orgs_card_hint_join);</span>
+        }
+
+<span class="fc" id="L171">        final boolean finalIsMember = isMember;</span>
+<span class="fc" id="L172">        final boolean finalIsCreator = isCreator;</span>
+
+<span class="fc" id="L174">        card.setOnClickListener(v -&gt; {</span>
+<span class="fc bfc" id="L175" title="All 2 branches covered.">            if (finalIsCreator) {</span>
+<span class="fc" id="L176">                openEditDialog(org);</span>
+<span class="fc bfc" id="L177" title="All 2 branches covered.">            } else if (finalIsMember) {</span>
+<span class="fc" id="L178">                api.leaveOrganization(org.optString(&quot;id&quot;), userId,</span>
+                        response -&gt; {
+<span class="fc" id="L180">                            Toast.makeText(this, &quot;Left organization&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L181">                            loadOrganizations();</span>
+<span class="fc" id="L182">                        },</span>
+<span class="nc" id="L183">                        error -&gt; Toast.makeText(this, &quot;Failed to leave&quot;, Toast.LENGTH_SHORT).show()</span>
+                );
+            } else {
+<span class="fc" id="L186">                api.joinOrganization(org.optString(&quot;id&quot;), userId,</span>
+                        response -&gt; {
+<span class="fc" id="L188">                            Toast.makeText(this, &quot;Joined organization&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L189">                            loadOrganizations();</span>
+<span class="fc" id="L190">                        },</span>
+<span class="nc" id="L191">                        error -&gt; Toast.makeText(this, &quot;Failed to join&quot;, Toast.LENGTH_SHORT).show()</span>
+                );
+            }
+<span class="fc" id="L194">        });</span>
+
+<span class="fc" id="L196">        container.addView(card);</span>
+<span class="fc" id="L197">    }</span>
+
+    private void openEditDialog(JSONObject org) {
+<span class="fc" id="L200">        EditOrganizationDialogFragment dialog = new EditOrganizationDialogFragment();</span>
+<span class="fc" id="L201">        dialog.setOrganization(org);</span>
+
+<span class="fc" id="L203">        dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {</span>
+            @Override
+            public void onEdit(String id, JSONObject updatedOrg) {
+<span class="fc" id="L206">                api.updateOrganization(id, updatedOrg,</span>
+<span class="fc" id="L207">                        response -&gt; loadOrganizations(),</span>
+<span class="nc" id="L208">                        error -&gt; Toast.makeText(OrganizationsActivity.this,</span>
+                                &quot;Failed to update organization&quot;,
+<span class="nc" id="L210">                                Toast.LENGTH_SHORT).show());</span>
+<span class="fc" id="L211">            }</span>
+
+            @Override
+            public void onDelete(String id) {
+<span class="fc" id="L215">                api.deleteOrganization(id,</span>
+<span class="fc" id="L216">                        response -&gt; loadOrganizations(),</span>
+<span class="nc" id="L217">                        error -&gt; Toast.makeText(OrganizationsActivity.this,</span>
+                                &quot;Failed to delete organization&quot;,
+<span class="nc" id="L219">                                Toast.LENGTH_SHORT).show());</span>
+<span class="fc" id="L220">            }</span>
+        });
+
+<span class="fc" id="L223">        dialog.show(getSupportFragmentManager(), &quot;edit_org&quot;);</span>
+<span class="fc" id="L224">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

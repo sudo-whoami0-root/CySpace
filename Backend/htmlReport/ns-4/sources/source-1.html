@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > Category</title>
+  <title>Coverage Report > DeleteConfirmationController</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -19,10 +19,10 @@
 <div class="breadCrumbs">
 Current scope:     <a href="../../index.html">all classes</a>
     <span class="separator">|</span>
-    <a href="../index.html">onetoone.Events</a>
+    <a href="../index.html">onetoone.Email</a>
 </div>
 
-<h1>Coverage Summary for Class: Category (onetoone.Events)</h1>
+<h1>Coverage Summary for Class: DeleteConfirmationController (onetoone.Email)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -37,11 +37,15 @@ Current scope:     <a href="../../index.html">all classes</a>
 </th>
 <th class="coverageStat 
 ">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
   Line, %
 </th>
 </tr>
 <tr>
-  <td class="name">Category</td>
+  <td class="name">DeleteConfirmationController</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -55,15 +59,23 @@ Current scope:     <a href="../../index.html">all classes</a>
     100%
   </span>
   <span class="absValue">
-    (2/2)
+    (5/5)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    100%
+    33.3%
   </span>
   <span class="absValue">
-    (4/4)
+    (4/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    69.4%
+  </span>
+  <span class="absValue">
+    (25/36)
   </span>
 </td>
 </tr>
@@ -75,13 +87,142 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 
 <pre>
-<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Events;
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Email;
+&nbsp;import onetoone.Users.User;
+&nbsp;import onetoone.Users.UserRepository;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
 &nbsp;
-<b class="fc">&nbsp;public enum Category {</b>
-<b class="fc">&nbsp;    ACADEMIC,</b>
-<b class="fc">&nbsp;    SOCIAL,</b>
-<b class="fc">&nbsp;    ISU</b>
+&nbsp;import java.security.SecureRandom;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;@RestController
+&nbsp;public class DeleteConfirmationController {
+&nbsp;
+&nbsp;    private final UserRepository userRepository;
+&nbsp;    private final DeleteTokenRepository deleteTokenRepository;
+&nbsp;    private final EmailService emailService;
+&nbsp;
+&nbsp;    // Controller for confirming delete request from email
+<b class="fc">&nbsp;    public DeleteConfirmationController(UserRepository userRepository, DeleteTokenRepository deleteTokenRepository, EmailService emailService) {</b>
+<b class="fc">&nbsp;        this.userRepository = userRepository;</b>
+<b class="fc">&nbsp;        this.deleteTokenRepository = deleteTokenRepository;</b>
+<b class="fc">&nbsp;        this.emailService = emailService;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    @PostMapping(&quot;/users/delete/request&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; requestDelete(@RequestParam String username) {
+<b class="fc">&nbsp;        deleteTokenRepository.deleteByExpireSysoTimeLessThan(System.currentTimeMillis()); // Deletes Expired Tokens from Data Base</b>
+&nbsp;
+&nbsp;
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;User&gt; optUser = userRepository.findByUsername(username); // find user by username</b>
+&nbsp;
+&nbsp;        // check if user exists
+<b class="fc">&nbsp;        if (optUser.isEmpty()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        User user = optUser.get();</b>
+<b class="fc">&nbsp;        String token = generate6DigitUniqueToken();</b>
+&nbsp;        // sets the expiration time for token in minutes
+<b class="fc">&nbsp;        int expirationTimeMinutes = 15;</b>
+<b class="fc">&nbsp;        long expiresAtMs = System.currentTimeMillis() + (expirationTimeMinutes * 60L * 1000L);</b>
+&nbsp;
+&nbsp;        //Remove any tokens the user may have so only newest tokens
+<b class="fc">&nbsp;        deleteTokenRepository.deleteByUser(user);</b>
+&nbsp;
+&nbsp;        // save the new token to Data Base
+<b class="fc">&nbsp;        deleteTokenRepository.save(new DeleteToken(user, token, expiresAtMs));</b>
+&nbsp;
+&nbsp;        // send confirmation email
+<b class="fc">&nbsp;        emailService.sendEmail(</b>
+<b class="fc">&nbsp;                user.getEmail(),</b>
+&nbsp;                &quot;Confirm account deletion&quot;,
+&nbsp;                &quot;Your confirmation code is: &quot; + token + &quot;\n\n&quot;
+&nbsp;                        + &quot;This code will expire in &quot; + expirationTimeMinutes + &quot; minutes&quot;
+&nbsp;        );
+<b class="fc">&nbsp;        return  ResponseEntity.ok(&quot;Confirmation email sent&quot;);</b>
+&nbsp;    }
+&nbsp;    // User submits token to then delete account
+&nbsp;
+&nbsp;    @PostMapping(&quot;/users/delete/confirm&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; confirmDelete(@RequestParam String token){
+&nbsp;        // check if token exists in Data Base
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;DeleteToken&gt; tokenOpt = deleteTokenRepository.findByToken(token);</b>
+<b class="pc">&nbsp;               if(tokenOpt.isEmpty())</b>
+&nbsp;               {
+<b class="fc">&nbsp;                   return ResponseEntity.status(400).body(&quot;Invalid Token&quot;);</b>
+&nbsp;               }
+<b class="nc">&nbsp;               DeleteToken dt = tokenOpt.get();  // Create the token object</b>
+<b class="nc">&nbsp;        if(System.currentTimeMillis() &gt; dt.getTimeExpiration())</b>
+&nbsp;        {
+<b class="nc">&nbsp;            deleteTokenRepository.delete(dt); // Clear expired token</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(401).body(&quot;Token has expired&quot;);</b>
+&nbsp;
+&nbsp;        }
+&nbsp;
+&nbsp;        //Find the user associated to the token
+&nbsp;
+<b class="nc">&nbsp;       User user = dt.getUser();</b>
+&nbsp;        // check if user exists
+<b class="nc">&nbsp;        if(user == null || userRepository.findById(user.getId()) == null)</b>
+&nbsp;        {
+<b class="nc">&nbsp;            deleteTokenRepository.delete(dt); // clear token</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        userRepository.delete(user); // delete user</b>
+&nbsp;
+<b class="nc">&nbsp;        deleteTokenRepository.delete(dt); // delete token</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;User Deleted&quot;);</b>
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    /*
+&nbsp;        Helper methods for deleting by email request
+&nbsp;         */
+&nbsp;    // Generates a 6 digit string token, Creates a new token if a token is not unique, if it takes more than 10 attempts then throw an error
+&nbsp;    private String generate6DigitUniqueToken() {
+&nbsp;        String token;
+&nbsp;
+&nbsp;        do {
+<b class="fc">&nbsp;            token = generate6DigitToken();</b>
+<b class="pc">&nbsp;        } while (deleteTokenRepository.existsByToken(token));</b>
+<b class="fc">&nbsp;        return token;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private static String generate6DigitToken() {
+<b class="fc">&nbsp;int code = 100000 + new SecureRandom().nextInt(900000);</b>
+<b class="fc">&nbsp;return String.valueOf(code);</b>
+&nbsp;    }
+&nbsp;
 &nbsp;}
+&nbsp;// End of Helper Methods
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
 </code>
 </pre>
 </div>
@@ -105,7 +246,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-05-01 15:48</div>
+    <div style="float:right;">generated on 2026-05-05 18:40</div>
 </div>
 </body>
 </html>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EditOrganizationDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.organizations</a> &gt; <span class="el_source">EditOrganizationDialogFragment.java</span></div><h1>EditOrganizationDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.organizations;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+<span class="fc" id="L20">public class EditOrganizationDialogFragment extends DialogFragment {</span>
+
+    private JSONObject organization;
+    private OnOrganizationActionListener listener;
+
+    public interface OnOrganizationActionListener {
+        void onEdit(String id, JSONObject updatedOrg);
+        void onDelete(String id);
+    }
+
+    public void setOrganization(JSONObject org) {
+<span class="fc" id="L31">        this.organization = org;</span>
+<span class="fc" id="L32">    }</span>
+
+    public void setOnOrganizationActionListener(OnOrganizationActionListener listener) {
+<span class="fc" id="L35">        this.listener = listener;</span>
+<span class="fc" id="L36">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L40">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L41">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="fc" id="L42">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L49">        return inflater.inflate(R.layout.dialog_create_organization, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L54">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L56">        EditText nameInput = view.findViewById(R.id.org_name_input);</span>
+<span class="fc" id="L57">        EditText descriptionInput = view.findViewById(R.id.org_description_input);</span>
+<span class="fc" id="L58">        TextView titleBadge = view.findViewById(R.id.dialogTitleBadge);</span>
+<span class="fc" id="L59">        TextView btnPost = view.findViewById(R.id.btnPostOrg);</span>
+<span class="fc" id="L60">        TextView btnDelete = view.findViewById(R.id.btnDeleteOrg);</span>
+<span class="fc" id="L61">        TextView btnCancel = view.findViewById(R.id.btnCancelCreate);</span>
+<span class="fc" id="L62">        ImageView btnClose = view.findViewById(R.id.btnCloseCreate);</span>
+
+<span class="fc" id="L64">        titleBadge.setText(R.string.orgs_edit_title);</span>
+<span class="fc" id="L65">        btnPost.setText(R.string.orgs_save);</span>
+<span class="fc" id="L66">        btnDelete.setVisibility(View.VISIBLE);</span>
+
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        if (organization != null) {</span>
+<span class="fc" id="L69">            nameInput.setText(organization.optString(&quot;name&quot;, &quot;&quot;));</span>
+<span class="fc" id="L70">            descriptionInput.setText(organization.optString(&quot;description&quot;, &quot;&quot;));</span>
+        }
+
+<span class="fc" id="L73">        btnPost.setOnClickListener(v -&gt; {</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if (organization == null) {</span>
+<span class="nc" id="L75">                dismiss();</span>
+<span class="nc" id="L76">                return;</span>
+            }
+            try {
+<span class="fc" id="L79">                JSONObject updated = new JSONObject();</span>
+<span class="fc" id="L80">                updated.put(&quot;name&quot;, nameInput.getText().toString().trim());</span>
+<span class="fc" id="L81">                updated.put(&quot;description&quot;, descriptionInput.getText().toString().trim());</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                if (listener != null) {</span>
+<span class="fc" id="L83">                    listener.onEdit(organization.getString(&quot;id&quot;), updated);</span>
+                }
+<span class="nc" id="L85">            } catch (JSONException e) {</span>
+<span class="nc" id="L86">                e.printStackTrace();</span>
+<span class="fc" id="L87">            }</span>
+<span class="fc" id="L88">            dismiss();</span>
+<span class="fc" id="L89">        });</span>
+
+<span class="fc" id="L91">        btnDelete.setOnClickListener(v -&gt; {</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if (organization == null) {</span>
+<span class="nc" id="L93">                dismiss();</span>
+<span class="nc" id="L94">                return;</span>
+            }
+            try {
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                if (listener != null) {</span>
+<span class="fc" id="L98">                    listener.onDelete(organization.getString(&quot;id&quot;));</span>
+                }
+<span class="nc" id="L100">            } catch (JSONException e) {</span>
+<span class="nc" id="L101">                e.printStackTrace();</span>
+<span class="fc" id="L102">            }</span>
+<span class="fc" id="L103">            dismiss();</span>
+<span class="fc" id="L104">        });</span>
+
+<span class="pc" id="L106">        btnCancel.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L107">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="fc" id="L108">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>
