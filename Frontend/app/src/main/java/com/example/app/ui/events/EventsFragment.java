@@ -43,6 +43,7 @@ import java.util.List;
         private final List<Event> backendEvents = new ArrayList<>();
         private final List<Event> attendingEvents = new ArrayList<>();
         private final List<JSONObject> isuEvents = new ArrayList<>();
+        private final java.util.Map<Long, String> orgIdToName = new java.util.HashMap<>();
 
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater,
@@ -104,6 +105,9 @@ import java.util.List;
                         body.put("category", event.getCategory().name());
                         body.put("visibility", "PUBLIC");
                         body.put("attending", 0);
+                        if (event.getOrganizationId() != null) {
+                            body.put("organizationId", event.getOrganizationId());
+                        }
 
                         api.createEvent(userId, body,
                                 response -> {
@@ -140,9 +144,24 @@ import java.util.List;
             });
 
             updateTabs();
+            loadOrgNames();
             loadEventsFromBackend();
             loadAttendingFromBackend();
             loadIsuEvents();
+        }
+
+        private void loadOrgNames() {
+            api.getOrganizations(orgs -> {
+                orgIdToName.clear();
+                for (int i = 0; i < orgs.length(); i++) {
+                    JSONObject org = orgs.optJSONObject(i);
+                    if (org == null) continue;
+                    long id = org.optLong("id", -1);
+                    String name = org.optString("name", "");
+                    if (id != -1 && !name.isEmpty()) orgIdToName.put(id, name);
+                }
+                refreshEvents();
+            }, err -> {});
         }
 
         private void loadAttendingFromBackend() {
@@ -379,6 +398,16 @@ import java.util.List;
                 creatorRow.setVisibility(View.GONE);
             }
 
+            TextView orgBadge = card.findViewById(R.id.eventOrgBadge);
+            Long orgId = event.getOrganizationId();
+            String orgName = orgId != null ? orgIdToName.get(orgId) : null;
+            if (orgName != null && !orgName.isEmpty()) {
+                orgBadge.setText("REPPING: " + orgName.toUpperCase());
+                orgBadge.setVisibility(View.VISIBLE);
+            } else {
+                orgBadge.setVisibility(View.GONE);
+            }
+
             card.setOnClickListener(v -> {
                 EventsRsvpDialogFragment dialog =
                         EventsRsvpDialogFragment.newInstance(event);
@@ -412,17 +441,23 @@ import java.util.List;
                             break;
                         }
                     }
+                    int delRequesterId = requireContext()
+                            .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                            .getInt("userId", -1);
                     android.util.Log.d("DELETE", "Deleting event: " + idToDelete
                             + " (dialog id was " + eventId + ")");
-                    api.deleteEvent(idToDelete,
+                    api.deleteEvent(idToDelete, delRequesterId,
                             response -> loadEventsFromBackend(),
                             error -> loadEventsFromBackend()
                     );
                 });
 
                 dialog.setOnEventEditedListener((eventId, currentEvent) -> {
+                    String existingOrgName = currentEvent.getOrganizationId() != null
+                            ? orgIdToName.get(currentEvent.getOrganizationId())
+                            : null;
                     EventsCreateDialogFragment editDialog =
-                            EventsCreateDialogFragment.newInstanceForEdit(currentEvent);
+                            EventsCreateDialogFragment.newInstanceForEdit(currentEvent, existingOrgName);
                     editDialog.setOnEventCreatedListener(updatedEvent -> {
                         try {
                             // Backend Events entity has creator as User and attendees
@@ -440,7 +475,13 @@ import java.util.List;
                             body.put("category", updatedEvent.getCategory().name());
                             body.put("visibility", "PUBLIC");
                             body.put("attending", 0);
-                            api.updateEvent(eventId, body,
+                            if (updatedEvent.getOrganizationId() != null) {
+                                body.put("organizationId", updatedEvent.getOrganizationId());
+                            }
+                            int updRequesterId = requireContext()
+                                    .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                                    .getInt("userId", -1);
+                            api.updateEvent(eventId, updRequesterId, body,
                                     response -> loadEventsFromBackend(),
                                     error -> loadEventsFromBackend()
                             );
