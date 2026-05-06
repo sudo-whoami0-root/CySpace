@@ -237,6 +237,36 @@ public class APIHandler {
         queue.add(request);
     }
 
+    /* CHAT — PIN / UNPIN / PINNED LIST */
+
+    public void pinChatMessage(long messageId, int studentId,
+                               Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/pin/" + messageId + "?studentId=" + studentId;
+        StringRequest request = new StringRequest(Request.Method.PATCH, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void unpinChatMessage(long messageId, int studentId,
+                                 Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/unpin/" + messageId + "?studentId=" + studentId;
+        StringRequest request = new StringRequest(Request.Method.PATCH, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getPinnedMessages(String roomType, Long roomId,
+                                  Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/pinned?roomType=" + roomType;
+        if (roomId != null) url += "&roomId=" + roomId;
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getChatStatsToday(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/stats/today";
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
     /* CYBORG AI CHAT */
 
     public void cyborgChat(String message, int studentId,
