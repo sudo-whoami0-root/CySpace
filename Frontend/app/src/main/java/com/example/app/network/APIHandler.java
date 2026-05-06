@@ -87,19 +87,15 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteEvent(int eventId, int requesterId,
-                            Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        String url = AppConfig.EVENTS_URL + "/" + eventId + "?requesterId=" + requesterId;
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null, onSuccess, onError);
-        request.setShouldCache(false);
+    public void deleteEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
         queue.add(request);
     }
 
-    public void updateEvent(int eventId, int requesterId, JSONObject body,
+    public void updateEvent(int eventId, JSONObject body,
                             Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        String url = AppConfig.EVENTS_URL + "/" + eventId + "?requesterId=" + requesterId;
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
-        request.setShouldCache(false);
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT,
+                AppConfig.EVENTS_URL + "/" + eventId, body, onSuccess, onError);
         queue.add(request);
     }
 

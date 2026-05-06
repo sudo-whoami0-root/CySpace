@@ -159,23 +159,6 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- MANAGE STAFF button (edit mode only) -->
-            <TextView
-                android:id="@+id/btnManageStaff"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_btn_yellow"
-                android:gravity="center"
-                android:letterSpacing="0.1"
-                android:paddingVertical="12dp"
-                android:text="MANAGE STAFF"
-                android:textAllCaps="true"
-                android:textColor="@color/black"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-
             <!-- DELETE button (edit mode only) -->
             <TextView
                 android:id="@+id/btnDeleteOrg"
