@@ -45,6 +45,9 @@
         <activity
             android:name=".ui.ProfileActivity"
             android:exported="false" />
+        <activity
+            android:name=".MapActivity"
+            android:exported="false" />
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyA-sn4ZmKDQPoVXTiShmC6Q8qCrqb-xST0" />
