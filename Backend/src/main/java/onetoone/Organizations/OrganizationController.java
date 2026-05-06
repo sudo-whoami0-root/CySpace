@@ -8,7 +8,7 @@ import onetoone.Users.User;
 import onetoone.Users.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
 
@@ -114,6 +114,8 @@ public class OrganizationController {
         return ResponseEntity.ok(saved);
     }
 
+
+    @Transactional
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteOrganization(@PathVariable Long id,
                                                      @RequestParam int requesterId) {
@@ -134,10 +136,15 @@ public class OrganizationController {
             return ResponseEntity.status(403).body("Only an organizer or admin can delete this organization");
         }
 
+        organizationMemberRepository.deleteByOrganization(org);
+
+        org.getMembers().clear();
+        organizationRepository.save(org);
+
         organizationRepository.delete(org);
+
         return ResponseEntity.ok("Organization deleted");
     }
-
     @PostMapping("/{id}/join")
     public ResponseEntity<String> joinOrganization(@PathVariable Long id,
                                                    @RequestParam int userId) {
