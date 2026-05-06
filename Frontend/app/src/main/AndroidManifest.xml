@@ -51,6 +51,9 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyA-sn4ZmKDQPoVXTiShmC6Q8qCrqb-xST0" />
+        <activity
+            android:name=".ui.cyborg.CyBorgActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

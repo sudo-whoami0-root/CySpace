@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventsRsvpDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.events</a> &gt; <span class="el_source">EventsRsvpDialogFragment.java</span></div><h1>EventsRsvpDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.events;
+
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.model.Event;
+
+<span class="nc" id="L21">public class EventsRsvpDialogFragment extends DialogFragment {</span>
+
+    private static final String ARG_ID = &quot;id&quot;;
+    private static final String ARG_TITLE = &quot;title&quot;;
+    private static final String ARG_DESC = &quot;description&quot;;
+    private static final String ARG_DATE = &quot;date&quot;;
+    private static final String ARG_TIME = &quot;time&quot;;
+    private static final String ARG_LOCATION = &quot;location&quot;;
+    private static final String ARG_CATEGORY = &quot;category&quot;;
+
+    public interface OnRsvpConfirmedListener {
+        void onRsvpConfirmed(Event event);
+    }
+
+    private OnRsvpConfirmedListener rsvpListener;
+
+    public void setOnRsvpConfirmedListener(OnRsvpConfirmedListener listener) {
+<span class="nc" id="L38">        this.rsvpListener = listener;</span>
+<span class="nc" id="L39">    }</span>
+
+    public static EventsRsvpDialogFragment newInstance(Event event) {
+<span class="nc" id="L42">        EventsRsvpDialogFragment frag = new EventsRsvpDialogFragment();</span>
+<span class="nc" id="L43">        Bundle args = new Bundle();</span>
+<span class="nc" id="L44">        args.putInt(ARG_ID, event.getEventId());</span>
+<span class="nc" id="L45">        args.putString(ARG_TITLE, event.getTitle());</span>
+<span class="nc" id="L46">        args.putString(ARG_DESC, event.getDescription());</span>
+<span class="nc" id="L47">        args.putString(ARG_DATE, event.getDate());</span>
+<span class="nc" id="L48">        args.putString(ARG_TIME, event.getTime());</span>
+<span class="nc" id="L49">        args.putString(ARG_LOCATION, event.getLocation());</span>
+<span class="nc" id="L50">        args.putString(ARG_CATEGORY, event.getCategory().name());        frag.setArguments(args);</span>
+<span class="nc" id="L51">        return frag;</span>
+    }
+
+    public interface OnEventDeletedListener {
+        void onEventDeleted(int eventId);
+    }
+    private OnEventDeletedListener deleteListener;
+
+    public void setOnEventDeletedListener(OnEventDeletedListener listener) {
+<span class="nc" id="L60">        this.deleteListener = listener;</span>
+<span class="nc" id="L61">    }</span>
+
+    public interface OnEventEditedListener {
+        void onEventEdited(int eventId, Event updatedEvent);
+    }
+    private OnEventEditedListener editListener;
+
+    public void setOnEventEditedListener(OnEventEditedListener listener) {
+<span class="nc" id="L69">        this.editListener = listener;</span>
+<span class="nc" id="L70">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="nc" id="L74">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L75">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="nc" id="L76">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L83">        return inflater.inflate(R.layout.events_dialog_rsvp, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L88">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="nc" id="L90">        Bundle args = getArguments();</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        if (args == null) { dismiss(); return; }</span>
+
+<span class="nc" id="L93">        int id = args.getInt(ARG_ID, -1);</span>
+<span class="nc" id="L94">        String title = args.getString(ARG_TITLE, &quot;&quot;);</span>
+<span class="nc" id="L95">        String desc = args.getString(ARG_DESC, &quot;&quot;);</span>
+<span class="nc" id="L96">        String date = args.getString(ARG_DATE, &quot;&quot;);</span>
+<span class="nc" id="L97">        String time = args.getString(ARG_TIME, &quot;&quot;);</span>
+<span class="nc" id="L98">        String location = args.getString(ARG_LOCATION, &quot;&quot;);</span>
+<span class="nc" id="L99">        String category = args.getString(ARG_CATEGORY, &quot;&quot;);</span>
+
+<span class="nc" id="L101">        LinearLayout detailView = view.findViewById(R.id.detailView);</span>
+<span class="nc" id="L102">        LinearLayout successView = view.findViewById(R.id.successView);</span>
+<span class="nc" id="L103">        TextView successLocation = view.findViewById(R.id.successLocation);</span>
+
+<span class="nc" id="L105">        TextView dialogTitle = view.findViewById(R.id.dialogTitle);</span>
+<span class="nc" id="L106">        TextView dialogDesc = view.findViewById(R.id.dialogDescription);</span>
+<span class="nc" id="L107">        TextView dialogDateTime = view.findViewById(R.id.dialogDateTime);</span>
+<span class="nc" id="L108">        TextView dialogLoc = view.findViewById(R.id.dialogLocation);</span>
+<span class="nc" id="L109">        TextView btnLockIn = view.findViewById(R.id.btnLockIn);</span>
+<span class="nc" id="L110">        TextView btnCloseSecondary = view.findViewById(R.id.btnCloseSecondary);</span>
+<span class="nc" id="L111">        ImageView btnClose = view.findViewById(R.id.btnClose);</span>
+<span class="nc" id="L112">        TextView btnDelete = view.findViewById(R.id.btnDeleteEvent);</span>
+<span class="nc" id="L113">        btnDelete.setOnClickListener(v -&gt; {</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (deleteListener != null) deleteListener.onEventDeleted(id);</span>
+<span class="nc" id="L115">            dismiss();</span>
+<span class="nc" id="L116">        });</span>
+<span class="nc" id="L117">        TextView btnEdit = view.findViewById(R.id.btnEditEvent);</span>
+<span class="nc" id="L118">        btnEdit.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L119">            dismiss();</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">            if (editListener != null) {</span>
+                // rebuild event from args to pass back
+<span class="nc" id="L122">                Event current = new Event(id, title, desc, date, time, location,</span>
+                        0,
+<span class="nc" id="L124">                        Event.Category.valueOf(category));</span>
+<span class="nc" id="L125">                editListener.onEventEdited(id, current);</span>
+            }
+<span class="nc" id="L127">        });</span>
+
+<span class="nc" id="L129">        dialogTitle.setText(title);</span>
+<span class="nc" id="L130">        dialogDesc.setText(&quot;\&quot;&quot; + desc + &quot;\&quot;&quot;);</span>
+<span class="nc" id="L131">        dialogDateTime.setText(date + &quot; @ &quot; + time);</span>
+<span class="nc" id="L132">        dialogLoc.setText(location);</span>
+
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        String shortLoc = location.contains(&quot;,&quot;)</span>
+<span class="nc" id="L135">                ? location.substring(0, location.indexOf(&quot;,&quot;))</span>
+<span class="nc" id="L136">                : location;</span>
+<span class="nc" id="L137">        successLocation.setText(&quot;SEE YOU AT &quot; + shortLoc.toUpperCase() + &quot;!&quot;);</span>
+<span class="nc" id="L138">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="nc" id="L139">        btnCloseSecondary.setOnClickListener(v -&gt; dismiss());</span>
+<span class="nc" id="L140">        view.setOnClickListener(v -&gt; dismiss());</span>
+
+<span class="nc" id="L142">        btnLockIn.setOnClickListener(v -&gt; {</span>
+            // Notify fragment
+<span class="nc bnc" id="L144" title="All 2 branches missed.">            if (rsvpListener != null) {</span>
+<span class="nc" id="L145">                Event event = new Event(id, title, desc, date, time, location, 0, Event.Category.valueOf(category));</span>
+<span class="nc" id="L146">                rsvpListener.onRsvpConfirmed(event);</span>
+            }
+
+<span class="nc" id="L149">            detailView.setVisibility(View.GONE);</span>
+<span class="nc" id="L150">            successView.setVisibility(View.VISIBLE);</span>
+
+<span class="nc" id="L152">            successView.setScaleX(0.8f);</span>
+<span class="nc" id="L153">            successView.setScaleY(0.8f);</span>
+<span class="nc" id="L154">            successView.setRotation(-10f);</span>
+<span class="nc" id="L155">            successView.animate()</span>
+<span class="nc" id="L156">                    .scaleX(1f).scaleY(1f).rotation(0f)</span>
+<span class="nc" id="L157">                    .setDuration(300)</span>
+<span class="nc" id="L158">                    .setInterpolator(new OvershootInterpolator(1f))</span>
+<span class="nc" id="L159">                    .start();</span>
+
+<span class="nc" id="L161">            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 2000);</span>
+<span class="nc" id="L162">        });</span>
+
+        // Entrance animation
+<span class="nc" id="L165">        View popup = view.findViewById(R.id.popupContainer);</span>
+<span class="nc" id="L166">        popup.setScaleX(0.8f);</span>
+<span class="nc" id="L167">        popup.setScaleY(0.8f);</span>
+<span class="nc" id="L168">        popup.setAlpha(0f);</span>
+<span class="nc" id="L169">        popup.setRotation(-8f);</span>
+<span class="nc" id="L170">        popup.animate()</span>
+<span class="nc" id="L171">                .scaleX(1f).scaleY(1f)</span>
+<span class="nc" id="L172">                .alpha(1f).rotation(0f)</span>
+<span class="nc" id="L173">                .setDuration(300)</span>
+<span class="nc" id="L174">                .setInterpolator(new OvershootInterpolator(0.8f))</span>
+<span class="nc" id="L175">                .start();</span>
+<span class="nc" id="L176">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

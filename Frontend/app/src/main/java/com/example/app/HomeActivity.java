@@ -143,11 +143,18 @@ public class HomeActivity extends AppCompatActivity {
         LinearLayout profileItem = findViewById(R.id.drawerItemProfile);
         LinearLayout clubsItem = findViewById(R.id.drawerItemClubs);
         LinearLayout mapItem = findViewById(R.id.drawerItemMap);
+        LinearLayout cyborgItem = findViewById(R.id.drawerItemCyborg);
         LinearLayout settingsItem = findViewById(R.id.drawerItemSettings);
         LinearLayout deleteItem = findViewById(R.id.drawerItemDelete);
         LinearLayout logoutItem = findViewById(R.id.drawerItemLogout);
 
         closeBtn.setOnClickListener(v -> closeDrawer());
+
+        cyborgItem.setOnClickListener(v -> {
+            closeDrawer();
+            startActivity(new Intent(getApplicationContext(),
+                    com.example.app.ui.cyborg.CyBorgActivity.class));
+        });
 
         profileItem.setOnClickListener(v -> {
             closeDrawer();

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.hangout</a> &gt; <span class="el_source">ChatAdapter.java</span></div><h1>ChatAdapter.java</h1><pre class="source lang-java linenums">package com.example.app.ui.hangout;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.app.R;
+import com.example.app.chat.ChatMessage;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class ChatAdapter extends RecyclerView.Adapter&lt;RecyclerView.ViewHolder&gt; {
+
+    private static final int VIEW_TYPE_OWN   = 1;
+    private static final int VIEW_TYPE_OTHER = 0;
+
+    // Bubble tilt values (degrees) applied per message deterministically
+<span class="nc" id="L32">    private static final float[] BUBBLE_TILTS = { 0.6f, -0.8f, 1.2f, -0.4f, 1.0f, -1.2f, 0.4f };</span>
+    // Avatar tilt values
+<span class="nc" id="L34">    private static final float[] AVATAR_TILTS = { -4f, 3f, -2f, 5f, -3f, 2f, -1f };</span>
+
+    private final List&lt;ChatMessage&gt; messageList;
+    private final Context context;
+
+<span class="nc" id="L39">    public ChatAdapter(Context context, List&lt;ChatMessage&gt; messageList) {</span>
+<span class="nc" id="L40">        this.context = context;</span>
+<span class="nc" id="L41">        this.messageList = messageList;</span>
+<span class="nc" id="L42">    }</span>
+
+    @Override
+    public int getItemViewType(int position) {
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        return messageList.get(position).isOwn() ? VIEW_TYPE_OWN : VIEW_TYPE_OTHER;</span>
+    }
+
+    @NonNull
+    @Override
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+<span class="nc" id="L52">        LayoutInflater inflater = LayoutInflater.from(context);</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (viewType == VIEW_TYPE_OWN) {</span>
+<span class="nc" id="L54">            View view = inflater.inflate(R.layout.item_message_own, parent, false);</span>
+<span class="nc" id="L55">            return new OwnViewHolder(view);</span>
+        } else {
+<span class="nc" id="L57">            View view = inflater.inflate(R.layout.item_message_other, parent, false);</span>
+<span class="nc" id="L58">            return new OtherViewHolder(view);</span>
+        }
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+<span class="nc" id="L64">        ChatMessage msg = messageList.get(position);</span>
+<span class="nc" id="L65">        String time = formatTimestamp(msg.getTimestamp());</span>
+
+        // Deterministic tilt from message position
+<span class="nc" id="L68">        float bubbleTilt = BUBBLE_TILTS[position % BUBBLE_TILTS.length];</span>
+<span class="nc" id="L69">        float avatarTilt = AVATAR_TILTS[position % AVATAR_TILTS.length];</span>
+
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (holder instanceof OwnViewHolder) {</span>
+<span class="nc" id="L72">            OwnViewHolder h = (OwnViewHolder) holder;</span>
+<span class="nc" id="L73">            h.content.setText(msg.getContent());</span>
+<span class="nc" id="L74">            h.timestamp.setText(time);</span>
+<span class="nc" id="L75">            h.bubbleContainer.setRotation(bubbleTilt);</span>
+<span class="nc" id="L76">            h.avatar.setRotation(-avatarTilt);</span>
+<span class="nc" id="L77">            bindReactions(h.reactionsRow, msg, true);</span>
+
+<span class="nc" id="L79">        } else {</span>
+<span class="nc" id="L80">            OtherViewHolder h = (OtherViewHolder) holder;</span>
+
+            // Display name: firstName or fallback to username
+<span class="nc" id="L83">            String displayName = msg.getSenderDisplayName();</span>
+<span class="nc bnc" id="L84" title="All 4 branches missed.">            if (displayName == null || displayName.isEmpty()) displayName = msg.getSenderUsername();</span>
+<span class="nc" id="L85">            h.senderName.setText(displayName);</span>
+<span class="nc" id="L86">            h.timestamp.setText(time);</span>
+<span class="nc" id="L87">            h.content.setText(msg.getContent());</span>
+
+            // Avatar variant: pick by username char-sum parity (red vs gold Cy)
+<span class="nc" id="L90">            int avatarRes = pickAvatarRes(msg.getSenderUsername());</span>
+<span class="nc" id="L91">            h.avatar.setImageDrawable(ContextCompat.getDrawable(context, avatarRes));</span>
+<span class="nc" id="L92">            h.avatar.setRotation(avatarTilt);</span>
+
+<span class="nc" id="L94">            h.bubbleContainer.setRotation(bubbleTilt);</span>
+<span class="nc" id="L95">            bindReactions(h.reactionsRow, msg, false);</span>
+        }
+<span class="nc" id="L97">    }</span>
+
+    /** Adds reaction chips and a &quot;+&quot; button to the given row. */
+    private void bindReactions(LinearLayout row, ChatMessage msg, boolean ownMessage) {
+<span class="nc" id="L101">        row.removeAllViews();</span>
+
+<span class="nc" id="L103">        List&lt;ChatMessage.Reaction&gt; reactions = msg.getReactions();</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        if (reactions.isEmpty()) return;</span>
+
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        for (ChatMessage.Reaction r : reactions) {</span>
+<span class="nc" id="L107">            TextView chip = new TextView(context);</span>
+<span class="nc" id="L108">            chip.setText(r.getEmoji() + &quot; &quot; + r.getCount());</span>
+<span class="nc" id="L109">            chip.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L110">            chip.setTextSize(11f);</span>
+<span class="nc" id="L111">            chip.setTypeface(null, Typeface.BOLD);</span>
+<span class="nc" id="L112">            chip.setBackground(ContextCompat.getDrawable(context, R.drawable.bg_reaction_pill));</span>
+<span class="nc" id="L113">            chip.setPadding(dp(6), dp(3), dp(6), dp(3));</span>
+
+<span class="nc" id="L115">            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(</span>
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+<span class="nc" id="L118">            lp.setMarginEnd(dp(4));</span>
+<span class="nc" id="L119">            chip.setLayoutParams(lp);</span>
+<span class="nc" id="L120">            row.addView(chip);</span>
+<span class="nc" id="L121">        }</span>
+
+        // &quot;+&quot; add-reaction button
+<span class="nc" id="L124">        TextView addBtn = new TextView(context);</span>
+<span class="nc" id="L125">        addBtn.setText(&quot;+&quot;);</span>
+<span class="nc" id="L126">        addBtn.setTextColor(Color.parseColor(&quot;#C8102E&quot;));</span>
+<span class="nc" id="L127">        addBtn.setTextSize(11f);</span>
+<span class="nc" id="L128">        addBtn.setTypeface(null, Typeface.BOLD);</span>
+<span class="nc" id="L129">        addBtn.setBackground(ContextCompat.getDrawable(context, R.drawable.bg_reaction_add));</span>
+<span class="nc" id="L130">        addBtn.setPadding(dp(7), dp(3), dp(7), dp(3));</span>
+<span class="nc" id="L131">        addBtn.setLayoutParams(new LinearLayout.LayoutParams(</span>
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+<span class="nc" id="L134">        row.addView(addBtn);</span>
+<span class="nc" id="L135">    }</span>
+
+    private int pickAvatarRes(String username) {
+<span class="nc bnc" id="L138" title="All 4 branches missed.">        if (username == null || username.isEmpty()) return R.drawable.ic_cy_red;</span>
+<span class="nc" id="L139">        int charSum = 0;</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        for (char c : username.toCharArray()) charSum += c;</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        return (charSum % 2 == 0) ? R.drawable.ic_cy_red : R.drawable.ic_cy_gold;</span>
+    }
+
+    private int dp(int value) {
+<span class="nc" id="L145">        return (int) (value * context.getResources().getDisplayMetrics().density);</span>
+    }
+
+    @Override
+    public int getItemCount() {
+<span class="nc" id="L150">        return messageList.size();</span>
+    }
+
+    private String formatTimestamp(String iso8601) {
+<span class="nc bnc" id="L154" title="All 4 branches missed.">        if (iso8601 == null || iso8601.isEmpty()) return &quot;&quot;;</span>
+        try {
+<span class="nc" id="L156">            String cleaned = iso8601.replaceAll(&quot;\\.\\d+&quot;, &quot;&quot;).replace(&quot;Z&quot;, &quot;&quot;);</span>
+<span class="nc" id="L157">            SimpleDateFormat parser = new SimpleDateFormat(&quot;yyyy-MM-dd'T'HH:mm:ss&quot;, Locale.US);</span>
+<span class="nc" id="L158">            Date date = parser.parse(cleaned);</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">            if (date == null) return &quot;&quot;;</span>
+<span class="nc" id="L160">            long diffMs = System.currentTimeMillis() - date.getTime();</span>
+<span class="nc" id="L161">            long diffMin = diffMs / 60_000;</span>
+<span class="nc bnc" id="L162" title="All 2 branches missed.">            if (diffMin &lt; 1)  return &quot;just now&quot;;</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">            if (diffMin &lt; 60) return diffMin + &quot; min ago&quot;;</span>
+<span class="nc" id="L164">            long diffHr = diffMin / 60;</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">            if (diffHr &lt; 24)  return diffHr + &quot;h ago&quot;;</span>
+<span class="nc" id="L166">            return new SimpleDateFormat(&quot;MMM d&quot;, Locale.US).format(date);</span>
+<span class="nc" id="L167">        } catch (ParseException e) {</span>
+<span class="nc" id="L168">            return &quot;&quot;;</span>
+        }
+    }
+
+    // ── ViewHolders ───────────────────────────────────────────────────────────
+
+    static class OtherViewHolder extends RecyclerView.ViewHolder {
+        final ImageView avatar;
+        final TextView senderName, content, timestamp;
+        final LinearLayout bubbleContainer, reactionsRow;
+
+        OtherViewHolder(@NonNull View itemView) {
+<span class="nc" id="L180">            super(itemView);</span>
+<span class="nc" id="L181">            avatar          = itemView.findViewById(R.id.msgAvatar);</span>
+<span class="nc" id="L182">            senderName      = itemView.findViewById(R.id.msgSender);</span>
+<span class="nc" id="L183">            content         = itemView.findViewById(R.id.msgContent);</span>
+<span class="nc" id="L184">            timestamp       = itemView.findViewById(R.id.msgTimestamp);</span>
+<span class="nc" id="L185">            bubbleContainer = itemView.findViewById(R.id.bubbleContainer);</span>
+<span class="nc" id="L186">            reactionsRow    = itemView.findViewById(R.id.reactionsRow);</span>
+<span class="nc" id="L187">        }</span>
+    }
+
+    static class OwnViewHolder extends RecyclerView.ViewHolder {
+        final ImageView avatar;
+        final TextView content, timestamp;
+        final LinearLayout bubbleContainer, reactionsRow;
+
+        OwnViewHolder(@NonNull View itemView) {
+<span class="nc" id="L196">            super(itemView);</span>
+<span class="nc" id="L197">            avatar          = itemView.findViewById(R.id.msgAvatar);</span>
+<span class="nc" id="L198">            content         = itemView.findViewById(R.id.msgContent);</span>
+<span class="nc" id="L199">            timestamp       = itemView.findViewById(R.id.msgTimestamp);</span>
+<span class="nc" id="L200">            bubbleContainer = itemView.findViewById(R.id.bubbleContainer);</span>
+<span class="nc" id="L201">            reactionsRow    = itemView.findViewById(R.id.reactionsRow);</span>
+<span class="nc" id="L202">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

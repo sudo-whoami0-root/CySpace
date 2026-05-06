@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>Coverage Report > ProfileVisibility</title>
+  <title>Coverage Report > OrganizationMember</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -19,18 +19,15 @@
 <div class="breadCrumbs">
 Current scope:     <a href="../../index.html">all classes</a>
     <span class="separator">|</span>
-    <a href="../index.html">onetoone.Profiles</a>
+    <a href="../index.html">onetoone.OrganizationMembers</a>
 </div>
 
-<h1>Coverage Summary for Class: ProfileVisibility (onetoone.Profiles)</h1>
+<h1>Coverage Summary for Class: OrganizationMember (onetoone.OrganizationMembers)</h1>
 
 <table class="coverageStats">
+
 <tr>
   <th class="name">Class</th>
-<th class="coverageStat 
-">
-  Class, %
-</th>
 <th class="coverageStat 
 ">
   Method, %
@@ -41,33 +38,49 @@ Current scope:     <a href="../../index.html">all classes</a>
 </th>
 </tr>
 <tr>
-  <td class="name">ProfileVisibility</td>
+  <td class="name">OrganizationMember</td>
 <td class="coverageStat">
   <span class="percent">
-    100%
+    70%
   </span>
   <span class="absValue">
-    (1/1)
+    (7/10)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    100%
+    76.9%
   </span>
   <span class="absValue">
-    (2/2)
-  </span>
-</td>
-<td class="coverageStat">
-  <span class="percent">
-    100%
-  </span>
-  <span class="absValue">
-    (3/3)
+    (10/13)
   </span>
 </td>
 </tr>
-
+  <tr>
+    <td class="name">OrganizationMember$HibernateInstantiator$vepl28Tz</td>
+  </tr>
+  <tr>
+    <td class="name">OrganizationMember$HibernateProxy$uqWgh547</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    70%
+  </span>
+  <span class="absValue">
+    (7/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    76.9%
+  </span>
+  <span class="absValue">
+    (10/13)
+  </span>
+</td>
+</tr>
 </table>
 
 <br/>
@@ -75,11 +88,80 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 
 <pre>
-<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Profiles;
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.OrganizationMembers;
 &nbsp;
-<b class="fc">&nbsp;public enum ProfileVisibility {</b>
-<b class="fc">&nbsp;    PRIVATE,</b>
-<b class="fc">&nbsp;    PUBLIC</b>
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import onetoone.Organizations.Organization;
+&nbsp;import onetoone.Users.User;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(
+&nbsp;        name = &quot;organization_user_roles&quot;,
+&nbsp;        uniqueConstraints = {
+&nbsp;                @UniqueConstraint(columnNames = {&quot;organization_id&quot;, &quot;user_id&quot;})
+&nbsp;        }
+&nbsp;)
+&nbsp;public class OrganizationMember {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;organization_id&quot;, nullable = false)
+&nbsp;    @JsonIgnoreProperties({&quot;members&quot;})
+&nbsp;    private Organization organization;
+&nbsp;
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;user_id&quot;, nullable = false)
+&nbsp;    @JsonIgnoreProperties({&quot;organizations&quot;, &quot;events&quot;, &quot;profile&quot;, &quot;password&quot;})
+&nbsp;    private User user;
+&nbsp;
+&nbsp;    @Enumerated(EnumType.STRING)
+&nbsp;    @Column(nullable = false)
+&nbsp;    private OrganizationRole role;
+&nbsp;
+<b class="fc">&nbsp;    public OrganizationMember() {</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    public OrganizationMember(Organization organization, User user, OrganizationRole role) {</b>
+<b class="fc">&nbsp;        this.organization = organization;</b>
+<b class="fc">&nbsp;        this.user = user;</b>
+<b class="fc">&nbsp;        this.role = role;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Long getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Organization getOrganization() {
+<b class="fc">&nbsp;        return organization;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public User getUser() {
+<b class="fc">&nbsp;        return user;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public OrganizationRole getRole() {
+<b class="fc">&nbsp;        return role;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setOrganization(Organization organization) {
+<b class="nc">&nbsp;        this.organization = organization;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUser(User user) {
+<b class="nc">&nbsp;        this.user = user;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRole(OrganizationRole role) {
+<b class="fc">&nbsp;        this.role = role;</b>
+&nbsp;    }
 &nbsp;}
 </code>
 </pre>
@@ -104,7 +186,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-05-01 15:48</div>
+    <div style="float:right;">generated on 2026-05-05 18:40</div>
 </div>
 </body>
 </html>

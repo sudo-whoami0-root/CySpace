@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EditActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app</a> &gt; <span class="el_source">EditActivity.java</span></div><h1>EditActivity.java</h1><pre class="source lang-java linenums">package com.example.app;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+import android.widget.Toast;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.example.app.network.APIHandler;
+import android.util.Log;
+import org.json.JSONObject;
+
+<span class="nc" id="L20">public class EditActivity extends AppCompatActivity {</span>
+
+    private EditText usernameEditText;
+    private EditText passwordEditText;
+    private EditText confirmPassswordEditText;
+    private EditText firstnameEditText;
+    private EditText lastnameEditText;
+    private EditText emailEditText;
+    private Spinner majorSelect;
+    private Button editButton;
+    private String major;
+    private int id;
+
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L34">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L35">        setContentView(R.layout.activity_edit);</span>
+
+<span class="nc" id="L37">        Button backBtn = findViewById(R.id.editBackBtn);</span>
+<span class="nc" id="L38">        backBtn.setOnClickListener(v -&gt; finish());</span>
+
+<span class="nc" id="L40">        usernameEditText = findViewById(R.id.edit_username_edt2);</span>
+<span class="nc" id="L41">        passwordEditText = findViewById(R.id.edit_password_edt2);</span>
+<span class="nc" id="L42">        confirmPassswordEditText = findViewById(R.id.edit_confirm_password_edt2);</span>
+<span class="nc" id="L43">        firstnameEditText = findViewById(R.id.edit_firstname_edt2);</span>
+<span class="nc" id="L44">        lastnameEditText = findViewById(R.id.edit_lastname_edt2);</span>
+<span class="nc" id="L45">        emailEditText = findViewById(R.id.edit_email_edt2);</span>
+<span class="nc" id="L46">        majorSelect = findViewById(R.id.edit_majorSelection2);</span>
+<span class="nc" id="L47">        editButton = findViewById(R.id.editButton);</span>
+<span class="nc" id="L48">        ArrayAdapter&lt;String&gt; adapter = (ArrayAdapter&lt;String&gt;) majorSelect.getAdapter();</span>
+<span class="nc" id="L49">        APIHandler api = new APIHandler(getApplicationContext());</span>
+<span class="nc" id="L50">        SharedPreferences prefs = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE);</span>
+
+        try{
+<span class="nc" id="L53">            usernameEditText.setText(prefs.getString(&quot;username&quot;, &quot;&quot;));</span>
+<span class="nc" id="L54">            passwordEditText.setText(prefs.getString(&quot;password&quot;, &quot;&quot;));</span>
+<span class="nc" id="L55">            emailEditText.setText(prefs.getString(&quot;email&quot;, &quot;&quot;));</span>
+<span class="nc" id="L56">            firstnameEditText.setText(prefs.getString(&quot;firstName&quot;, &quot;&quot;));</span>
+<span class="nc" id="L57">            lastnameEditText.setText(prefs.getString(&quot;lastName&quot;, &quot;&quot;));</span>
+<span class="nc" id="L58">            String savedMajor = prefs.getString(&quot;major&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            int spinnerPosition = adapter == null ? -1 : adapter.getPosition(savedMajor);</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">            majorSelect.setSelection(spinnerPosition &lt; 0 ? 0 : spinnerPosition);</span>
+<span class="nc bnc" id="L61" title="All 6 branches missed.">            major = savedMajor.isEmpty() &amp;&amp; adapter != null &amp;&amp; adapter.getCount() &gt; 0</span>
+<span class="nc" id="L62">                    ? adapter.getItem(0)</span>
+<span class="nc" id="L63">                    : savedMajor;</span>
+<span class="nc" id="L64">            id = prefs.getInt(&quot;userId&quot;, -1);</span>
+<span class="nc" id="L65">        } catch (Exception e){</span>
+<span class="nc" id="L66">            e.printStackTrace();</span>
+<span class="nc" id="L67">        }</span>
+
+<span class="nc" id="L69">        majorSelect.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {</span>
+            @Override
+            public void onItemSelected(AdapterView&lt;?&gt; adapterView, View view, int i, long l) {
+<span class="nc" id="L72">                major = adapterView.getItemAtPosition(i).toString();</span>
+<span class="nc" id="L73">            }</span>
+            @Override
+<span class="nc" id="L75">            public void onNothingSelected(AdapterView&lt;?&gt; adapterView) {}</span>
+        });
+
+<span class="nc" id="L78">        editButton.setOnClickListener(new View.OnClickListener() {</span>
+            @Override
+            public void onClick(View v) {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                if(!(confirmPassswordEditText.getText().toString().equals(passwordEditText.getText().toString()))){</span>
+<span class="nc" id="L82">                    Toast.makeText(getApplicationContext(), &quot;Passwords Don't Match&quot;, Toast.LENGTH_LONG).show();</span>
+                }
+<span class="nc bnc" id="L84" title="All 14 branches missed.">                else if(firstnameEditText.getText().toString().trim().isEmpty() || lastnameEditText.getText().toString().trim().isEmpty() || passwordEditText.getText().toString().trim().isEmpty() || usernameEditText.getText().toString().trim().isEmpty() || emailEditText.getText().toString().trim().isEmpty() || major == null || major.trim().isEmpty()){</span>
+<span class="nc" id="L85">                    Toast.makeText(getApplicationContext(), &quot;One Or More Fields Empty&quot;, Toast.LENGTH_LONG).show();</span>
+                }
+                else {
+<span class="nc" id="L88">                    JSONObject editUser = null;</span>
+                    try {
+<span class="nc" id="L90">                        editUser = new JSONObject();</span>
+<span class="nc" id="L91">                        editUser.put(&quot;firstName&quot;, firstnameEditText.getText().toString());</span>
+<span class="nc" id="L92">                        editUser.put(&quot;lastName&quot;, lastnameEditText.getText().toString());</span>
+<span class="nc" id="L93">                        editUser.put(&quot;username&quot;, usernameEditText.getText().toString());</span>
+<span class="nc" id="L94">                        editUser.put(&quot;email&quot;, emailEditText.getText().toString());</span>
+<span class="nc" id="L95">                        editUser.put(&quot;password&quot;, passwordEditText.getText().toString());</span>
+<span class="nc" id="L96">                        editUser.put(&quot;major&quot;, major);</span>
+<span class="nc" id="L97">                    } catch (Exception e) {</span>
+<span class="nc" id="L98">                        e.printStackTrace();</span>
+<span class="nc" id="L99">                    }</span>
+<span class="nc" id="L100">                    APIHandler api = new APIHandler(getApplicationContext());</span>
+<span class="nc" id="L101">                    api.update(id, editUser,</span>
+<span class="nc" id="L102">                            new Response.Listener&lt;JSONObject&gt;() {</span>
+                                @Override
+                                public void onResponse(JSONObject response) {
+<span class="nc" id="L105">                                    getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE).edit()</span>
+<span class="nc" id="L106">                                            .putString(&quot;firstName&quot;, firstnameEditText.getText().toString())</span>
+<span class="nc" id="L107">                                            .putString(&quot;lastName&quot;, lastnameEditText.getText().toString())</span>
+<span class="nc" id="L108">                                            .putString(&quot;username&quot;, usernameEditText.getText().toString())</span>
+<span class="nc" id="L109">                                            .putString(&quot;email&quot;, emailEditText.getText().toString())</span>
+<span class="nc" id="L110">                                            .putString(&quot;major&quot;, major)</span>
+<span class="nc" id="L111">                                            .apply();</span>
+<span class="nc" id="L112">                                    Toast.makeText(getApplicationContext(), &quot;Editing&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L113">                                    Intent intent = new Intent(EditActivity.this, MainActivity.class);</span>
+<span class="nc" id="L114">                                    startActivity(intent);</span>
+<span class="nc" id="L115">                                }</span>
+                            },
+<span class="nc" id="L117">                            new Response.ErrorListener() {</span>
+                                @Override
+                                public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L120">                                    Log.e(&quot;MockoonTest&quot;, &quot;Error: &quot; + error.toString());</span>
+<span class="nc" id="L121">                                }</span>
+                            }
+                    );
+                }
+
+<span class="nc" id="L126">            }</span>
+        });
+
+<span class="nc" id="L129">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>
