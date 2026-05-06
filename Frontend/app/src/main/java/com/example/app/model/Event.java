@@ -113,6 +113,11 @@ public class Event {
         return (comma > 0) ? location.substring(0, comma) : location;
     }
 
+    public boolean isRsvped(String username) {
+        if (attendees == null) return false;
+        return attendees.contains(username);
+    }
+
     public static Event fromJson(JSONObject obj) {
         try {
             if (obj.has("event")) {

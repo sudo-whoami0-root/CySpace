@@ -1,7 +1,9 @@
 package com.example.app.ui.events;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,12 +17,21 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.app.R;
 import com.example.app.model.Event;
+import com.google.android.gms.common.api.Status;
+import com.google.android.libraries.places.api.model.Place;
+import com.google.android.libraries.places.widget.Autocomplete;
+import com.google.android.libraries.places.widget.AutocompleteActivity;
+import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
+
+import java.util.Arrays;
 
 public class EventsCreateDialogFragment extends DialogFragment {
 
@@ -38,6 +49,11 @@ public class EventsCreateDialogFragment extends DialogFragment {
 
     private OnEventCreatedListener listener;
     private String selectedCategory = "academic";
+    private String selectedBaseLocation = "";
+
+    private android.widget.EditText locationField;
+
+    private ActivityResultLauncher<Intent> placeLauncher;
 
     public void setOnEventCreatedListener(OnEventCreatedListener listener) {
         this.listener = listener;
@@ -46,7 +62,37 @@ public class EventsCreateDialogFragment extends DialogFragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);
+
+        setStyle(DialogFragment.STYLE_NORMAL, android.R.style.Theme_DeviceDefault_Light_NoActionBar_Fullscreen);
+
+        placeLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    Log.d("PLACES", "Result code: " + result.getResultCode());
+                    if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null) {
+                        Place place = Autocomplete.getPlaceFromIntent(result.getData());
+                        selectedBaseLocation = place.getAddress() != null ? place.getAddress() : "";
+                        if (locationField != null) {
+                            locationField.setText(selectedBaseLocation);
+                        }
+                    } else if (result.getResultCode() == AutocompleteActivity.RESULT_ERROR) {
+                        Status status = Autocomplete.getStatusFromIntent(result.getData());
+                        Log.e("PLACES", "Error: " + status.getStatusMessage());
+                    }
+                }
+        );
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            getDialog().getWindow().setSoftInputMode(
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN |
+                            android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+            );
+        }
     }
 
     @Nullable
@@ -63,17 +109,41 @@ public class EventsCreateDialogFragment extends DialogFragment {
 
         android.widget.EditText inputTitle = view.findViewById(R.id.inputTitle);
         android.widget.EditText inputDesc = view.findViewById(R.id.inputDescription);
-        android.widget.EditText inputLocation = view.findViewById(R.id.inputLocation);
+        android.widget.EditText inputRoom = view.findViewById(R.id.inputRoom);
+
+        locationField = view.findViewById(R.id.inputLocation);
+
         TextView tabAcademic = view.findViewById(R.id.createTabAcademic);
         TextView tabSocial = view.findViewById(R.id.createTabSocial);
         TextView btnPost = view.findViewById(R.id.btnPostEvent);
         TextView btnCancel = view.findViewById(R.id.btnCancelCreate);
         ImageView btnClose = view.findViewById(R.id.btnCloseCreate);
 
-        // Date spinners
+        locationField.setFocusable(false);
+        locationField.setCursorVisible(false);
+        locationField.setKeyListener(null);
+
+        locationField.setOnClickListener(v -> {
+            locationField.postDelayed(() -> {
+                List<Place.Field> fields = Arrays.asList(
+                        Place.Field.ID,
+                        Place.Field.NAME,
+                        Place.Field.ADDRESS,
+                        Place.Field.LAT_LNG
+                );
+
+                Intent intent = new Autocomplete.IntentBuilder(
+                        AutocompleteActivityMode.FULLSCREEN,
+                        fields
+                ).build(requireActivity());
+
+                placeLauncher.launch(intent);
+            }, 100);
+        });
+
         Spinner spinnerMonth = view.findViewById(R.id.spinnerMonth);
-        Spinner spinnerDay   = view.findViewById(R.id.spinnerDay);
-        Spinner spinnerYear  = view.findViewById(R.id.spinnerYear);
+        Spinner spinnerDay = view.findViewById(R.id.spinnerDay);
+        Spinner spinnerYear = view.findViewById(R.id.spinnerYear);
 
         String[] months = {"JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"};
         spinnerMonth.setAdapter(makeAdapter(months));
@@ -87,8 +157,7 @@ public class EventsCreateDialogFragment extends DialogFragment {
         for (int y = currentYear; y <= currentYear + 5; y++) years.add(String.valueOf(y));
         spinnerYear.setAdapter(makeAdapter(years.toArray(new String[0])));
 
-        // Time spinners
-        Spinner spinnerHour   = view.findViewById(R.id.spinnerHour);
+        Spinner spinnerHour = view.findViewById(R.id.spinnerHour);
         Spinner spinnerMinute = view.findViewById(R.id.spinnerMinute);
 
         List<String> hours = new ArrayList<>();
@@ -97,7 +166,6 @@ public class EventsCreateDialogFragment extends DialogFragment {
 
         spinnerMinute.setAdapter(makeAdapter(new String[]{"00","15","30","45"}));
 
-        // Default to current date/time
         Calendar now = Calendar.getInstance();
         spinnerMonth.setSelection(now.get(Calendar.MONTH));
         spinnerDay.setSelection(now.get(Calendar.DAY_OF_MONTH) - 1);
@@ -109,43 +177,17 @@ public class EventsCreateDialogFragment extends DialogFragment {
         if (args != null) {
             inputTitle.setText(args.getString(ARG_TITLE, ""));
             inputDesc.setText(args.getString(ARG_DESC, ""));
-            inputLocation.setText(args.getString(ARG_LOCATION, ""));
+
+            selectedBaseLocation = args.getString(ARG_LOCATION, "");
+
+            if (locationField != null) {
+                locationField.setText(selectedBaseLocation);
+            }
+
             selectedCategory = args.getString(ARG_CATEGORY, "ACADEMIC").toLowerCase();
             btnPost.setText("SAVE CHANGES");
-
-            // Pre-fill spinners from existing event date ("YYYY-MM-DD") and time ("HH:MM")
-            try {
-                String[] dateParts = args.getString(ARG_DATE, "").split("-");
-                if (dateParts.length == 3) {
-                    int yr = Integer.parseInt(dateParts[0]);
-                    int mo = Integer.parseInt(dateParts[1]) - 1; // 0-indexed
-                    int dy = Integer.parseInt(dateParts[2]) - 1; // 0-indexed (day list starts at 1)
-                    int yearIdx = yr - currentYear;
-                    if (yearIdx >= 0 && yearIdx < years.size()) spinnerYear.setSelection(yearIdx);
-                    if (mo >= 0 && mo < 12) spinnerMonth.setSelection(mo);
-                    if (dy >= 0 && dy < 31) spinnerDay.setSelection(dy);
-                }
-            } catch (Exception ignored) {}
-            try {
-                String[] timeParts = args.getString(ARG_TIME, "").split(":");
-                if (timeParts.length == 2) {
-                    int hr = Integer.parseInt(timeParts[0]);
-                    int min = Integer.parseInt(timeParts[1]) / 15;
-                    if (hr >= 0 && hr < 24) spinnerHour.setSelection(hr);
-                    if (min >= 0 && min < 4) spinnerMinute.setSelection(min);
-                }
-            } catch (Exception ignored) {}
-
-            // Restore category tab state
-            if ("social".equals(selectedCategory)) {
-                tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);
-                tabSocial.setTextColor(Color.BLACK);
-                tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);
-                tabAcademic.setTextColor(Color.BLACK);
-            }
         }
 
-        // Category tab switching
         tabAcademic.setOnClickListener(v -> {
             selectedCategory = "academic";
             tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);
@@ -162,27 +204,32 @@ public class EventsCreateDialogFragment extends DialogFragment {
             tabAcademic.setTextColor(Color.BLACK);
         });
 
-        // Close / Cancel
         btnClose.setOnClickListener(v -> dismiss());
         btnCancel.setOnClickListener(v -> dismiss());
-        view.setOnClickListener(v -> dismiss());
 
-        // POST IT
         btnPost.setOnClickListener(v -> {
-            String title    = inputTitle.getText().toString().trim();
-            String desc     = inputDesc.getText().toString().trim();
-            String location = inputLocation.getText().toString().trim();
+            String title = inputTitle.getText().toString().trim();
+            String desc = inputDesc.getText().toString().trim();
+            String room = inputRoom.getText().toString().trim();
 
             if (title.isEmpty()) {
                 inputTitle.setHintTextColor(Color.parseColor("#C8102E"));
                 return;
             }
 
-            int selectedYear  = Integer.parseInt((String) spinnerYear.getSelectedItem());
+            if (selectedBaseLocation.isEmpty()) {
+                return;
+            }
+
+            String location = room.isEmpty()
+                    ? selectedBaseLocation
+                    : selectedBaseLocation + " - Room " + room;
+
+            int selectedYear = Integer.parseInt((String) spinnerYear.getSelectedItem());
             int selectedMonth = spinnerMonth.getSelectedItemPosition() + 1;
-            int selectedDay   = spinnerDay.getSelectedItemPosition() + 1;
-            int selectedHour  = spinnerHour.getSelectedItemPosition();
-            int selectedMin   = spinnerMinute.getSelectedItemPosition() * 15;
+            int selectedDay = spinnerDay.getSelectedItemPosition() + 1;
+            int selectedHour = spinnerHour.getSelectedItemPosition();
+            int selectedMin = spinnerMinute.getSelectedItemPosition() * 15;
 
             String date = String.format("%04d-%02d-%02d", selectedYear, selectedMonth, selectedDay);
             String time = String.format("%02d:%02d", selectedHour, selectedMin);
@@ -193,38 +240,30 @@ public class EventsCreateDialogFragment extends DialogFragment {
                     desc.isEmpty() ? "No description." : desc,
                     date,
                     time,
-                    location.isEmpty() ? "TBD" : location,
+                    location,
                     0,
-                    Event.Category.valueOf(selectedCategory.toUpperCase()));
+                    Event.Category.valueOf(selectedCategory.toUpperCase())
+            );
 
             if (listener != null) listener.onEventCreated(event);
             dismiss();
         });
 
-        // Entrance animation
         View popup = view.findViewById(R.id.createPopupContainer);
         popup.setScaleX(0.8f);
         popup.setScaleY(0.8f);
         popup.setAlpha(0f);
         popup.setRotation(-8f);
         popup.animate()
-                .scaleX(1f).scaleY(1f)
-                .alpha(1f).rotation(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .rotation(0f)
                 .setDuration(300)
                 .setInterpolator(new OvershootInterpolator(0.8f))
                 .start();
     }
 
-    private ArrayAdapter<String> makeAdapter(String[] items) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                requireContext(),
-                R.layout.layout_spinner_item,
-                items);
-        adapter.setDropDownViewResource(R.layout.layout_spinner_item);
-        return adapter;
-    }
-
-    //EDIT Events
     public static EventsCreateDialogFragment newInstanceForEdit(Event event) {
         EventsCreateDialogFragment frag = new EventsCreateDialogFragment();
         Bundle args = new Bundle();
@@ -237,5 +276,15 @@ public class EventsCreateDialogFragment extends DialogFragment {
         args.putString(ARG_CATEGORY, event.getCategory().name());
         frag.setArguments(args);
         return frag;
+    }
+
+    private ArrayAdapter<String> makeAdapter(String[] items) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                requireContext(),
+                R.layout.layout_spinner_item,
+                items
+        );
+        adapter.setDropDownViewResource(R.layout.layout_spinner_item);
+        return adapter;
     }
 }
