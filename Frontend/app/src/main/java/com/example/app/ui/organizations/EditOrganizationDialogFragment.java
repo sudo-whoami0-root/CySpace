@@ -25,6 +25,7 @@ public class EditOrganizationDialogFragment extends DialogFragment {
     public interface OnOrganizationActionListener {
         void onEdit(String id, JSONObject updatedOrg);
         void onDelete(String id);
+        default void onManageStaff(String id) {}
     }
 
     public void setOrganization(JSONObject org) {
@@ -58,12 +59,14 @@ public class EditOrganizationDialogFragment extends DialogFragment {
         TextView titleBadge = view.findViewById(R.id.dialogTitleBadge);
         TextView btnPost = view.findViewById(R.id.btnPostOrg);
         TextView btnDelete = view.findViewById(R.id.btnDeleteOrg);
+        TextView btnManageStaff = view.findViewById(R.id.btnManageStaff);
         TextView btnCancel = view.findViewById(R.id.btnCancelCreate);
         ImageView btnClose = view.findViewById(R.id.btnCloseCreate);
 
         titleBadge.setText(R.string.orgs_edit_title);
         btnPost.setText(R.string.orgs_save);
         btnDelete.setVisibility(View.VISIBLE);
+        btnManageStaff.setVisibility(View.VISIBLE);
 
         if (organization != null) {
             nameInput.setText(organization.optString("name", ""));
@@ -96,6 +99,21 @@ public class EditOrganizationDialogFragment extends DialogFragment {
             try {
                 if (listener != null) {
                     listener.onDelete(organization.getString("id"));
+                }
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+            dismiss();
+        });
+
+        btnManageStaff.setOnClickListener(v -> {
+            if (organization == null) {
+                dismiss();
+                return;
+            }
+            try {
+                if (listener != null) {
+                    listener.onManageStaff(organization.getString("id"));
                 }
             } catch (JSONException e) {
                 e.printStackTrace();

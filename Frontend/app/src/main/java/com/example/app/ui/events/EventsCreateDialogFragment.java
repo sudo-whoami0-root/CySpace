@@ -21,6 +21,8 @@ import androidx.fragment.app.DialogFragment;
 
 import com.example.app.R;
 import com.example.app.model.Event;
+import com.example.app.model.RoleResolver;
+import com.example.app.model.RoleResolver.OrgRef;
 
 public class EventsCreateDialogFragment extends DialogFragment {
 
@@ -38,6 +40,8 @@ public class EventsCreateDialogFragment extends DialogFragment {
 
     private OnEventCreatedListener listener;
     private String selectedCategory = "academic";
+    private Long selectedOrgId = null;
+    private String selectedOrgName = null;
 
     public void setOnEventCreatedListener(OnEventCreatedListener listener) {
         this.listener = listener;
@@ -167,6 +171,42 @@ public class EventsCreateDialogFragment extends DialogFragment {
         btnCancel.setOnClickListener(v -> dismiss());
         view.setOnClickListener(v -> dismiss());
 
+        // Rep your club?
+        View repRow = view.findViewById(R.id.repYourClubRow);
+        TextView btnRepYes = view.findViewById(R.id.btnRepYes);
+        TextView btnRepNo = view.findViewById(R.id.btnRepNo);
+        TextView repLabel = view.findViewById(R.id.repSelectionLabel);
+
+        android.content.SharedPreferences auth = requireContext()
+                .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE);
+        int userId = auth.getInt("userId", -1);
+        boolean admin = RoleResolver.isAdmin(auth);
+
+        if (userId != -1) {
+            RoleResolver.fetchEligibleOrgs(requireContext(), userId, admin, eligible -> {
+                if (!isAdded() || eligible == null || eligible.isEmpty()) return;
+                final ArrayList<OrgRef> eligibleList = new ArrayList<>(eligible);
+                repRow.setVisibility(View.VISIBLE);
+
+                btnRepYes.setOnClickListener(v -> {
+                    OrgPickerDialogFragment picker = OrgPickerDialogFragment.newInstance(eligibleList);
+                    picker.setOnOrgPickedListener((orgId, orgName) -> {
+                        selectedOrgId = orgId;
+                        selectedOrgName = orgName;
+                        repLabel.setText("REPPING: " + orgName.toUpperCase());
+                        repLabel.setVisibility(View.VISIBLE);
+                    });
+                    picker.show(getParentFragmentManager(), "org_picker");
+                });
+
+                btnRepNo.setOnClickListener(v -> {
+                    selectedOrgId = null;
+                    selectedOrgName = null;
+                    repLabel.setVisibility(View.GONE);
+                });
+            });
+        }
+
         // POST IT
         btnPost.setOnClickListener(v -> {
             String title    = inputTitle.getText().toString().trim();
@@ -196,6 +236,10 @@ public class EventsCreateDialogFragment extends DialogFragment {
                     location.isEmpty() ? "TBD" : location,
                     0,
                     Event.Category.valueOf(selectedCategory.toUpperCase()));
+
+            if (selectedOrgId != null) {
+                event.setOrganizationId(selectedOrgId);
+            }
 
             if (listener != null) listener.onEventCreated(event);
             dismiss();

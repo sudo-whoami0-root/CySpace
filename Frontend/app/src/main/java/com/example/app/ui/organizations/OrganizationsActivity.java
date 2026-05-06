@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.app.HomeActivity;
 import com.example.app.MainActivity;
 import com.example.app.R;
+import com.example.app.model.RoleResolver;
 import com.example.app.network.APIHandler;
 
 import org.json.JSONArray;
@@ -131,6 +132,7 @@ public class OrganizationsActivity extends AppCompatActivity {
 
         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
         int userId = prefs.getInt("userId", -1);
+        boolean isAdmin = RoleResolver.isAdmin(prefs);
 
         boolean isMember = false;
         boolean isCreator = false;
@@ -170,9 +172,14 @@ public class OrganizationsActivity extends AppCompatActivity {
 
         final boolean finalIsMember = isMember;
         final boolean finalIsCreator = isCreator;
+        final boolean finalIsAdmin = isAdmin;
+
+        if (finalIsCreator || finalIsAdmin) {
+            hint.setText(R.string.orgs_card_hint_edit);
+        }
 
         card.setOnClickListener(v -> {
-            if (finalIsCreator) {
+            if (finalIsCreator || finalIsAdmin) {
                 openEditDialog(org);
             } else if (finalIsMember) {
                 api.leaveOrganization(org.optString("id"), userId,
@@ -200,10 +207,12 @@ public class OrganizationsActivity extends AppCompatActivity {
         EditOrganizationDialogFragment dialog = new EditOrganizationDialogFragment();
         dialog.setOrganization(org);
 
+        int requesterId = getSharedPreferences("auth", MODE_PRIVATE).getInt("userId", -1);
+
         dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {
             @Override
             public void onEdit(String id, JSONObject updatedOrg) {
-                api.updateOrganization(id, updatedOrg,
+                api.updateOrganization(id, requesterId, updatedOrg,
                         response -> loadOrganizations(),
                         error -> Toast.makeText(OrganizationsActivity.this,
                                 "Failed to update organization",
@@ -212,11 +221,24 @@ public class OrganizationsActivity extends AppCompatActivity {
 
             @Override
             public void onDelete(String id) {
-                api.deleteOrganization(id,
+                api.deleteOrganization(id, requesterId,
                         response -> loadOrganizations(),
                         error -> Toast.makeText(OrganizationsActivity.this,
                                 "Failed to delete organization",
                                 Toast.LENGTH_SHORT).show());
+            }
+
+            @Override
+            public void onManageStaff(String id) {
+                long orgIdLong;
+                try {
+                    orgIdLong = Long.parseLong(id);
+                } catch (NumberFormatException e) {
+                    return;
+                }
+                OrganizationStaffDialogFragment staffDialog =
+                        OrganizationStaffDialogFragment.newInstance(orgIdLong);
+                staffDialog.show(getSupportFragmentManager(), "manage_staff");
             }
         });
 

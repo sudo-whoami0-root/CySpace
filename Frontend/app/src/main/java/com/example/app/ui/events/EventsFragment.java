@@ -43,6 +43,7 @@ import java.util.List;
         private final List<Event> backendEvents = new ArrayList<>();
         private final List<Event> attendingEvents = new ArrayList<>();
         private final List<JSONObject> isuEvents = new ArrayList<>();
+        private final java.util.Map<Long, String> orgIdToName = new java.util.HashMap<>();
 
         @Override
         public View onCreateView(@NonNull LayoutInflater inflater,
@@ -104,6 +105,9 @@ import java.util.List;
                         body.put("category", event.getCategory().name());
                         body.put("visibility", "PUBLIC");
                         body.put("attending", 0);
+                        if (event.getOrganizationId() != null) {
+                            body.put("organizationId", event.getOrganizationId());
+                        }
 
                         api.createEvent(userId, body,
                                 response -> {
@@ -140,9 +144,24 @@ import java.util.List;
             });
 
             updateTabs();
+            loadOrgNames();
             loadEventsFromBackend();
             loadAttendingFromBackend();
             loadIsuEvents();
+        }
+
+        private void loadOrgNames() {
+            api.getOrganizations(orgs -> {
+                orgIdToName.clear();
+                for (int i = 0; i < orgs.length(); i++) {
+                    JSONObject org = orgs.optJSONObject(i);
+                    if (org == null) continue;
+                    long id = org.optLong("id", -1);
+                    String name = org.optString("name", "");
+                    if (id != -1 && !name.isEmpty()) orgIdToName.put(id, name);
+                }
+                refreshEvents();
+            }, err -> {});
         }
 
         private void loadAttendingFromBackend() {
@@ -377,6 +396,16 @@ import java.util.List;
                 creatorRow.setVisibility(View.VISIBLE);
             } else {
                 creatorRow.setVisibility(View.GONE);
+            }
+
+            TextView orgBadge = card.findViewById(R.id.eventOrgBadge);
+            Long orgId = event.getOrganizationId();
+            String orgName = orgId != null ? orgIdToName.get(orgId) : null;
+            if (orgName != null && !orgName.isEmpty()) {
+                orgBadge.setText("REPPING: " + orgName.toUpperCase());
+                orgBadge.setVisibility(View.VISIBLE);
+            } else {
+                orgBadge.setVisibility(View.GONE);
             }
 
             card.setOnClickListener(v -> {
