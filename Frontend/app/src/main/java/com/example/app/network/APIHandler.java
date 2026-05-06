@@ -87,15 +87,19 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteEvent(int eventId, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, AppConfig.EVENTS_URL + "/" + eventId, null, onSuccess, onError);
+    public void deleteEvent(int eventId, int requesterId,
+                            Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.EVENTS_URL + "/" + eventId + "?requesterId=" + requesterId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.DELETE, url, null, onSuccess, onError);
+        request.setShouldCache(false);
         queue.add(request);
     }
 
-    public void updateEvent(int eventId, JSONObject body,
+    public void updateEvent(int eventId, int requesterId, JSONObject body,
                             Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT,
-                AppConfig.EVENTS_URL + "/" + eventId, body, onSuccess, onError);
+        String url = AppConfig.EVENTS_URL + "/" + eventId + "?requesterId=" + requesterId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
+        request.setShouldCache(false);
         queue.add(request);
     }
 
@@ -154,15 +158,13 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteOrganization(String orgId,int requesterId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
-        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "?requesterId=" + requesterId;
-        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
+    public void deleteOrganization(String orgId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        StringRequest request = new StringRequest(Request.Method.DELETE, AppConfig.ORGANIZATIONS_URL + "/" + orgId, onSuccess, onError);
         queue.add(request);
     }
 
-    public void updateOrganization(String orgId, int requesterId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "?requesterId=" + requesterId;
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
+    public void updateOrganization(String orgId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, AppConfig.ORGANIZATIONS_URL + "/" + orgId, body, onSuccess, onError);
         queue.add(request);
     }
 

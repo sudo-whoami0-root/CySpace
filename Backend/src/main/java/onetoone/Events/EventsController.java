@@ -50,7 +50,7 @@ public class EventsController {
         return eventService.getTrendingEvents();
     }
 
-    // ---------------------- Post methods -----------------------------
+
 
     //creates event
     @PostMapping("/events/users/{studentId}")
@@ -64,26 +64,47 @@ public class EventsController {
         return "broadcast sent";
     }
 
-    // -----------------------PUT methods -------------------------------
+    //PUT methods
 
     //updates a event
     @PutMapping("/events/{id}")
-    public Events updateEvent(@PathVariable long id, @RequestBody Events event){
-        return eventService.updateEvent(id, event);
+    public ResponseEntity<?> updateEvent(@PathVariable long id,
+                                         @RequestParam int requesterId,
+                                         @RequestBody Events event) {
+        Events existingEvent = eventService.getEventByID(id);
+
+        if (existingEvent == null) {
+            return ResponseEntity.status(404).body("Event not found");
+        }
+
+        Events updatedEvent = eventService.updateEvent(id, event, requesterId);
+
+        if (updatedEvent == null) {
+            return ResponseEntity.status(403).body("You do not have permission to update this event");
+        }
+
+        return ResponseEntity.ok(updatedEvent);
     }
 
-    //-----------------------DELETE METHODS ----------------------------------
 
-    //deletes an event
     @DeleteMapping("/events/{id}")
-    public String deleteEvent(@PathVariable long id){
-        return eventService.deleteEvent(id);
-    }
+    public ResponseEntity<String> deleteEvent(@PathVariable long id,
+                                              @RequestParam int requesterId) {
+        String result = eventService.deleteEvent(id, requesterId);
 
-    @PostMapping("/events/trending/rebuild")
-    public String rebuildTrendingEvents() {
-        eventService.rebuildTrendingEventsTable();
-        return "Trending events table rebuilt successfully";
+        if (result.equals("This event does not exist, try another ID")) {
+            return ResponseEntity.status(404).body(result);
+        }
+
+        if (result.equals("User does not exist, try again")) {
+            return ResponseEntity.status(404).body(result);
+        }
+
+        if (result.equals("You do not have permission to delete this event")) {
+            return ResponseEntity.status(403).body(result);
+        }
+
+        return ResponseEntity.ok(result);
     }
 
 

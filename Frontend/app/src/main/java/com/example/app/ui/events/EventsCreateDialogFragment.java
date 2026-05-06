@@ -119,40 +119,27 @@ public class EventsCreateDialogFragment extends DialogFragment {
         TextView btnCancel = view.findViewById(R.id.btnCancelCreate);
         ImageView btnClose = view.findViewById(R.id.btnCloseCreate);
 
-        boolean isTesting = false;
-        try {
-            Class.forName("androidx.test.espresso.Espresso");
-            isTesting = true;
-        } catch (ClassNotFoundException ignored) {}
+        locationField.setFocusable(false);
+        locationField.setCursorVisible(false);
+        locationField.setKeyListener(null);
 
-        if (isTesting) {
-            // Allow direct text input during tests
-            locationField.setFocusable(true);
-            locationField.setFocusableInTouchMode(true);
-            locationField.setCursorVisible(true);
-            locationField.setKeyListener(android.text.method.TextKeyListener.getInstance());
-            locationField.addTextChangedListener(new android.text.TextWatcher() {
-                @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
-                    selectedBaseLocation = s.toString();
-                }
-                @Override public void afterTextChanged(android.text.Editable s) {}
-            });
-        } else {
-            // Production: launch Places autocomplete on click
-            locationField.setFocusable(false);
-            locationField.setCursorVisible(false);
-            locationField.setKeyListener(null);
-            locationField.setOnClickListener(v -> {
+        locationField.setOnClickListener(v -> {
+            locationField.postDelayed(() -> {
                 List<Place.Field> fields = Arrays.asList(
-                        Place.Field.ID, Place.Field.NAME,
-                        Place.Field.ADDRESS, Place.Field.LAT_LNG);
+                        Place.Field.ID,
+                        Place.Field.NAME,
+                        Place.Field.ADDRESS,
+                        Place.Field.LAT_LNG
+                );
+
                 Intent intent = new Autocomplete.IntentBuilder(
-                        AutocompleteActivityMode.FULLSCREEN, fields)
-                        .build(requireActivity());
+                        AutocompleteActivityMode.FULLSCREEN,
+                        fields
+                ).build(requireActivity());
+
                 placeLauncher.launch(intent);
-            });
-        }
+            }, 100);
+        });
 
         Spinner spinnerMonth = view.findViewById(R.id.spinnerMonth);
         Spinner spinnerDay = view.findViewById(R.id.spinnerDay);

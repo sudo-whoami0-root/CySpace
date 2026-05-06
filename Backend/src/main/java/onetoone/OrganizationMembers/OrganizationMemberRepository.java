@@ -18,4 +18,6 @@ public interface OrganizationMemberRepository extends JpaRepository<Organization
 
     @Transactional
     void deleteByOrganizationAndUser(Organization organization, User user);
+
+    void deleteByOrganization(Organization organization);
 }

@@ -23,6 +23,7 @@ public class Event {
         SOCIAL, ACADEMIC, ISU
     }
     private Category category;
+    private Long organizationId;
 
     // Constructors
 
@@ -104,6 +105,14 @@ public class Event {
         return attendees;
     }
 
+    public Long getOrganizationId() {
+        return organizationId;
+    }
+
+    public void setOrganizationId(Long organizationId) {
+        this.organizationId = organizationId;
+    }
+
     public void setAttendees(List<String> attendees) {
         this.attendees = attendees;
     }
@@ -142,7 +151,7 @@ public class Event {
             String creatorName = (creatorObj != null)
                     ? creatorObj.optString("username", "")
                     : obj.optString("creator", "");
-            return new Event(
+            Event event = new Event(
                     obj.optInt("eventId", 0),
                     obj.optString("title", ""),
                     obj.optString("description", ""),
@@ -155,6 +164,10 @@ public class Event {
                     obj.optInt("attending", 0),
                     category
             );
+            if (obj.has("organizationId") && !obj.isNull("organizationId")) {
+                event.setOrganizationId(obj.optLong("organizationId"));
+            }
+            return event;
         } catch (Exception e) {
             e.printStackTrace(); // 🔥 ADD THIS FOR DEBUGGING
             return null;
