@@ -158,13 +158,49 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteOrganization(String orgId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
-        StringRequest request = new StringRequest(Request.Method.DELETE, AppConfig.ORGANIZATIONS_URL + "/" + orgId, onSuccess, onError);
+    public void deleteOrganization(String orgId, int requesterId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "?requesterId=" + requesterId;
+        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
+        request.setShouldCache(false);
         queue.add(request);
     }
 
-    public void updateOrganization(String orgId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, AppConfig.ORGANIZATIONS_URL + "/" + orgId, body, onSuccess, onError);
+    public void updateOrganization(String orgId, int requesterId, JSONObject body,
+                                   Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "?requesterId=" + requesterId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
+        request.setShouldCache(false);
+        queue.add(request);
+    }
+
+    public void getAllUsers(Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, BASE_URL, null, onSuccess, onError);
+        request.setShouldCache(false);
+        queue.add(request);
+    }
+
+    public void getOrganizationRoles(long orgId, Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "/roles";
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
+        request.setShouldCache(false);
+        queue.add(request);
+    }
+
+    public void addOrgStaff(long orgId, int requesterId, int staffUserId,
+                            Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "/staff"
+                + "?requesterId=" + requesterId + "&staffUserId=" + staffUserId;
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError);
+        request.setShouldCache(false);
+        queue.add(request);
+    }
+
+    public void removeOrgStaff(long orgId, int staffUserId, int requesterId,
+                               Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "/staff/" + staffUserId
+                + "?requesterId=" + requesterId;
+        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
+        request.setShouldCache(false);
         queue.add(request);
     }
 
@@ -202,6 +238,36 @@ public class APIHandler {
     public void getTrendingEvents(Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.EVENTS_URL + "/trending";
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    /* CHAT — PIN / UNPIN / PINNED LIST */
+
+    public void pinChatMessage(long messageId, int studentId,
+                               Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/pin/" + messageId + "?studentId=" + studentId;
+        StringRequest request = new StringRequest(Request.Method.PATCH, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void unpinChatMessage(long messageId, int studentId,
+                                 Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/unpin/" + messageId + "?studentId=" + studentId;
+        StringRequest request = new StringRequest(Request.Method.PATCH, url, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getPinnedMessages(String roomType, Long roomId,
+                                  Response.Listener<JSONArray> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/pinned?roomType=" + roomType;
+        if (roomId != null) url += "&roomId=" + roomId;
+        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
+        queue.add(request);
+    }
+
+    public void getChatStatsToday(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/chat/stats/today";
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
         queue.add(request);
     }
 
