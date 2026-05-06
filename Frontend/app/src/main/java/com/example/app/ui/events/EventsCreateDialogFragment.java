@@ -25,6 +25,8 @@ import androidx.fragment.app.DialogFragment;
 
 import com.example.app.R;
 import com.example.app.model.Event;
+import com.example.app.model.RoleResolver;
+import com.example.app.model.RoleResolver.OrgRef;
 import com.google.android.gms.common.api.Status;
 import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.widget.Autocomplete;
@@ -42,6 +44,8 @@ public class EventsCreateDialogFragment extends DialogFragment {
     private static final String ARG_TIME = "time";
     private static final String ARG_LOCATION = "location";
     private static final String ARG_CATEGORY = "category";
+    private static final String ARG_ORG_ID = "organizationId";
+    private static final String ARG_ORG_NAME = "organizationName";
 
     public interface OnEventCreatedListener {
         void onEventCreated(Event event);
@@ -49,6 +53,8 @@ public class EventsCreateDialogFragment extends DialogFragment {
 
     private OnEventCreatedListener listener;
     private String selectedCategory = "academic";
+    private Long selectedOrgId = null;
+    private String selectedOrgName = null;
     private String selectedBaseLocation = "";
 
     private android.widget.EditText locationField;
@@ -119,26 +125,24 @@ public class EventsCreateDialogFragment extends DialogFragment {
         TextView btnCancel = view.findViewById(R.id.btnCancelCreate);
         ImageView btnClose = view.findViewById(R.id.btnCloseCreate);
 
-        locationField.setFocusable(false);
-        locationField.setCursorVisible(false);
-        locationField.setKeyListener(null);
+        // Location: allow direct typing as a fallback. Tap the icon next to the field
+        // (or long-press the field) to launch the Places picker when it's working.
+        locationField.setFocusableInTouchMode(true);
+        locationField.setCursorVisible(true);
 
-        locationField.setOnClickListener(v -> {
-            locationField.postDelayed(() -> {
-                List<Place.Field> fields = Arrays.asList(
-                        Place.Field.ID,
-                        Place.Field.NAME,
-                        Place.Field.ADDRESS,
-                        Place.Field.LAT_LNG
-                );
-
-                Intent intent = new Autocomplete.IntentBuilder(
-                        AutocompleteActivityMode.FULLSCREEN,
-                        fields
-                ).build(requireActivity());
-
-                placeLauncher.launch(intent);
-            }, 100);
+        locationField.setOnLongClickListener(v -> {
+            List<Place.Field> fields = Arrays.asList(
+                    Place.Field.ID,
+                    Place.Field.NAME,
+                    Place.Field.ADDRESS,
+                    Place.Field.LAT_LNG
+            );
+            Intent intent = new Autocomplete.IntentBuilder(
+                    AutocompleteActivityMode.FULLSCREEN,
+                    fields
+            ).build(requireActivity());
+            placeLauncher.launch(intent);
+            return true;
         });
 
         Spinner spinnerMonth = view.findViewById(R.id.spinnerMonth);
@@ -207,6 +211,55 @@ public class EventsCreateDialogFragment extends DialogFragment {
         btnClose.setOnClickListener(v -> dismiss());
         btnCancel.setOnClickListener(v -> dismiss());
 
+        // Rep your club?
+        View repRow = view.findViewById(R.id.repYourClubRow);
+        TextView btnRepYes = view.findViewById(R.id.btnRepYes);
+        TextView btnRepNo = view.findViewById(R.id.btnRepNo);
+        TextView repLabel = view.findViewById(R.id.repSelectionLabel);
+
+        android.content.SharedPreferences auth = requireContext()
+                .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE);
+        int userId = auth.getInt("userId", -1);
+        boolean admin = RoleResolver.isAdmin(auth);
+
+        // Pre-fill from edit args so the "REPPING" state survives reopen.
+        Bundle repArgs = getArguments();
+        if (repArgs != null && repArgs.containsKey(ARG_ORG_ID)) {
+            selectedOrgId = repArgs.getLong(ARG_ORG_ID);
+            selectedOrgName = repArgs.getString(ARG_ORG_NAME, "");
+            repRow.setVisibility(View.VISIBLE);
+            if (selectedOrgName != null && !selectedOrgName.isEmpty()) {
+                repLabel.setText("REPPING: " + selectedOrgName.toUpperCase());
+                repLabel.setVisibility(View.VISIBLE);
+            }
+        }
+
+        if (userId != -1) {
+            RoleResolver.fetchEligibleOrgs(requireContext(), userId, admin, eligible -> {
+                if (!isAdded() || eligible == null || eligible.isEmpty()) return;
+                final ArrayList<OrgRef> eligibleList = new ArrayList<>(eligible);
+                repRow.setVisibility(View.VISIBLE);
+
+                btnRepYes.setOnClickListener(v -> {
+                    OrgPickerDialogFragment picker = OrgPickerDialogFragment.newInstance(eligibleList);
+                    picker.setOnOrgPickedListener((orgId, orgName) -> {
+                        selectedOrgId = orgId;
+                        selectedOrgName = orgName;
+                        repLabel.setText("REPPING: " + orgName.toUpperCase());
+                        repLabel.setVisibility(View.VISIBLE);
+                    });
+                    picker.show(getParentFragmentManager(), "org_picker");
+                });
+
+                btnRepNo.setOnClickListener(v -> {
+                    selectedOrgId = null;
+                    selectedOrgName = null;
+                    repLabel.setVisibility(View.GONE);
+                });
+            });
+        }
+
+        // POST IT
         btnPost.setOnClickListener(v -> {
             String title = inputTitle.getText().toString().trim();
             String desc = inputDesc.getText().toString().trim();
@@ -217,13 +270,15 @@ public class EventsCreateDialogFragment extends DialogFragment {
                 return;
             }
 
-            if (selectedBaseLocation.isEmpty()) {
-                return;
-            }
+            // Prefer the Places-picker result, fall back to whatever the user typed.
+            String baseLocation = !selectedBaseLocation.isEmpty()
+                    ? selectedBaseLocation
+                    : locationField.getText().toString().trim();
+            if (baseLocation.isEmpty()) baseLocation = "TBD";
 
             String location = room.isEmpty()
-                    ? selectedBaseLocation
-                    : selectedBaseLocation + " - Room " + room;
+                    ? baseLocation
+                    : baseLocation + " - Room " + room;
 
             int selectedYear = Integer.parseInt((String) spinnerYear.getSelectedItem());
             int selectedMonth = spinnerMonth.getSelectedItemPosition() + 1;
@@ -245,6 +300,10 @@ public class EventsCreateDialogFragment extends DialogFragment {
                     Event.Category.valueOf(selectedCategory.toUpperCase())
             );
 
+            if (selectedOrgId != null) {
+                event.setOrganizationId(selectedOrgId);
+            }
+
             if (listener != null) listener.onEventCreated(event);
             dismiss();
         });
@@ -265,6 +324,10 @@ public class EventsCreateDialogFragment extends DialogFragment {
     }
 
     public static EventsCreateDialogFragment newInstanceForEdit(Event event) {
+        return newInstanceForEdit(event, null);
+    }
+
+    public static EventsCreateDialogFragment newInstanceForEdit(Event event, String existingOrgName) {
         EventsCreateDialogFragment frag = new EventsCreateDialogFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_EVENT_ID, event.getEventId());
@@ -274,6 +337,10 @@ public class EventsCreateDialogFragment extends DialogFragment {
         args.putString(ARG_TIME, event.getTime());
         args.putString(ARG_LOCATION, event.getLocation());
         args.putString(ARG_CATEGORY, event.getCategory().name());
+        if (event.getOrganizationId() != null) {
+            args.putLong(ARG_ORG_ID, event.getOrganizationId());
+            if (existingOrgName != null) args.putString(ARG_ORG_NAME, existingOrgName);
+        }
         frag.setArguments(args);
         return frag;
     }
