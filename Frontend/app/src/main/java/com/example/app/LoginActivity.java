@@ -45,8 +45,7 @@ public class LoginActivity extends AppCompatActivity {
                                     .putString("username", savedUsername)
                                     .putString("firstName", response.getString("firstName"))
                                     .putString("lastName", response.getString("lastName"))
-                                    .putString("email", response.getString("email"))
-                                    .putString("role", response.optString("role", "USER"));
+                                    .putString("email", response.getString("email"));
                             String major = response.optString("major", null);
                             if (major != null && !major.isEmpty()) ed.putString("major", major);
                             ed.apply();

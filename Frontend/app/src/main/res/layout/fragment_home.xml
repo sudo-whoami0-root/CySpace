@@ -165,11 +165,10 @@
                             android:contentDescription="@null" />
 
                         <TextView
-                            android:id="@+id/chirpsTodayCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="0"
+                            android:text="1.2k"
                             android:textColor="#FFFFFF"
                             android:textSize="24sp"
                             android:textStyle="bold" />
