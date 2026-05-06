@@ -32,6 +32,7 @@ public class HomeFragment extends Fragment {
     private TextView trendingRankBadge;
     private LinearLayout trendingDots;
     private TextView eventsLiveCount;
+    private TextView chirpsTodayCount;
     private List<JSONObject> trendingList = new ArrayList<>();
     private int currentIndex = 0;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -80,6 +81,7 @@ public class HomeFragment extends Fragment {
         trendingRankBadge = root.findViewById(R.id.trendingRankBadge);
         trendingDots = root.findViewById(R.id.trendingDots);
         eventsLiveCount = root.findViewById(R.id.eventsLiveCount);
+        chirpsTodayCount = root.findViewById(R.id.chirpsTodayCount);
 
         APIHandler api = new APIHandler(getContext());
         wsManager = new TrendingWebSocketManager();
@@ -114,10 +116,21 @@ public class HomeFragment extends Fragment {
             eventsLiveCount.setText(String.valueOf(events.length()));
         }, error -> Log.e("HOME", "Failed to load events count"));
 
+        api.getChatStatsToday(stats -> {
+            long total = stats.optLong("total", 0);
+            chirpsTodayCount.setText(formatChirpCount(total));
+        }, error -> Log.e("HOME", "Failed to load chat stats"));
+
         menuButton = requireActivity().findViewById(R.id.menuButton);
         menuButton.setOnClickListener(v -> ((HomeActivity) requireActivity()).openDrawer());
 
         return root;
+    }
+
+    private String formatChirpCount(long n) {
+        if (n >= 1_000_000) return String.format("%.1fM", n / 1_000_000.0);
+        if (n >= 1_000)     return String.format("%.1fk", n / 1_000.0);
+        return String.valueOf(n);
     }
 
     private void rebuildDots() {

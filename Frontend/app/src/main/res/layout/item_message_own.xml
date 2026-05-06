@@ -48,6 +48,22 @@
             android:paddingHorizontal="12dp"
             android:paddingVertical="10dp">
 
+            <ImageView
+                android:id="@+id/msgImage"
+                android:layout_width="200dp"
+                android:layout_height="160dp"
+                android:adjustViewBounds="true"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                android:contentDescription="image attachment" />
+
+            <include
+                android:id="@+id/msgInviteCard"
+                layout="@layout/chat_event_invite_card"
+                android:layout_width="240dp"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/msgContent"
                 android:layout_width="wrap_content"
