@@ -102,10 +102,22 @@ public class EventService {
     }
 
     //update event (PATCH)
-    public Events updateEvent(long id, Events req) {
+//update event (PATCH)
+    public Events updateEvent(long id, Events req, int requesterId) {
         Events event = eventsRepository.findByEventId(id);
 
-        if (event == null || req == null) return null;
+        if (event == null || req == null) {
+            return null;
+        }
+
+        User requester = userRepository.findById(requesterId);
+        if (requester == null) {
+            return null;
+        }
+
+        if (!canManageEvent(event, requester)) {
+            return null;
+        }
 
         if (req.getTitle() != null) event.setTitle(req.getTitle());
         if (req.getDescription() != null) event.setDescription(req.getDescription());
@@ -114,20 +126,27 @@ public class EventService {
         if (req.getLocation() != null) event.setLocation(req.getLocation());
         if (req.getVisibility() != null) event.setVisibility(req.getVisibility());
         if (req.getCategory() != null) event.setCategory(req.getCategory());
-        if (req.getOrganizationId() != null) event.setOrganizationId(req.getOrganizationId());
 
         Events updated = eventsRepository.save(event);
         upsertTrendingEvent(updated);
         broadcastTrendingEvents();
         return updated;
     }
-
     //delete event (del)
     @Transactional
-    public String deleteEvent(long id) {
+    public String deleteEvent(long id, int requesterId) {
         Events event = eventsRepository.findByEventId(id);
         if (event == null) {
             return "This event does not exist, try another ID";
+        }
+
+        User requester = userRepository.findById(requesterId);
+        if (requester == null) {
+            return "User does not exist, try again";
+        }
+
+        if (!canManageEvent(event, requester)) {
+            return "You do not have permission to delete this event";
         }
 
         trendingEventsRepository.deleteByEvent_EventId(id);
@@ -135,10 +154,8 @@ public class EventService {
         entityManager.createNativeQuery("DELETE FROM event_attendees WHERE event_id = ?1")
                 .setParameter(1, event.getEventId())
                 .executeUpdate();
+
         eventsRepository.delete(event);
-
-
-
 
         broadcastTrendingEvents();
         return "Success, event has been deleted! ID:" + id;
@@ -272,4 +289,35 @@ public class EventService {
             upsertTrendingEvent(event);
         }
     }
+
+
+    private boolean canManageEvent(Events event, User requester) {
+        if (event == null || requester == null) {
+            return false;
+        }
+
+        if ("ADMIN".equalsIgnoreCase(requester.getRole())) {
+            return true;
+        }
+
+        if (event.getOrganizationId() == null) {
+            return event.getCreator() != null &&
+                    event.getCreator().getId() == requester.getId();
+        }
+
+        Organization organization = organizationRepository.findById(event.getOrganizationId()).orElse(null);
+
+        if (organization == null) {
+            return false;
+        }
+
+        return organizationMemberRepository
+                .findByOrganizationAndUser(organization, requester)
+                .map(member ->
+                        member.getRole() == OrganizationRole.ORGANIZER ||
+                                member.getRole() == OrganizationRole.STAFF
+                )
+                .orElse(false);
+    }
+
 }
