@@ -12,7 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import com.google.android.libraries.places.api.Places;
 import com.android.volley.VolleyError;
 import com.example.app.network.APIHandler;
 import com.example.app.ui.ProfileActivity;
@@ -142,6 +142,7 @@ public class HomeActivity extends AppCompatActivity {
         ImageButton closeBtn = findViewById(R.id.drawerCloseButton);
         LinearLayout profileItem = findViewById(R.id.drawerItemProfile);
         LinearLayout clubsItem = findViewById(R.id.drawerItemClubs);
+        LinearLayout mapItem = findViewById(R.id.drawerItemMap);
         LinearLayout cyborgItem = findViewById(R.id.drawerItemCyborg);
         LinearLayout settingsItem = findViewById(R.id.drawerItemSettings);
         LinearLayout deleteItem = findViewById(R.id.drawerItemDelete);
@@ -165,6 +166,11 @@ public class HomeActivity extends AppCompatActivity {
         clubsItem.setOnClickListener(v -> {
             closeDrawer();
             startActivity(new Intent(getApplicationContext(), OrganizationsActivity.class));
+        });
+
+        mapItem.setOnClickListener(v -> {
+            closeDrawer();
+            startActivity(new Intent(getApplicationContext(), MapActivity.class));
         });
 
         settingsItem.setOnClickListener(v -> {
