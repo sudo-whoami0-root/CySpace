@@ -31,6 +31,8 @@ public class OrganizationStaffDialogFragment extends DialogFragment {
     private APIHandler api;
     private LinearLayout staffListContainer;
     private TextView staffEmpty;
+    private LinearLayout membersListContainer;
+    private TextView membersEmpty;
 
     public static OrganizationStaffDialogFragment newInstance(long orgId) {
         OrganizationStaffDialogFragment frag = new OrganizationStaffDialogFragment();
@@ -81,6 +83,8 @@ public class OrganizationStaffDialogFragment extends DialogFragment {
         TextView btnAdd = view.findViewById(R.id.btnAddStaff);
         staffListContainer = view.findViewById(R.id.staffListContainer);
         staffEmpty = view.findViewById(R.id.staffEmpty);
+        membersListContainer = view.findViewById(R.id.membersListContainer);
+        membersEmpty = view.findViewById(R.id.membersEmpty);
 
         loadStaff();
 
@@ -124,35 +128,54 @@ public class OrganizationStaffDialogFragment extends DialogFragment {
     private void loadStaff() {
         api.getOrganizationRoles(orgId, roles -> {
             staffListContainer.removeAllViews();
+            membersListContainer.removeAllViews();
             int staffCount = 0;
+            int memberCount = 0;
             LayoutInflater inflater = LayoutInflater.from(requireContext());
 
             for (int i = 0; i < roles.length(); i++) {
                 JSONObject entry = roles.optJSONObject(i);
                 if (entry == null) continue;
                 String role = entry.optString("role", "MEMBER").toUpperCase();
-                if (!"STAFF".equals(role)) continue;
 
                 JSONObject user = entry.optJSONObject("user");
                 if (user == null) continue;
-                int staffUserId = user.optInt("id", -1);
+                final int rowUserId = user.optInt("id", -1);
                 String username = user.optString("username", "");
-                if (staffUserId == -1) continue;
+                if (rowUserId == -1) continue;
 
-                View row = inflater.inflate(R.layout.organizations_staff_row, staffListContainer, false);
-                ((TextView) row.findViewById(R.id.staffName)).setText(username);
-                row.findViewById(R.id.btnRemoveStaff).setOnClickListener(v ->
-                        api.removeOrgStaff(orgId, staffUserId, requesterId,
-                                resp -> {
-                                    Toast.makeText(requireContext(), "Staff removed", Toast.LENGTH_SHORT).show();
-                                    loadStaff();
-                                },
-                                err -> Toast.makeText(requireContext(), "Failed to remove staff", Toast.LENGTH_SHORT).show()));
-                staffListContainer.addView(row);
-                staffCount++;
+                if ("STAFF".equals(role)) {
+                    View row = inflater.inflate(R.layout.organizations_staff_row, staffListContainer, false);
+                    ((TextView) row.findViewById(R.id.staffName)).setText(username);
+                    row.findViewById(R.id.btnRemoveStaff).setOnClickListener(v ->
+                            api.removeOrgStaff(orgId, rowUserId, requesterId,
+                                    resp -> {
+                                        Toast.makeText(requireContext(), "Staff removed", Toast.LENGTH_SHORT).show();
+                                        loadStaff();
+                                    },
+                                    err -> Toast.makeText(requireContext(), "Failed to remove staff", Toast.LENGTH_SHORT).show()));
+                    staffListContainer.addView(row);
+                    staffCount++;
+                } else if ("MEMBER".equals(role)) {
+                    View row = inflater.inflate(R.layout.organizations_member_row, membersListContainer, false);
+                    ((TextView) row.findViewById(R.id.memberName)).setText(username);
+                    row.findViewById(R.id.btnPromoteMember).setOnClickListener(v ->
+                            api.addOrgStaff(orgId, requesterId, rowUserId,
+                                    resp -> {
+                                        Toast.makeText(requireContext(), "Promoted to staff", Toast.LENGTH_SHORT).show();
+                                        loadStaff();
+                                    },
+                                    err -> Toast.makeText(requireContext(), "Failed to promote", Toast.LENGTH_SHORT).show()));
+                    membersListContainer.addView(row);
+                    memberCount++;
+                }
             }
 
             staffEmpty.setVisibility(staffCount == 0 ? View.VISIBLE : View.GONE);
-        }, err -> staffEmpty.setVisibility(View.VISIBLE));
+            membersEmpty.setVisibility(memberCount == 0 ? View.VISIBLE : View.GONE);
+        }, err -> {
+            staffEmpty.setVisibility(View.VISIBLE);
+            membersEmpty.setVisibility(View.VISIBLE);
+        });
     }
 }

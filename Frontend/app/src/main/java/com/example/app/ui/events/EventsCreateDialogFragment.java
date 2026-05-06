@@ -44,6 +44,8 @@ public class EventsCreateDialogFragment extends DialogFragment {
     private static final String ARG_TIME = "time";
     private static final String ARG_LOCATION = "location";
     private static final String ARG_CATEGORY = "category";
+    private static final String ARG_ORG_ID = "organizationId";
+    private static final String ARG_ORG_NAME = "organizationName";
 
     public interface OnEventCreatedListener {
         void onEventCreated(Event event);
@@ -123,26 +125,24 @@ public class EventsCreateDialogFragment extends DialogFragment {
         TextView btnCancel = view.findViewById(R.id.btnCancelCreate);
         ImageView btnClose = view.findViewById(R.id.btnCloseCreate);
 
-        locationField.setFocusable(false);
-        locationField.setCursorVisible(false);
-        locationField.setKeyListener(null);
+        // Location: allow direct typing as a fallback. Tap the icon next to the field
+        // (or long-press the field) to launch the Places picker when it's working.
+        locationField.setFocusableInTouchMode(true);
+        locationField.setCursorVisible(true);
 
-        locationField.setOnClickListener(v -> {
-            locationField.postDelayed(() -> {
-                List<Place.Field> fields = Arrays.asList(
-                        Place.Field.ID,
-                        Place.Field.NAME,
-                        Place.Field.ADDRESS,
-                        Place.Field.LAT_LNG
-                );
-
-                Intent intent = new Autocomplete.IntentBuilder(
-                        AutocompleteActivityMode.FULLSCREEN,
-                        fields
-                ).build(requireActivity());
-
-                placeLauncher.launch(intent);
-            }, 100);
+        locationField.setOnLongClickListener(v -> {
+            List<Place.Field> fields = Arrays.asList(
+                    Place.Field.ID,
+                    Place.Field.NAME,
+                    Place.Field.ADDRESS,
+                    Place.Field.LAT_LNG
+            );
+            Intent intent = new Autocomplete.IntentBuilder(
+                    AutocompleteActivityMode.FULLSCREEN,
+                    fields
+            ).build(requireActivity());
+            placeLauncher.launch(intent);
+            return true;
         });
 
         Spinner spinnerMonth = view.findViewById(R.id.spinnerMonth);
@@ -222,6 +222,18 @@ public class EventsCreateDialogFragment extends DialogFragment {
         int userId = auth.getInt("userId", -1);
         boolean admin = RoleResolver.isAdmin(auth);
 
+        // Pre-fill from edit args so the "REPPING" state survives reopen.
+        Bundle repArgs = getArguments();
+        if (repArgs != null && repArgs.containsKey(ARG_ORG_ID)) {
+            selectedOrgId = repArgs.getLong(ARG_ORG_ID);
+            selectedOrgName = repArgs.getString(ARG_ORG_NAME, "");
+            repRow.setVisibility(View.VISIBLE);
+            if (selectedOrgName != null && !selectedOrgName.isEmpty()) {
+                repLabel.setText("REPPING: " + selectedOrgName.toUpperCase());
+                repLabel.setVisibility(View.VISIBLE);
+            }
+        }
+
         if (userId != -1) {
             RoleResolver.fetchEligibleOrgs(requireContext(), userId, admin, eligible -> {
                 if (!isAdded() || eligible == null || eligible.isEmpty()) return;
@@ -258,13 +270,15 @@ public class EventsCreateDialogFragment extends DialogFragment {
                 return;
             }
 
-            if (selectedBaseLocation.isEmpty()) {
-                return;
-            }
+            // Prefer the Places-picker result, fall back to whatever the user typed.
+            String baseLocation = !selectedBaseLocation.isEmpty()
+                    ? selectedBaseLocation
+                    : locationField.getText().toString().trim();
+            if (baseLocation.isEmpty()) baseLocation = "TBD";
 
             String location = room.isEmpty()
-                    ? selectedBaseLocation
-                    : selectedBaseLocation + " - Room " + room;
+                    ? baseLocation
+                    : baseLocation + " - Room " + room;
 
             int selectedYear = Integer.parseInt((String) spinnerYear.getSelectedItem());
             int selectedMonth = spinnerMonth.getSelectedItemPosition() + 1;
@@ -310,6 +324,10 @@ public class EventsCreateDialogFragment extends DialogFragment {
     }
 
     public static EventsCreateDialogFragment newInstanceForEdit(Event event) {
+        return newInstanceForEdit(event, null);
+    }
+
+    public static EventsCreateDialogFragment newInstanceForEdit(Event event, String existingOrgName) {
         EventsCreateDialogFragment frag = new EventsCreateDialogFragment();
         Bundle args = new Bundle();
         args.putInt(ARG_EVENT_ID, event.getEventId());
@@ -319,6 +337,10 @@ public class EventsCreateDialogFragment extends DialogFragment {
         args.putString(ARG_TIME, event.getTime());
         args.putString(ARG_LOCATION, event.getLocation());
         args.putString(ARG_CATEGORY, event.getCategory().name());
+        if (event.getOrganizationId() != null) {
+            args.putLong(ARG_ORG_ID, event.getOrganizationId());
+            if (existingOrgName != null) args.putString(ARG_ORG_NAME, existingOrgName);
+        }
         frag.setArguments(args);
         return frag;
     }

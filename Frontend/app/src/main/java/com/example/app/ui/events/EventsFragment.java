@@ -441,17 +441,23 @@ import java.util.List;
                             break;
                         }
                     }
+                    int delRequesterId = requireContext()
+                            .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                            .getInt("userId", -1);
                     android.util.Log.d("DELETE", "Deleting event: " + idToDelete
                             + " (dialog id was " + eventId + ")");
-                    api.deleteEvent(idToDelete,
+                    api.deleteEvent(idToDelete, delRequesterId,
                             response -> loadEventsFromBackend(),
                             error -> loadEventsFromBackend()
                     );
                 });
 
                 dialog.setOnEventEditedListener((eventId, currentEvent) -> {
+                    String existingOrgName = currentEvent.getOrganizationId() != null
+                            ? orgIdToName.get(currentEvent.getOrganizationId())
+                            : null;
                     EventsCreateDialogFragment editDialog =
-                            EventsCreateDialogFragment.newInstanceForEdit(currentEvent);
+                            EventsCreateDialogFragment.newInstanceForEdit(currentEvent, existingOrgName);
                     editDialog.setOnEventCreatedListener(updatedEvent -> {
                         try {
                             // Backend Events entity has creator as User and attendees
@@ -469,7 +475,13 @@ import java.util.List;
                             body.put("category", updatedEvent.getCategory().name());
                             body.put("visibility", "PUBLIC");
                             body.put("attending", 0);
-                            api.updateEvent(eventId, body,
+                            if (updatedEvent.getOrganizationId() != null) {
+                                body.put("organizationId", updatedEvent.getOrganizationId());
+                            }
+                            int updRequesterId = requireContext()
+                                    .getSharedPreferences("auth", android.content.Context.MODE_PRIVATE)
+                                    .getInt("userId", -1);
+                            api.updateEvent(eventId, updRequesterId, body,
                                     response -> loadEventsFromBackend(),
                                     error -> loadEventsFromBackend()
                             );
