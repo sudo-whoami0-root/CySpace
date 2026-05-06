@@ -20,19 +20,27 @@ import org.junit.Test;
 
 public class LandonSystemTest {
 
-    @Rule
-    public ActivityScenarioRule<OrganizationsActivity> activityRule =
-            new ActivityScenarioRule<>(OrganizationsActivity.class);
+    private static final String USERNAME = "JarMuser";
+    private static final String PASSWORD = "jarPass";
+
+    private void login() {
+        onView(withId(R.id.button)).perform(click());
+        onView(withId(R.id.username_edit)).perform(typeText(USERNAME), closeSoftKeyboard());
+        onView(withId(R.id.password_edit)).perform(typeText(PASSWORD), closeSoftKeyboard());
+        onView(withId(R.id.loginBtn)).perform(click());
+        sleep(2000);
+    }
 
     @Test
     public void testCreateOrganization() {
 
-        activityRule.getScenario().onActivity(activity -> {
-            activity.getSharedPreferences("auth", MODE_PRIVATE)
-                    .edit()
-                    .putInt("userId", 35)
-                    .apply();
-        });
+        login();
+        onView(withId(R.id.menuButton))
+                .perform(click());
+        SystemClock.sleep(500);
+        onView(withId(R.id.drawerItemClubs))
+                .perform(click());
+        SystemClock.sleep(500);
 
         onView(withId(R.id.addOrganization)).perform(click());
         onView(withId(R.id.org_name_input))
@@ -41,7 +49,7 @@ public class LandonSystemTest {
                 .perform(typeText("Test Description"), closeSoftKeyboard());
         onView(withText("POST IT")).perform(click());
         try { Thread.sleep(2000); } catch (InterruptedException e) {}
-        onView(withText("Test Org"))
+        onView(allOf(withId(R.id.orgName), withText("Test Org")))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()));
         deleteOrganization("Test Org");
@@ -50,12 +58,13 @@ public class LandonSystemTest {
     @Test
     public void testUpdateOrganization() {
 
-        activityRule.getScenario().onActivity(activity -> {
-            activity.getSharedPreferences("auth", MODE_PRIVATE)
-                    .edit()
-                    .putInt("userId", 35)
-                    .apply();
-        });
+        login();
+        onView(withId(R.id.menuButton))
+                .perform(click());
+        SystemClock.sleep(500);
+        onView(withId(R.id.drawerItemClubs))
+                .perform(click());
+        SystemClock.sleep(500);
 
         onView(withId(R.id.addOrganization)).perform(click());
         onView(withId(R.id.org_name_input))
@@ -71,7 +80,7 @@ public class LandonSystemTest {
                 .perform(replaceText("Updated Org"), closeSoftKeyboard());
         onView(withText("SAVE CHANGES")).perform(click());
         try { Thread.sleep(2000); } catch (InterruptedException e) {}
-        onView(withText("Updated Org"))
+        onView(allOf(withId(R.id.orgName), withText("Updated Org")))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()));
         deleteOrganization("Updated Org");
@@ -80,12 +89,13 @@ public class LandonSystemTest {
     @Test
     public void testDeleteOrganization() {
 
-        activityRule.getScenario().onActivity(activity -> {
-            activity.getSharedPreferences("auth", MODE_PRIVATE)
-                    .edit()
-                    .putInt("userId", 35)
-                    .apply();
-        });
+        login();
+        onView(withId(R.id.menuButton))
+                .perform(click());
+        SystemClock.sleep(500);
+        onView(withId(R.id.drawerItemClubs))
+                .perform(click());
+        SystemClock.sleep(500);
 
         onView(withId(R.id.addOrganization)).perform(click());
         onView(withId(R.id.org_name_input))
@@ -94,30 +104,31 @@ public class LandonSystemTest {
                 .perform(typeText("Desc"), closeSoftKeyboard());
         onView(withText("POST IT")).perform(click());
         try { Thread.sleep(2000); } catch (InterruptedException e) {}
-        onView(withText("Test Org Delete"))
+        onView(allOf(withId(R.id.orgName), withText("Test Org Delete")))
                 .perform(scrollTo())
                 .check(matches(isDisplayed()));
-        onView(withText("Test Org Delete"))
+        onView(allOf(withId(R.id.orgName), withText("Test Org Delete")))
                 .perform(scrollTo())
                 .perform(click());
         onView(withId(R.id.btnDeleteOrg))
                 .perform(click());
         try { Thread.sleep(2000); } catch (InterruptedException e) {}
-        onView(withText("Test Org Delete"))
+        onView(allOf(withId(R.id.orgName), withText("Test Org Delete")))
                 .check(doesNotExist());
     }
 
     @Test
     public void testJoinOrganization() {
 
-        activityRule.getScenario().onActivity(activity -> {
-            activity.getSharedPreferences("auth", MODE_PRIVATE)
-                    .edit()
-                    .putInt("userId", 35)
-                    .apply();
-        });
+        login();
+        onView(withId(R.id.menuButton))
+                .perform(click());
+        SystemClock.sleep(500);
+        onView(withId(R.id.drawerItemClubs))
+                .perform(click());
+        SystemClock.sleep(500);
 
-        onView(withText("org1"))
+        onView(allOf(withId(R.id.orgName), withText("org1")))
                 .perform(scrollTo(), click());
         SystemClock.sleep(500);
         onView(withId(R.id.orgBackButton))
@@ -129,7 +140,7 @@ public class LandonSystemTest {
         onView(withId(R.id.drawerItemProfile))
                 .perform(click());
         SystemClock.sleep(500);
-        onView(withText("org1"))
+        onView(allOf(withId(R.id.orgName), withText("org1")))
                 .check(matches(isDisplayed()));
         onView(withId(R.id.profileMenuBackButton))
                 .perform(click());
@@ -140,7 +151,7 @@ public class LandonSystemTest {
         onView(withId(R.id.drawerItemClubs))
                 .perform(click());
         SystemClock.sleep(500);
-        onView(withText("org1"))
+        onView(allOf(withId(R.id.orgName), withText("org1")))
                 .perform(scrollTo(), click());
     }
 
@@ -150,5 +161,9 @@ public class LandonSystemTest {
                 .perform(click());
         try { Thread.sleep(2000); } catch (InterruptedException e) {}
         onView(withId(R.id.btnDeleteOrg)).perform(click());
+    }
+
+    private static void sleep(long ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException ignored) {}
     }
 }

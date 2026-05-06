@@ -68,14 +68,14 @@ public class ChristianSystemTest {
         sleep(500);
         onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
         onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
-        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
+        onView(withId(R.id.inputLocation)).perform(replaceText(location), closeSoftKeyboard()); // changed
         if (isSocial) {
             onView(withId(R.id.createTabSocial)).perform(click());
         }
         onView(withId(R.id.btnPostEvent)).perform(click());
-        sleep(500);
+        sleep(800); // slightly longer
         onView(withText("SKIP")).inRoot(isDialog()).perform(click());
-        sleep(2000); // create + loadEventsFromBackend refresh
+        sleep(2000);
     }
 
     /**
@@ -126,15 +126,7 @@ public class ChristianSystemTest {
         String location    = "Test location";
 
         // CREATE
-        onView(withId(R.id.btnCreateEvent)).perform(click());
-        sleep(500);
-        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
-        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
-        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
-        onView(withId(R.id.btnPostEvent)).perform(click());
-        sleep(500);
-        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
-        sleep(2000);
+        createEvent(title, description, location, false);
 
         // READ
         onView(eventCardWithTitle(title)).perform(scrollTo());
@@ -277,15 +269,7 @@ public class ChristianSystemTest {
         String location    = "CRUD location";
 
         // CREATE
-        onView(withId(R.id.btnCreateEvent)).perform(click());
-        sleep(500);
-        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
-        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
-        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
-        onView(withId(R.id.btnPostEvent)).perform(click());
-        sleep(500);
-        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
-        sleep(2000);
+        createEvent(title, description, location, false);
 
         // READ — card is in the events list, dialog opens with correct title.
         onView(eventCardWithTitle(title)).perform(scrollTo());
@@ -357,15 +341,7 @@ public class ChristianSystemTest {
         String title = "Creator Row Test - #" + suffix;
 
         // CREATE
-        onView(withId(R.id.btnCreateEvent)).perform(click());
-        sleep(500);
-        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
-        onView(withId(R.id.inputDescription)).perform(typeText("creator row test"), closeSoftKeyboard());
-        onView(withId(R.id.inputLocation)).perform(typeText("test loc"), closeSoftKeyboard());
-        onView(withId(R.id.btnPostEvent)).perform(click());
-        sleep(500);
-        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
-        sleep(2000); // create + loadEventsFromBackend refresh
+        createEvent(title, "creator row test", "test loc", false);
 
         // Filter so the new card is near the top of the list.
         onView(withId(R.id.searchInput))
@@ -628,28 +604,25 @@ public class ChristianSystemTest {
         onView(withId(R.id.tabIsu)).perform(scrollTo(), click());
         sleep(3000);
 
-        final String[] capturedTitle = new String[1];
         onView(allOf(
                 withId(R.id.eventTitle),
-                isDescendantOfA(firstCardIn(R.id.eventsContainer))))
-                .perform(captureText(capturedTitle));
-
-        onView(firstCardIn(R.id.eventsContainer)).perform(scrollTo(), click());
+                withText("Spring 2026 semester ends")
+        )).perform(scrollTo(), click());
         sleep(800);
         onView(withId(R.id.btnLockIn)).perform(click());
         sleep(3000); // RSVP API + 2s auto-dismiss
 
         onView(withId(R.id.btnViewAttending)).perform(scrollTo(), click());
         sleep(1500);
-        onView(cardWithTitleIn(R.id.attendingContainer, capturedTitle[0]))
+        onView(cardWithTitleIn(R.id.attendingContainer, "Spring 2026 semester ends"))
                 .perform(scrollTo());
-        onView(cardWithTitleIn(R.id.attendingContainer, capturedTitle[0]))
+        onView(cardWithTitleIn(R.id.attendingContainer, "Spring 2026 semester ends"))
                 .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
 
         // CLEANUP — best-effort remove. Backend's removeRsvp(eventId) may not
         // map cleanly to ISU groupIds, but the local listener clears the
         // in-memory list either way (EventsFragment lines ~134-137).
-        onView(removeBtnFor(capturedTitle[0])).perform(scrollTo(), click());
+        onView(removeBtnFor("Spring 2026 semester ends")).perform(scrollTo(), click());
         sleep(1500);
         onView(withId(R.id.btnCloseAttending)).perform(click());
         sleep(500);
@@ -939,6 +912,27 @@ public class ChristianSystemTest {
                 return vg.getId() == parentId
                         && vg.getChildCount() > 0
                         && vg.getChildAt(0) == view;
+            }
+        };
+    }
+
+    public static Matcher<View> first(final Matcher<View> matcher) {
+        return new TypeSafeMatcher<View>() {
+            boolean isFirst = true;
+
+            @Override
+            public void describeTo(Description description) {
+                description.appendText("first matching view: ");
+                matcher.describeTo(description);
+            }
+
+            @Override
+            protected boolean matchesSafely(View view) {
+                if (matcher.matches(view) && isFirst) {
+                    isFirst = false;
+                    return true;
+                }
+                return false;
             }
         };
     }

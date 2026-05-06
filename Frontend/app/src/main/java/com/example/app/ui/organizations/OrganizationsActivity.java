@@ -33,6 +33,8 @@ public class OrganizationsActivity extends AppCompatActivity {
     private ImageButton backButton;
     private EditText searchInput;
 
+    private int userId;
+
     private JSONArray allOrganizations = new JSONArray();
     private String searchQuery = "";
 
@@ -47,7 +49,7 @@ public class OrganizationsActivity extends AppCompatActivity {
         backButton = findViewById(R.id.orgBackButton);
         searchInput = findViewById(R.id.orgSearchInput);
         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
-
+        userId = prefs.getInt("userId", -1);
         backButton.setOnClickListener(v -> {
             Intent intent = new Intent(this, HomeActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -203,16 +205,16 @@ public class OrganizationsActivity extends AppCompatActivity {
         dialog.setOnOrganizationActionListener(new EditOrganizationDialogFragment.OnOrganizationActionListener() {
             @Override
             public void onEdit(String id, JSONObject updatedOrg) {
-                api.updateOrganization(id, updatedOrg,
+                api.updateOrganization(id, userId, updatedOrg,
                         response -> loadOrganizations(),
                         error -> Toast.makeText(OrganizationsActivity.this,
-                                "Failed to update organization",
+                                "Failed to edit organization",
                                 Toast.LENGTH_SHORT).show());
             }
 
             @Override
             public void onDelete(String id) {
-                api.deleteOrganization(id,
+                api.deleteOrganization(id, userId,
                         response -> loadOrganizations(),
                         error -> Toast.makeText(OrganizationsActivity.this,
                                 "Failed to delete organization",

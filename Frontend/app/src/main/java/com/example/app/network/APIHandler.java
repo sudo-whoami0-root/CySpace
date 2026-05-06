@@ -154,13 +154,15 @@ public class APIHandler {
         queue.add(request);
     }
 
-    public void deleteOrganization(String orgId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
-        StringRequest request = new StringRequest(Request.Method.DELETE, AppConfig.ORGANIZATIONS_URL + "/" + orgId, onSuccess, onError);
+    public void deleteOrganization(String orgId,int requesterId, Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "?requesterId=" + requesterId;
+        StringRequest request = new StringRequest(Request.Method.DELETE, url, onSuccess, onError);
         queue.add(request);
     }
 
-    public void updateOrganization(String orgId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
-        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, AppConfig.ORGANIZATIONS_URL + "/" + orgId, body, onSuccess, onError);
+    public void updateOrganization(String orgId, int requesterId, JSONObject body, Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.ORGANIZATIONS_URL + "/" + orgId + "?requesterId=" + requesterId;
+        JsonObjectRequest request = new JsonObjectRequest(Request.Method.PUT, url, body, onSuccess, onError);
         queue.add(request);
     }
 

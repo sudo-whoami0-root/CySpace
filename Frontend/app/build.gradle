@@ -14,8 +14,14 @@ android {
         targetSdk 36
         versionCode 1
         versionName "1.0"
-
+        testInstrumentationRunnerArguments += [
+                'disableAnalytics': 'true'
+        ]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    testOptions {
+        animationsDisabled = true
     }
 
     buildTypes {
