@@ -1,0 +1,276 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RsvpService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">onetoone.Rsvp</a>
+</div>
+
+<h1>Coverage Summary for Class: RsvpService (onetoone.Rsvp)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RsvpService</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (10/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53.4%
+  </span>
+  <span class="absValue">
+    (31/58)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RsvpService$$SpringCGLIB$$0</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (10/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53.4%
+  </span>
+  <span class="absValue">
+    (31/58)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package onetoone.Rsvp;
+&nbsp;
+&nbsp;import onetoone.Events.Category;
+&nbsp;import onetoone.Events.EventService;
+&nbsp;import onetoone.Events.Events;
+&nbsp;import onetoone.Events.EventsRepository;
+&nbsp;import onetoone.Events.Visibility;
+&nbsp;import onetoone.Users.User;
+&nbsp;import onetoone.Users.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;import java.time.LocalDate;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class RsvpService{</b>
+&nbsp;    @Autowired
+&nbsp;    private EventsRepository eventsRepository;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;    @Autowired
+&nbsp;    private RsvpRepository rsvpRepository;
+&nbsp;    @Autowired
+&nbsp;    private EventService eventService;
+&nbsp;
+<b class="nc">&nbsp;    public List&lt;Rsvp&gt; getAllRsvp(){return rsvpRepository.findAll();}</b>
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public RsvpDTO createRsvp(int studentId, Long eventId){
+<b class="fc">&nbsp;        User user = userRepository.findById(studentId);</b>
+<b class="fc">&nbsp;        Events event = eventsRepository.findByEventId(eventId);</b>
+&nbsp;
+<b class="pc">&nbsp;        if(user == null || event == null){</b>
+<b class="fc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if(rsvpRepository.findByUser_studentIdAndEvent_eventId(studentId, eventId).isPresent()){</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Rsvp rsvp = new Rsvp();</b>
+<b class="fc">&nbsp;        rsvp.setUser(user);</b>
+<b class="fc">&nbsp;        rsvp.setEvent(event);</b>
+<b class="fc">&nbsp;        rsvp.setRsvpDate(LocalDate.now().toString());</b>
+<b class="fc">&nbsp;        rsvpRepository.save(rsvp);</b>
+<b class="fc">&nbsp;        eventService.addAttendees(eventId, studentId);</b>
+&nbsp;
+<b class="fc">&nbsp;        return new RsvpDTO(studentId, eventId, rsvp.getRsvpDate(), event.getTitle(), event.getDate(), event.getTime(), event.getLocation());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public boolean deleteRsvp(int studentId, Long eventId){
+<b class="fc">&nbsp;        Rsvp rsvp = rsvpRepository.findByUser_studentIdAndEvent_eventId(studentId, eventId).orElse(null);</b>
+&nbsp;
+<b class="pc">&nbsp;        if(rsvp == null){</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        eventService.removeAttendee(eventId, studentId);</b>
+<b class="fc">&nbsp;        rsvpRepository.delete(rsvp);</b>
+<b class="fc">&nbsp;        return true;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;RsvpDTO&gt; getUserRsvp(int studentId){
+<b class="fc">&nbsp;        List&lt;Rsvp&gt; userRsvp = rsvpRepository.findByUser_studentId(studentId);</b>
+<b class="fc">&nbsp;        List&lt;RsvpDTO&gt; output = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="fc">&nbsp;        for(Rsvp rs : userRsvp){</b>
+<b class="fc">&nbsp;            output.add(new RsvpDTO(studentId, rs.getEvent().getEventId(), rs.getRsvpDate(), rs.getEvent().getTitle(), rs.getEvent().getDate(), rs.getEvent().getTime(), rs.getEvent().getLocation()));</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return output;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;RsvpDTO&gt; getRsvpsForEvent(Long eventId){
+<b class="fc">&nbsp;        List&lt;Rsvp&gt; rsvpsForEvent = rsvpRepository.findByEvent_eventId(eventId);</b>
+<b class="fc">&nbsp;        List&lt;RsvpDTO&gt; rsvps = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="fc">&nbsp;        for(Rsvp rsvp : rsvpsForEvent){</b>
+<b class="fc">&nbsp;            rsvps.add(new RsvpDTO(rsvp.getUser().getId(), eventId, rsvp.getRsvpDate() ,rsvp.getEvent().getTitle(), rsvp.getEvent().getDate(), rsvp.getEvent().getTime(), rsvp.getEvent().getLocation()));</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return rsvps;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public RsvpDTO createIsuRsvp(int studentId, Map&lt;String, String&gt; body) {
+<b class="nc">&nbsp;        User user = userRepository.findById(studentId);</b>
+<b class="nc">&nbsp;        if (user == null) return null;</b>
+&nbsp;
+<b class="nc">&nbsp;        String title    = body.getOrDefault(&quot;title&quot;, &quot;ISU Event&quot;);</b>
+<b class="nc">&nbsp;        String date     = body.getOrDefault(&quot;date&quot;, &quot;&quot;);</b>
+<b class="nc">&nbsp;        String time     = body.getOrDefault(&quot;time&quot;, &quot;&quot;);</b>
+<b class="nc">&nbsp;        String location = body.getOrDefault(&quot;location&quot;, &quot;&quot;);</b>
+<b class="nc">&nbsp;        String desc     = body.getOrDefault(&quot;description&quot;, &quot;&quot;);</b>
+&nbsp;
+&nbsp;        // Reuse existing event with same title+date, or create a stub
+<b class="nc">&nbsp;        Events event = eventsRepository.findByTitleAndDate(title, date);</b>
+<b class="nc">&nbsp;        if (event == null) {</b>
+<b class="nc">&nbsp;            event = new Events(title, desc, date, location,</b>
+&nbsp;                    Visibility.PUBLIC, time, user, 0,
+<b class="nc">&nbsp;                    Category.ISU, LocalDateTime.now(), null);</b>
+<b class="nc">&nbsp;            eventsRepository.save(event);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        long eventId = event.getEventId();</b>
+<b class="nc">&nbsp;        if (rsvpRepository.findByUser_studentIdAndEvent_eventId(studentId, eventId).isPresent()) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Rsvp rsvp = new Rsvp();</b>
+<b class="nc">&nbsp;        rsvp.setUser(user);</b>
+<b class="nc">&nbsp;        rsvp.setEvent(event);</b>
+<b class="nc">&nbsp;        rsvp.setRsvpDate(LocalDate.now().toString());</b>
+<b class="nc">&nbsp;        rsvpRepository.save(rsvp);</b>
+<b class="nc">&nbsp;        eventService.addAttendees(eventId, studentId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return new RsvpDTO(studentId, eventId, rsvp.getRsvpDate(),</b>
+<b class="nc">&nbsp;                event.getTitle(), event.getDate(), event.getTime(), event.getLocation());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int getAttendingCount(Long eventId){
+<b class="fc">&nbsp;        Events event = eventsRepository.findByEventId(eventId);</b>
+<b class="pc">&nbsp;        if(event == null){</b>
+<b class="nc">&nbsp;            return -1;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return event.getAttendees().size();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-05-05 18:40</div>
+</div>
+</body>
+</html>

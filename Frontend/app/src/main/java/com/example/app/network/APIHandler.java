@@ -200,5 +200,31 @@ public class APIHandler {
         JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null, onSuccess, onError);
         queue.add(request);
     }
+
+    /* CYBORG AI CHAT */
+
+    public void cyborgChat(String message, int studentId,
+                           Response.Listener<String> onSuccess, Response.ErrorListener onError) {
+        String url = AppConfig.CHAT_BASE_URL + "/api/ai/chat";
+        JSONObject body = new JSONObject();
+        try {
+            body.put("message", message);
+            body.put("studentId", String.valueOf(studentId));
+        } catch (org.json.JSONException e) {
+            onError.onErrorResponse(new com.android.volley.VolleyError(e));
+            return;
+        }
+        final byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+        StringRequest request = new StringRequest(Request.Method.POST, url, onSuccess, onError) {
+            @Override public byte[] getBody() { return payload; }
+            @Override public String getBodyContentType() { return "application/json; charset=utf-8"; }
+        };
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                30000, // 30s — Gemini calls can take a few seconds
+                0,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+        ));
+        queue.add(request);
+    }
 }
 
