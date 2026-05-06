@@ -201,7 +201,6 @@ public class APIHandler {
         queue.add(request);
     }
 
-<<<<<<< HEAD
     /* CHAT — PIN / UNPIN / PINNED LIST */
 
     public void pinChatMessage(long messageId, int studentId,
@@ -229,7 +228,9 @@ public class APIHandler {
     public void getChatStatsToday(Response.Listener<JSONObject> onSuccess, Response.ErrorListener onError) {
         String url = AppConfig.CHAT_BASE_URL + "/chat/stats/today";
         JsonObjectRequest request = new JsonObjectRequest(Request.Method.GET, url, null, onSuccess, onError);
-=======
+        queue.add(request);
+    }
+
     /* CYBORG AI CHAT */
 
     public void cyborgChat(String message, int studentId,
@@ -253,7 +254,6 @@ public class APIHandler {
                 0,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
         ));
->>>>>>> 90d0c4ac6ed37189e78d9b752910534b7daede8e
         queue.add(request);
     }
 }
