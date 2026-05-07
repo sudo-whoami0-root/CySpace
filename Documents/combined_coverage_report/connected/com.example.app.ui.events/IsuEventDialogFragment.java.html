@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IsuEventDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.events</a> &gt; <span class="el_source">IsuEventDialogFragment.java</span></div><h1>IsuEventDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.events;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.model.Event;
+
+<span class="fc" id="L23">public class IsuEventDialogFragment extends DialogFragment {</span>
+
+    private static final String ARG_ID       = &quot;id&quot;;
+    private static final String ARG_TITLE    = &quot;title&quot;;
+    private static final String ARG_DESC     = &quot;desc&quot;;
+    private static final String ARG_DATE     = &quot;date&quot;;
+    private static final String ARG_TIME     = &quot;time&quot;;
+    private static final String ARG_LOCATION = &quot;location&quot;;
+    private static final String ARG_URL      = &quot;url&quot;;
+
+    public interface OnRsvpConfirmedListener {
+        void onRsvpConfirmed(Event event);
+    }
+
+    private OnRsvpConfirmedListener rsvpListener;
+
+    public void setOnRsvpConfirmedListener(OnRsvpConfirmedListener listener) {
+<span class="fc" id="L40">        this.rsvpListener = listener;</span>
+<span class="fc" id="L41">    }</span>
+
+    public static IsuEventDialogFragment newInstance(int eventId, String title, String desc,
+                                                      String date, String time,
+                                                      String location, String url) {
+<span class="fc" id="L46">        IsuEventDialogFragment frag = new IsuEventDialogFragment();</span>
+<span class="fc" id="L47">        Bundle args = new Bundle();</span>
+<span class="fc" id="L48">        args.putInt(ARG_ID, eventId);</span>
+<span class="fc" id="L49">        args.putString(ARG_TITLE, title);</span>
+<span class="fc" id="L50">        args.putString(ARG_DESC, desc);</span>
+<span class="fc" id="L51">        args.putString(ARG_DATE, date);</span>
+<span class="fc" id="L52">        args.putString(ARG_TIME, time);</span>
+<span class="fc" id="L53">        args.putString(ARG_LOCATION, location);</span>
+<span class="fc" id="L54">        args.putString(ARG_URL, url);</span>
+<span class="fc" id="L55">        frag.setArguments(args);</span>
+<span class="fc" id="L56">        return frag;</span>
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L61">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L62">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="fc" id="L63">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L70">        return inflater.inflate(R.layout.events_dialog_rsvp, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L75">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L77">        Bundle args = getArguments();</span>
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (args == null) { dismiss(); return; }</span>
+
+<span class="fc" id="L80">        int id         = args.getInt(ARG_ID, -1);</span>
+<span class="fc" id="L81">        String title   = args.getString(ARG_TITLE, &quot;&quot;);</span>
+<span class="fc" id="L82">        String desc    = args.getString(ARG_DESC, &quot;&quot;);</span>
+<span class="fc" id="L83">        String date    = args.getString(ARG_DATE, &quot;&quot;);</span>
+<span class="fc" id="L84">        String time    = args.getString(ARG_TIME, &quot;&quot;);</span>
+<span class="fc" id="L85">        String location = args.getString(ARG_LOCATION, &quot;&quot;);</span>
+<span class="fc" id="L86">        String url     = args.getString(ARG_URL, &quot;&quot;);</span>
+
+<span class="fc" id="L88">        LinearLayout detailView   = view.findViewById(R.id.detailView);</span>
+<span class="fc" id="L89">        LinearLayout successView  = view.findViewById(R.id.successView);</span>
+<span class="fc" id="L90">        TextView successLocation  = view.findViewById(R.id.successLocation);</span>
+<span class="fc" id="L91">        TextView dialogTitle      = view.findViewById(R.id.dialogTitle);</span>
+<span class="fc" id="L92">        TextView dialogDesc       = view.findViewById(R.id.dialogDescription);</span>
+<span class="fc" id="L93">        TextView dialogDateTime   = view.findViewById(R.id.dialogDateTime);</span>
+<span class="fc" id="L94">        TextView dialogLoc        = view.findViewById(R.id.dialogLocation);</span>
+<span class="fc" id="L95">        TextView btnLockIn        = view.findViewById(R.id.btnLockIn);</span>
+<span class="fc" id="L96">        TextView btnCloseSecondary = view.findViewById(R.id.btnCloseSecondary);</span>
+<span class="fc" id="L97">        TextView btnIsuPage       = view.findViewById(R.id.btnIsuPage);</span>
+<span class="fc" id="L98">        ImageView btnClose        = view.findViewById(R.id.btnClose);</span>
+
+        // Hide edit/delete — ISU events are read-only
+<span class="fc" id="L101">        view.findViewById(R.id.btnDeleteEvent).setVisibility(View.GONE);</span>
+<span class="fc" id="L102">        view.findViewById(R.id.btnEditEvent).setVisibility(View.GONE);</span>
+
+        // Show ISU Page button
+<span class="fc" id="L105">        btnIsuPage.setVisibility(View.VISIBLE);</span>
+
+<span class="fc" id="L107">        dialogTitle.setText(title);</span>
+<span class="fc" id="L108">        dialogDesc.setText(&quot;\&quot;&quot; + desc + &quot;\&quot;&quot;);</span>
+<span class="fc" id="L109">        dialogDateTime.setText(date + &quot; @ &quot; + time);</span>
+<span class="fc" id="L110">        dialogLoc.setText(location);</span>
+
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        String shortLoc = location.contains(&quot;,&quot;)</span>
+<span class="nc" id="L113">                ? location.substring(0, location.indexOf(&quot;,&quot;))</span>
+<span class="fc" id="L114">                : location;</span>
+<span class="fc" id="L115">        successLocation.setText(&quot;SEE YOU AT &quot; + shortLoc.toUpperCase() + &quot;!&quot;);</span>
+
+<span class="fc" id="L117">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L118">        btnCloseSecondary.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L119">        view.setOnClickListener(v -&gt; dismiss());</span>
+
+<span class="fc" id="L121">        btnIsuPage.setOnClickListener(v -&gt; {</span>
+<span class="nc bnc" id="L122" title="All 2 branches missed.">            if (!url.isEmpty()) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));</span>
+<span class="nc" id="L123">        });</span>
+
+<span class="fc" id="L125">        btnLockIn.setOnClickListener(v -&gt; {</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if (rsvpListener != null) {</span>
+<span class="fc" id="L127">                Event event = new Event(id, title, desc, date, time, location,</span>
+                        0, Event.Category.ISU);
+<span class="fc" id="L129">                rsvpListener.onRsvpConfirmed(event);</span>
+            }
+
+<span class="fc" id="L132">            detailView.setVisibility(View.GONE);</span>
+<span class="fc" id="L133">            successView.setVisibility(View.VISIBLE);</span>
+
+<span class="fc" id="L135">            successView.setScaleX(0.8f);</span>
+<span class="fc" id="L136">            successView.setScaleY(0.8f);</span>
+<span class="fc" id="L137">            successView.setRotation(-10f);</span>
+<span class="fc" id="L138">            successView.animate()</span>
+<span class="fc" id="L139">                    .scaleX(1f).scaleY(1f).rotation(0f)</span>
+<span class="fc" id="L140">                    .setDuration(300)</span>
+<span class="fc" id="L141">                    .setInterpolator(new OvershootInterpolator(1f))</span>
+<span class="fc" id="L142">                    .start();</span>
+
+<span class="fc" id="L144">            new Handler(Looper.getMainLooper()).postDelayed(this::dismiss, 2000);</span>
+<span class="fc" id="L145">        });</span>
+
+        // Entrance animation
+<span class="fc" id="L148">        View popup = view.findViewById(R.id.popupContainer);</span>
+<span class="fc" id="L149">        popup.setScaleX(0.8f);</span>
+<span class="fc" id="L150">        popup.setScaleY(0.8f);</span>
+<span class="fc" id="L151">        popup.setAlpha(0f);</span>
+<span class="fc" id="L152">        popup.setRotation(-8f);</span>
+<span class="fc" id="L153">        popup.animate()</span>
+<span class="fc" id="L154">                .scaleX(1f).scaleY(1f)</span>
+<span class="fc" id="L155">                .alpha(1f).rotation(0f)</span>
+<span class="fc" id="L156">                .setDuration(300)</span>
+<span class="fc" id="L157">                .setInterpolator(new OvershootInterpolator(0.8f))</span>
+<span class="fc" id="L158">                .start();</span>
+<span class="fc" id="L159">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

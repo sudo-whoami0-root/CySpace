@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventChatPickerDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.hangout</a> &gt; <span class="el_source">EventChatPickerDialogFragment.java</span></div><h1>EventChatPickerDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.hangout;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.model.Event;
+
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="fc" id="L24">public class EventChatPickerDialogFragment extends DialogFragment {</span>
+
+    public interface OnEventSelectedListener {
+        void onEventSelected(long eventId, String eventName);
+    }
+
+<span class="fc" id="L30">    private List&lt;Event&gt; events = new ArrayList&lt;&gt;();</span>
+    private OnEventSelectedListener listener;
+
+    public void setEvents(List&lt;Event&gt; events) {
+<span class="fc" id="L34">        this.events = new ArrayList&lt;&gt;(events);</span>
+<span class="fc" id="L35">    }</span>
+
+    public void setOnEventSelectedListener(OnEventSelectedListener listener) {
+<span class="fc" id="L38">        this.listener = listener;</span>
+<span class="fc" id="L39">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L43">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L44">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="fc" id="L45">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L52">        return inflater.inflate(R.layout.events_dialog_attending, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L57">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L59">        LinearLayout container  = view.findViewById(R.id.attendingContainer);</span>
+<span class="fc" id="L60">        TextView emptyText      = view.findViewById(R.id.attendingEmpty);</span>
+<span class="fc" id="L61">        TextView badge          = view.findViewById(R.id.attendingBadge);</span>
+<span class="fc" id="L62">        ImageView btnClose      = view.findViewById(R.id.btnCloseAttending);</span>
+<span class="fc" id="L63">        TextView btnCloseBottom = view.findViewById(R.id.btnCloseAttendingBottom);</span>
+
+<span class="fc" id="L65">        badge.setText(&quot;EVENT CHATS&quot;);</span>
+
+<span class="fc" id="L67">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L68">        btnCloseBottom.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L69">        view.setOnClickListener(v -&gt; dismiss());</span>
+
+<span class="fc" id="L71">        populateCards(container, emptyText);</span>
+
+<span class="fc" id="L73">        View popup = view.findViewById(R.id.attendingPopupContainer);</span>
+<span class="fc" id="L74">        popup.setScaleX(0.8f);</span>
+<span class="fc" id="L75">        popup.setScaleY(0.8f);</span>
+<span class="fc" id="L76">        popup.setAlpha(0f);</span>
+<span class="fc" id="L77">        popup.setRotation(-8f);</span>
+<span class="fc" id="L78">        popup.animate()</span>
+<span class="fc" id="L79">                .scaleX(1f).scaleY(1f)</span>
+<span class="fc" id="L80">                .alpha(1f).rotation(0f)</span>
+<span class="fc" id="L81">                .setDuration(300)</span>
+<span class="fc" id="L82">                .setInterpolator(new OvershootInterpolator(0.8f))</span>
+<span class="fc" id="L83">                .start();</span>
+<span class="fc" id="L84">    }</span>
+
+    private void populateCards(LinearLayout container, TextView emptyText) {
+<span class="fc" id="L87">        container.removeAllViews();</span>
+
+<span class="pc bpc" id="L89" title="1 of 2 branches missed.">        if (events.isEmpty()) {</span>
+<span class="nc" id="L90">            emptyText.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L91">            emptyText.setText(&quot;RSVP to events to join their chats.&quot;);</span>
+<span class="nc" id="L92">            container.setVisibility(View.GONE);</span>
+<span class="nc" id="L93">            return;</span>
+        }
+
+<span class="fc" id="L96">        emptyText.setVisibility(View.GONE);</span>
+<span class="fc" id="L97">        container.setVisibility(View.VISIBLE);</span>
+
+<span class="fc bfc" id="L99" title="All 2 branches covered.">        for (Event event : events) {</span>
+<span class="fc" id="L100">            View card = LayoutInflater.from(requireContext())</span>
+<span class="fc" id="L101">                    .inflate(R.layout.events_item_card, container, false);</span>
+
+<span class="fc" id="L103">            ((TextView) card.findViewById(R.id.eventTitle)).setText(event.getTitle());</span>
+<span class="fc" id="L104">            ((TextView) card.findViewById(R.id.eventDescription)).setText(event.getDescription());</span>
+<span class="fc" id="L105">            ((TextView) card.findViewById(R.id.eventDate)).setText(event.getDate());</span>
+<span class="fc" id="L106">            ((TextView) card.findViewById(R.id.eventTime)).setText(event.getTime());</span>
+
+            // Swap hint label to &quot;ENTER CHAT&quot;
+<span class="fc" id="L109">            LinearLayout cardContent = (LinearLayout) ((FrameLayout) card).getChildAt(1);</span>
+<span class="fc" id="L110">            TextView hint = (TextView) cardContent.getChildAt(cardContent.getChildCount() - 1);</span>
+<span class="fc" id="L111">            hint.setText(&quot;ENTER CHAT&quot;);</span>
+<span class="fc" id="L112">            hint.setTextColor(Color.parseColor(&quot;#7a0c1e&quot;));</span>
+
+<span class="fc" id="L114">            card.setOnClickListener(v -&gt; {</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">                if (listener != null) listener.onEventSelected(event.getEventId(), event.getTitle());</span>
+<span class="nc" id="L116">                dismiss();</span>
+<span class="nc" id="L117">            });</span>
+
+<span class="fc" id="L119">            container.addView(card);</span>
+<span class="fc" id="L120">        }</span>
+<span class="fc" id="L121">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrganizationStaffDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.organizations</a> &gt; <span class="el_source">OrganizationStaffDialogFragment.java</span></div><h1>OrganizationStaffDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.organizations;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.network.APIHandler;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+<span class="nc" id="L25">public class OrganizationStaffDialogFragment extends DialogFragment {</span>
+
+    private static final String ARG_ORG_ID = &quot;orgId&quot;;
+
+    private long orgId;
+    private int requesterId;
+    private APIHandler api;
+    private LinearLayout staffListContainer;
+    private TextView staffEmpty;
+    private LinearLayout membersListContainer;
+    private TextView membersEmpty;
+
+    public static OrganizationStaffDialogFragment newInstance(long orgId) {
+<span class="nc" id="L38">        OrganizationStaffDialogFragment frag = new OrganizationStaffDialogFragment();</span>
+<span class="nc" id="L39">        Bundle args = new Bundle();</span>
+<span class="nc" id="L40">        args.putLong(ARG_ORG_ID, orgId);</span>
+<span class="nc" id="L41">        frag.setArguments(args);</span>
+<span class="nc" id="L42">        return frag;</span>
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="nc" id="L47">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L48">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (getArguments() != null) {</span>
+<span class="nc" id="L50">            orgId = getArguments().getLong(ARG_ORG_ID, -1);</span>
+        }
+<span class="nc" id="L52">    }</span>
+
+    @Override
+    public void onStart() {
+<span class="nc" id="L56">        super.onStart();</span>
+<span class="nc bnc" id="L57" title="All 4 branches missed.">        if (getDialog() != null &amp;&amp; getDialog().getWindow() != null) {</span>
+<span class="nc" id="L58">            Window window = getDialog().getWindow();</span>
+<span class="nc" id="L59">            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);</span>
+<span class="nc" id="L60">            window.setBackgroundDrawableResource(android.R.color.transparent);</span>
+        }
+<span class="nc" id="L62">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L68">        return inflater.inflate(R.layout.organizations_staff_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="nc" id="L73">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="nc" id="L75">        api = new APIHandler(requireContext());</span>
+<span class="nc" id="L76">        SharedPreferences auth = requireContext().getSharedPreferences(&quot;auth&quot;, Context.MODE_PRIVATE);</span>
+<span class="nc" id="L77">        requesterId = auth.getInt(&quot;userId&quot;, -1);</span>
+
+<span class="nc" id="L79">        View closeBtn = view.findViewById(R.id.btnCloseStaff);</span>
+<span class="nc" id="L80">        closeBtn.setOnClickListener(v -&gt; dismiss());</span>
+
+<span class="nc" id="L82">        EditText usernameInput = view.findViewById(R.id.staffUsernameInput);</span>
+<span class="nc" id="L83">        TextView btnAdd = view.findViewById(R.id.btnAddStaff);</span>
+<span class="nc" id="L84">        staffListContainer = view.findViewById(R.id.staffListContainer);</span>
+<span class="nc" id="L85">        staffEmpty = view.findViewById(R.id.staffEmpty);</span>
+<span class="nc" id="L86">        membersListContainer = view.findViewById(R.id.membersListContainer);</span>
+<span class="nc" id="L87">        membersEmpty = view.findViewById(R.id.membersEmpty);</span>
+
+<span class="nc" id="L89">        loadStaff();</span>
+
+<span class="nc" id="L91">        btnAdd.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L92">            String username = usernameInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">            if (username.isEmpty()) return;</span>
+
+<span class="nc" id="L95">            api.getAllUsers(users -&gt; {</span>
+<span class="nc" id="L96">                Integer foundId = null;</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">                for (int i = 0; i &lt; users.length(); i++) {</span>
+<span class="nc" id="L98">                    JSONObject u = users.optJSONObject(i);</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">                    if (u == null) continue;</span>
+<span class="nc bnc" id="L100" title="All 2 branches missed.">                    if (username.equalsIgnoreCase(u.optString(&quot;username&quot;, &quot;&quot;))) {</span>
+<span class="nc" id="L101">                        foundId = u.optInt(&quot;id&quot;, -1);</span>
+<span class="nc" id="L102">                        break;</span>
+                    }
+                }
+<span class="nc bnc" id="L105" title="All 4 branches missed.">                if (foundId == null || foundId == -1) {</span>
+<span class="nc" id="L106">                    Toast.makeText(requireContext(), &quot;User not found&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L107">                    return;</span>
+                }
+
+<span class="nc" id="L110">                final int staffUserId = foundId;</span>
+<span class="nc" id="L111">                api.joinOrganization(String.valueOf(orgId), staffUserId,</span>
+<span class="nc" id="L112">                        joinResp -&gt; promoteToStaff(staffUserId, usernameInput),</span>
+<span class="nc" id="L113">                        joinErr -&gt; promoteToStaff(staffUserId, usernameInput));</span>
+<span class="nc" id="L114">            }, err -&gt; Toast.makeText(requireContext(), &quot;Failed to look up user&quot;, Toast.LENGTH_SHORT).show());</span>
+<span class="nc" id="L115">        });</span>
+<span class="nc" id="L116">    }</span>
+
+    private void promoteToStaff(int staffUserId, EditText usernameInput) {
+<span class="nc" id="L119">        api.addOrgStaff(orgId, requesterId, staffUserId,</span>
+                resp -&gt; {
+<span class="nc" id="L121">                    Toast.makeText(requireContext(), &quot;Staff added&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L122">                    usernameInput.setText(&quot;&quot;);</span>
+<span class="nc" id="L123">                    loadStaff();</span>
+<span class="nc" id="L124">                },</span>
+<span class="nc" id="L125">                err -&gt; Toast.makeText(requireContext(), &quot;Failed to add staff&quot;, Toast.LENGTH_SHORT).show());</span>
+<span class="nc" id="L126">    }</span>
+
+    private void loadStaff() {
+<span class="nc" id="L129">        api.getOrganizationRoles(orgId, roles -&gt; {</span>
+<span class="nc" id="L130">            staffListContainer.removeAllViews();</span>
+<span class="nc" id="L131">            membersListContainer.removeAllViews();</span>
+<span class="nc" id="L132">            int staffCount = 0;</span>
+<span class="nc" id="L133">            int memberCount = 0;</span>
+<span class="nc" id="L134">            LayoutInflater inflater = LayoutInflater.from(requireContext());</span>
+
+<span class="nc bnc" id="L136" title="All 2 branches missed.">            for (int i = 0; i &lt; roles.length(); i++) {</span>
+<span class="nc" id="L137">                JSONObject entry = roles.optJSONObject(i);</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">                if (entry == null) continue;</span>
+<span class="nc" id="L139">                String role = entry.optString(&quot;role&quot;, &quot;MEMBER&quot;).toUpperCase();</span>
+
+<span class="nc" id="L141">                JSONObject user = entry.optJSONObject(&quot;user&quot;);</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                if (user == null) continue;</span>
+<span class="nc" id="L143">                final int rowUserId = user.optInt(&quot;id&quot;, -1);</span>
+<span class="nc" id="L144">                String username = user.optString(&quot;username&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L145" title="All 2 branches missed.">                if (rowUserId == -1) continue;</span>
+
+<span class="nc bnc" id="L147" title="All 2 branches missed.">                if (&quot;STAFF&quot;.equals(role)) {</span>
+<span class="nc" id="L148">                    View row = inflater.inflate(R.layout.organizations_staff_row, staffListContainer, false);</span>
+<span class="nc" id="L149">                    ((TextView) row.findViewById(R.id.staffName)).setText(username);</span>
+<span class="nc" id="L150">                    row.findViewById(R.id.btnRemoveStaff).setOnClickListener(v -&gt;</span>
+<span class="nc" id="L151">                            api.removeOrgStaff(orgId, rowUserId, requesterId,</span>
+                                    resp -&gt; {
+<span class="nc" id="L153">                                        Toast.makeText(requireContext(), &quot;Staff removed&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L154">                                        loadStaff();</span>
+<span class="nc" id="L155">                                    },</span>
+<span class="nc" id="L156">                                    err -&gt; Toast.makeText(requireContext(), &quot;Failed to remove staff&quot;, Toast.LENGTH_SHORT).show()));</span>
+<span class="nc" id="L157">                    staffListContainer.addView(row);</span>
+<span class="nc" id="L158">                    staffCount++;</span>
+<span class="nc bnc" id="L159" title="All 2 branches missed.">                } else if (&quot;MEMBER&quot;.equals(role)) {</span>
+<span class="nc" id="L160">                    View row = inflater.inflate(R.layout.organizations_member_row, membersListContainer, false);</span>
+<span class="nc" id="L161">                    ((TextView) row.findViewById(R.id.memberName)).setText(username);</span>
+<span class="nc" id="L162">                    row.findViewById(R.id.btnPromoteMember).setOnClickListener(v -&gt;</span>
+<span class="nc" id="L163">                            api.addOrgStaff(orgId, requesterId, rowUserId,</span>
+                                    resp -&gt; {
+<span class="nc" id="L165">                                        Toast.makeText(requireContext(), &quot;Promoted to staff&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L166">                                        loadStaff();</span>
+<span class="nc" id="L167">                                    },</span>
+<span class="nc" id="L168">                                    err -&gt; Toast.makeText(requireContext(), &quot;Failed to promote&quot;, Toast.LENGTH_SHORT).show()));</span>
+<span class="nc" id="L169">                    membersListContainer.addView(row);</span>
+<span class="nc" id="L170">                    memberCount++;</span>
+                }
+            }
+
+<span class="nc bnc" id="L174" title="All 2 branches missed.">            staffEmpty.setVisibility(staffCount == 0 ? View.VISIBLE : View.GONE);</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">            membersEmpty.setVisibility(memberCount == 0 ? View.VISIBLE : View.GONE);</span>
+<span class="nc" id="L176">        }, err -&gt; {</span>
+<span class="nc" id="L177">            staffEmpty.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L178">            membersEmpty.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L179">        });</span>
+<span class="nc" id="L180">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

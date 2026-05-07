@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProfileActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui</a> &gt; <span class="el_source">ProfileActivity.java</span></div><h1>ProfileActivity.java</h1><pre class="source lang-java linenums">package com.example.app.ui;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.app.EditActivity;
+import com.example.app.HomeActivity;
+import com.example.app.R;
+import com.example.app.network.APIHandler;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+<span class="fc" id="L29">public class ProfileActivity extends AppCompatActivity {</span>
+
+    public static final String EXTRA_NAV_TARGET = &quot;nav_target&quot;;
+    public static final String NAV_HANGOUT = &quot;hangout&quot;;
+    public static final String NAV_HOME = &quot;home&quot;;
+    public static final String NAV_EVENTS = &quot;events&quot;;
+
+    private Button editButton;
+    private TextView usernameText;
+    private TextView bioText;
+    private LinearLayout orgListContainer;
+    private LinearLayout hostingListContainer;
+    private String username;
+    private Button editBioButton;
+    private Button saveBioButton;
+    private EditText editBio;
+
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L47">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L48">        setContentView(R.layout.profile_activity);</span>
+
+<span class="fc" id="L50">        editButton = findViewById(R.id.btn_edit);</span>
+<span class="fc" id="L51">        usernameText = findViewById(R.id.text_username);</span>
+<span class="fc" id="L52">        bioText = findViewById(R.id.text_bio);</span>
+<span class="fc" id="L53">        editBioButton = findViewById(R.id.btn_edit_bio);</span>
+<span class="fc" id="L54">        saveBioButton = findViewById(R.id.btn_save_bio);</span>
+<span class="fc" id="L55">        editBio = findViewById(R.id.edit_bio);</span>
+<span class="fc" id="L56">        orgListContainer = findViewById(R.id.orgListContainer);</span>
+<span class="fc" id="L57">        hostingListContainer = findViewById(R.id.hostingListContainer);</span>
+
+<span class="fc" id="L59">        SharedPreferences prefs = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE);</span>
+<span class="fc" id="L60">        username = prefs.getString(&quot;username&quot;, &quot;&quot;);</span>
+<span class="fc" id="L61">        usernameText.setText(username);</span>
+
+        // Top bar hamburger → return to Home
+<span class="fc" id="L64">        ImageButton backBtn = findViewById(R.id.profileMenuBackButton);</span>
+<span class="fc" id="L65">        backBtn.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L66">            startActivity(new Intent(this, HomeActivity.class)</span>
+<span class="fc" id="L67">                    .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));</span>
+<span class="fc" id="L68">            finish();</span>
+<span class="fc" id="L69">        });</span>
+
+<span class="fc" id="L71">        wireBottomNav();</span>
+
+<span class="fc" id="L73">        int userId = prefs.getInt(&quot;userId&quot;, -1);</span>
+<span class="fc" id="L74">        APIHandler api = new APIHandler(this);</span>
+<span class="fc" id="L75">        api.createProfile(userId, createResponse -&gt; {</span>
+<span class="fc" id="L76">            Log.d(&quot;PROFILE&quot;, &quot;Profile ensured&quot;);</span>
+
+<span class="fc" id="L78">            api.getProfile(userId, userId, response -&gt; {</span>
+<span class="fc" id="L79">                Log.d(&quot;PROFILE_RESPONSE&quot;, response.toString());</span>
+
+                try {
+<span class="fc" id="L82">                    usernameText.setText(response.optString(&quot;username&quot;, &quot;N/A&quot;));</span>
+<span class="fc" id="L83">                    bioText.setText(response.optString(&quot;bio&quot;, &quot;No bio&quot;));</span>
+
+<span class="fc" id="L85">                    orgListContainer.removeAllViews();</span>
+<span class="pc bpc" id="L86" title="2 of 4 branches missed.">                    if (response.has(&quot;organizations&quot;) &amp;&amp; !response.isNull(&quot;organizations&quot;)) {</span>
+<span class="fc" id="L87">                        JSONArray orgs = response.getJSONArray(&quot;organizations&quot;);</span>
+<span class="fc" id="L88">                        LayoutInflater inflater = LayoutInflater.from(this);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">                        for (int i = 0; i &lt; orgs.length(); i++) {</span>
+<span class="fc" id="L90">                            JSONObject org = orgs.getJSONObject(i);</span>
+<span class="fc" id="L91">                            View row = inflater.inflate(R.layout.include_profile_org_item, orgListContainer, false);</span>
+<span class="fc" id="L92">                            ((TextView) row.findViewById(R.id.orgName)).setText(org.optString(&quot;name&quot;, &quot;&quot;));</span>
+<span class="fc" id="L93">                            ((TextView) row.findViewById(R.id.orgRole)).setText(org.optString(&quot;role&quot;, &quot;Member&quot;));</span>
+<span class="fc" id="L94">                            orgListContainer.addView(row);</span>
+                        }
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">                        if (orgs.length() == 0) addEmptyState(orgListContainer, &quot;No organizations&quot;);</span>
+<span class="fc" id="L97">                    } else {</span>
+<span class="nc" id="L98">                        addEmptyState(orgListContainer, &quot;No organizations&quot;);</span>
+                    }
+
+<span class="fc" id="L101">                    hostingListContainer.removeAllViews();</span>
+<span class="pc bpc" id="L102" title="2 of 4 branches missed.">                    if (response.has(&quot;createdEvents&quot;) &amp;&amp; !response.isNull(&quot;createdEvents&quot;)) {</span>
+<span class="fc" id="L103">                        JSONArray events = response.getJSONArray(&quot;createdEvents&quot;);</span>
+<span class="fc" id="L104">                        LayoutInflater inflater = LayoutInflater.from(this);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">                        for (int i = 0; i &lt; events.length(); i++) {</span>
+<span class="fc" id="L106">                            JSONObject obj = events.getJSONObject(i);</span>
+<span class="pc bpc" id="L107" title="3 of 4 branches missed.">                            JSONObject event = (obj.has(&quot;event&quot;) &amp;&amp; !obj.isNull(&quot;event&quot;))</span>
+<span class="pc" id="L108">                                    ? obj.getJSONObject(&quot;event&quot;) : obj;</span>
+<span class="fc" id="L109">                            View row = inflater.inflate(R.layout.include_profile_hosting_item, hostingListContainer, false);</span>
+<span class="fc" id="L110">                            ((TextView) row.findViewById(R.id.hostTitle)).setText(event.optString(&quot;title&quot;, &quot;No Title&quot;));</span>
+<span class="fc" id="L111">                            ((TextView) row.findViewById(R.id.hostDate)).setText(event.optString(&quot;date&quot;, &quot;&quot;));</span>
+<span class="fc" id="L112">                            int rsvps = event.optInt(&quot;attendees&quot;, event.optInt(&quot;rsvps&quot;, 0));</span>
+<span class="fc" id="L113">                            ((TextView) row.findViewById(R.id.hostRsvps)).setText(rsvps + &quot; RSVPs&quot;);</span>
+<span class="fc" id="L114">                            hostingListContainer.addView(row);</span>
+                        }
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                        if (events.length() == 0) addEmptyState(hostingListContainer, &quot;No events&quot;);</span>
+<span class="fc" id="L117">                    } else {</span>
+<span class="nc" id="L118">                        addEmptyState(hostingListContainer, &quot;No events&quot;);</span>
+                    }
+<span class="nc" id="L120">                } catch (Exception e) {</span>
+<span class="nc" id="L121">                    Log.e(&quot;PROFILE&quot;, &quot;Parse error: &quot; + e.getMessage());</span>
+<span class="fc" id="L122">                }</span>
+
+<span class="pc" id="L124">            }, error -&gt; Log.e(&quot;PROFILE&quot;, &quot;Fetch error&quot;));</span>
+
+<span class="pc" id="L126">        }, error -&gt; Log.e(&quot;PROFILE&quot;, &quot;Create profile failed&quot;));</span>
+
+<span class="fc" id="L128">        editButton.setOnClickListener(v -&gt;</span>
+<span class="fc" id="L129">                startActivity(new Intent(getApplicationContext(), EditActivity.class)));</span>
+
+<span class="fc" id="L131">        editBioButton.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L132">            bioText.setVisibility(View.GONE);</span>
+<span class="fc" id="L133">            editBio.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L134">            saveBioButton.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L135">            editBio.setText(bioText.getText().toString());</span>
+<span class="fc" id="L136">        });</span>
+
+<span class="fc" id="L138">        saveBioButton.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L139">            String newBio = editBio.getText().toString();</span>
+            try {
+<span class="fc" id="L141">                JSONObject body = new JSONObject();</span>
+<span class="fc" id="L142">                body.put(&quot;bio&quot;, newBio);</span>
+<span class="fc" id="L143">                int studentId = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE).getInt(&quot;userId&quot;, -1);</span>
+<span class="fc" id="L144">                APIHandler apiBio = new APIHandler(this);</span>
+<span class="fc" id="L145">                apiBio.updateProfile(studentId, body, response -&gt; {</span>
+<span class="fc" id="L146">                    Toast.makeText(this, &quot;Bio updated!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L147">                    bioText.setText(newBio);</span>
+<span class="fc" id="L148">                    editBio.setVisibility(View.GONE);</span>
+<span class="fc" id="L149">                    saveBioButton.setVisibility(View.GONE);</span>
+<span class="fc" id="L150">                    bioText.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L151">                }, error -&gt; {</span>
+<span class="nc" id="L152">                    Toast.makeText(this, &quot;Update failed&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L153">                    Log.e(&quot;BIO_UPDATE&quot;, &quot;Error updating bio&quot;);</span>
+<span class="nc" id="L154">                });</span>
+<span class="nc" id="L155">            } catch (Exception e) {</span>
+<span class="nc" id="L156">                Log.e(&quot;BIO_UPDATE&quot;, &quot;JSON error: &quot; + e.getMessage());</span>
+<span class="fc" id="L157">            }</span>
+<span class="fc" id="L158">        });</span>
+
+<span class="fc" id="L160">        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {</span>
+            @Override
+            public void handleOnBackPressed() {
+<span class="nc" id="L163">                Intent intent = new Intent(ProfileActivity.this, HomeActivity.class);</span>
+<span class="nc" id="L164">                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);</span>
+<span class="nc" id="L165">                startActivity(intent);</span>
+<span class="nc" id="L166">                finish();</span>
+<span class="nc" id="L167">            }</span>
+        });
+<span class="fc" id="L169">    }</span>
+
+    private void addEmptyState(LinearLayout container, String message) {
+<span class="nc" id="L172">        TextView tv = new TextView(this);</span>
+<span class="nc" id="L173">        tv.setText(message);</span>
+<span class="nc" id="L174">        tv.setTextColor(0xFF6B7280);</span>
+<span class="nc" id="L175">        tv.setTextSize(13);</span>
+<span class="nc" id="L176">        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(</span>
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+<span class="nc" id="L178">        int pad = (int) (6 * getResources().getDisplayMetrics().density);</span>
+<span class="nc" id="L179">        lp.setMargins(pad, pad, pad, pad);</span>
+<span class="nc" id="L180">        tv.setLayoutParams(lp);</span>
+<span class="nc" id="L181">        container.addView(tv);</span>
+<span class="nc" id="L182">    }</span>
+
+    private void wireBottomNav() {
+<span class="fc" id="L185">        LinearLayout tabHangout = findViewById(R.id.tabHangout);</span>
+<span class="fc" id="L186">        LinearLayout tabHome = findViewById(R.id.tabHome);</span>
+<span class="fc" id="L187">        LinearLayout tabEvents = findViewById(R.id.tabEvents);</span>
+
+<span class="pc" id="L189">        tabHangout.setOnClickListener(v -&gt; openHomeWithTab(NAV_HANGOUT));</span>
+<span class="pc" id="L190">        tabHome.setOnClickListener(v -&gt; openHomeWithTab(NAV_HOME));</span>
+<span class="pc" id="L191">        tabEvents.setOnClickListener(v -&gt; openHomeWithTab(NAV_EVENTS));</span>
+<span class="fc" id="L192">    }</span>
+
+    private void openHomeWithTab(String target) {
+<span class="nc" id="L195">        Intent intent = new Intent(this, HomeActivity.class);</span>
+<span class="nc" id="L196">        intent.putExtra(EXTRA_NAV_TARGET, target);</span>
+<span class="nc" id="L197">        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);</span>
+<span class="nc" id="L198">        startActivity(intent);</span>
+<span class="nc" id="L199">        finish();</span>
+<span class="nc" id="L200">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

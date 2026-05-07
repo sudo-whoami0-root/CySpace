@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HangoutPinnedDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.hangout</a> &gt; <span class="el_source">HangoutPinnedDialogFragment.java</span></div><h1>HangoutPinnedDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.hangout;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.chat.ChatMessage;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+<span class="fc" id="L26">public class HangoutPinnedDialogFragment extends DialogFragment {</span>
+
+    public interface OnUnpinListener {
+        void onUnpin(long chatId);
+    }
+
+<span class="fc" id="L32">    private List&lt;ChatMessage&gt; pinned = new ArrayList&lt;&gt;();</span>
+    private OnUnpinListener listener;
+
+    public void setPinnedMessages(List&lt;ChatMessage&gt; messages) {
+<span class="fc" id="L36">        this.pinned = new ArrayList&lt;&gt;(messages);</span>
+<span class="fc" id="L37">    }</span>
+
+    public void setOnUnpinListener(OnUnpinListener listener) {
+<span class="fc" id="L40">        this.listener = listener;</span>
+<span class="fc" id="L41">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L45">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L46">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="fc" id="L47">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L54">        return inflater.inflate(R.layout.hangout_dialog_pinned, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L59">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L61">        LinearLayout container = view.findViewById(R.id.pinnedContainer);</span>
+<span class="fc" id="L62">        TextView emptyText = view.findViewById(R.id.pinnedEmpty);</span>
+<span class="fc" id="L63">        ImageView btnClose = view.findViewById(R.id.btnClosePinned);</span>
+<span class="fc" id="L64">        TextView btnCloseBottom = view.findViewById(R.id.btnClosePinnedBottom);</span>
+
+<span class="pc" id="L66">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L67">        btnCloseBottom.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L68">        view.setOnClickListener(v -&gt; dismiss());</span>
+
+<span class="fc" id="L70">        refreshList(container, emptyText);</span>
+
+<span class="fc" id="L72">        View popup = view.findViewById(R.id.pinnedPopupContainer);</span>
+<span class="fc" id="L73">        popup.setScaleX(0.8f);</span>
+<span class="fc" id="L74">        popup.setScaleY(0.8f);</span>
+<span class="fc" id="L75">        popup.setAlpha(0f);</span>
+<span class="fc" id="L76">        popup.setRotation(-8f);</span>
+<span class="fc" id="L77">        popup.animate()</span>
+<span class="fc" id="L78">                .scaleX(1f).scaleY(1f)</span>
+<span class="fc" id="L79">                .alpha(1f).rotation(0f)</span>
+<span class="fc" id="L80">                .setDuration(300)</span>
+<span class="fc" id="L81">                .setInterpolator(new OvershootInterpolator(0.8f))</span>
+<span class="fc" id="L82">                .start();</span>
+<span class="fc" id="L83">    }</span>
+
+    private void refreshList(LinearLayout container, TextView emptyText) {
+<span class="fc" id="L86">        container.removeAllViews();</span>
+
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (pinned.isEmpty()) {</span>
+<span class="nc" id="L89">            emptyText.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L90">            container.setVisibility(View.GONE);</span>
+<span class="nc" id="L91">            return;</span>
+        }
+
+<span class="fc" id="L94">        emptyText.setVisibility(View.GONE);</span>
+<span class="fc" id="L95">        container.setVisibility(View.VISIBLE);</span>
+
+<span class="fc bfc" id="L97" title="All 2 branches covered.">        for (ChatMessage msg : pinned) {</span>
+<span class="fc" id="L98">            View card = LayoutInflater.from(requireContext())</span>
+<span class="fc" id="L99">                    .inflate(R.layout.hangout_item_pinned_card, container, false);</span>
+
+<span class="fc" id="L101">            TextView sender = card.findViewById(R.id.pinnedSender);</span>
+<span class="fc" id="L102">            TextView time = card.findViewById(R.id.pinnedTime);</span>
+<span class="fc" id="L103">            TextView content = card.findViewById(R.id.pinnedContent);</span>
+<span class="fc" id="L104">            TextView unpin = card.findViewById(R.id.pinnedUnpinBtn);</span>
+
+<span class="fc" id="L106">            String displayName = msg.getSenderDisplayName();</span>
+<span class="pc bpc" id="L107" title="2 of 4 branches missed.">            if (displayName == null || displayName.isEmpty()) displayName = msg.getSenderUsername();</span>
+<span class="fc" id="L108">            sender.setText(displayName);</span>
+<span class="fc" id="L109">            time.setText(formatTimestamp(msg.getTimestamp()));</span>
+<span class="fc" id="L110">            content.setText(msg.getContent());</span>
+
+<span class="fc" id="L112">            unpin.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L113">                pinned.remove(msg);</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">                if (listener != null) listener.onUnpin(msg.getChatId());</span>
+<span class="nc" id="L115">                refreshList(container, emptyText);</span>
+<span class="nc" id="L116">            });</span>
+
+<span class="fc" id="L118">            container.addView(card);</span>
+<span class="fc" id="L119">        }</span>
+<span class="fc" id="L120">    }</span>
+
+    private String formatTimestamp(String iso8601) {
+<span class="pc bpc" id="L123" title="2 of 4 branches missed.">        if (iso8601 == null || iso8601.isEmpty()) return &quot;&quot;;</span>
+        try {
+<span class="fc" id="L125">            String cleaned = iso8601.replaceAll(&quot;\\.\\d+&quot;, &quot;&quot;).replace(&quot;Z&quot;, &quot;&quot;);</span>
+<span class="fc" id="L126">            SimpleDateFormat parser = new SimpleDateFormat(&quot;yyyy-MM-dd'T'HH:mm:ss&quot;, Locale.US);</span>
+<span class="fc" id="L127">            Date date = parser.parse(cleaned);</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (date == null) return &quot;&quot;;</span>
+<span class="fc" id="L129">            return new SimpleDateFormat(&quot;MMM d, h:mm a&quot;, Locale.US).format(date);</span>
+<span class="nc" id="L130">        } catch (ParseException e) {</span>
+<span class="nc" id="L131">            return &quot;&quot;;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>
