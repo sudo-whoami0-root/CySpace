@@ -28,9 +28,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.android.volley.Request;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.example.app.chat.ChatImageUploader;
+//import com.example.app.chat.ChatImageUploader;
 import com.example.app.chat.EventInvitePayload;
-import com.example.app.chat.MockChatData;
+//import com.example.app.chat.MockChatData;
 import com.android.volley.toolbox.Volley;
 import com.example.app.R;
 import com.example.app.chat.ChatMessage;
@@ -105,8 +105,8 @@ public class HangoutFragment extends Fragment {
     private String currentUsername = "";
     private int currentUserId = 0;
 
-    private final ActivityResultLauncher<String> imagePicker =
-            registerForActivityResult(new ActivityResultContracts.GetContent(), this::onImagePicked);
+    //private final ActivityResultLauncher<String> imagePicker =
+            //registerForActivityResult(new ActivityResultContracts.GetContent(), this::onImagePicked);
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -443,13 +443,13 @@ public class HangoutFragment extends Fragment {
     private void loadMockData() {
         List<ChatMessage> mock;
         if (currentScope == ChatScope.EVENT) {
-            mock = MockChatData.getEventMessages("the event");
+            //mock = MockChatData.getEventMessages("the event");
         } else if (currentScope == ChatScope.CLUB) {
-            mock = MockChatData.getClubMessages("your club");
+            //mock = MockChatData.getClubMessages("your club");
         } else {
-            mock = MockChatData.getGlobalMessages();
+            //mock = MockChatData.getGlobalMessages();
         }
-        messageList.addAll(mock);
+        //messageList.addAll(mock);
         chatAdapter.notifyDataSetChanged();
         updateEmptyState();
         if (!messageList.isEmpty()) {
@@ -625,7 +625,7 @@ public class HangoutFragment extends Fragment {
         });
         popupView.findViewById(R.id.pillImage).setOnClickListener(v -> {
             popup.dismiss();
-            imagePicker.launch("image/*");
+            //imagePicker.launch("image/*");
         });
 
         popupView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
@@ -643,32 +643,32 @@ public class HangoutFragment extends Fragment {
                 .start();
     }
 
-    private void onImagePicked(@Nullable Uri uri) {
-        if (uri == null || binding == null) return;
-        Toast.makeText(requireContext(), "Uploading image...", Toast.LENGTH_SHORT).show();
-        ChatImageUploader.upload(requireContext(), uri, new ChatImageUploader.Callback() {
-            @Override
-            public void onSuccess(String absoluteUrl) {
-                if (binding == null) return;
-                if (!WebSocketManager.getInstance().isConnected()) {
-                    Toast.makeText(requireContext(), "Not connected — please wait", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                String roomType = currentScope == ChatScope.EVENT ? "EVENT"
-                                : currentScope == ChatScope.CLUB  ? "ORG"
-                                : "GLOBAL";
-                ChatMessageDTO dto = new ChatMessageDTO(
-                        currentUserId, "[img]" + absoluteUrl, roomType, currentScopeId);
-                WebSocketManager.getInstance().send("/app/chat.send", gson.toJson(dto));
-            }
-
-            @Override
-            public void onError(String reason) {
-                if (binding == null) return;
-                Toast.makeText(requireContext(), "Upload failed: " + reason, Toast.LENGTH_LONG).show();
-            }
-        });
-    }
+//    private void onImagePicked(@Nullable Uri uri) {
+//        if (uri == null || binding == null) return;
+//        Toast.makeText(requireContext(), "Uploading image...", Toast.LENGTH_SHORT).show();
+//        ChatImageUploader.upload(requireContext(), uri, new ChatImageUploader.Callback() {
+//            @Override
+//            public void onSuccess(String absoluteUrl) {
+//                if (binding == null) return;
+//                if (!WebSocketManager.getInstance().isConnected()) {
+//                    Toast.makeText(requireContext(), "Not connected — please wait", Toast.LENGTH_SHORT).show();
+//                    return;
+//                }
+//                String roomType = currentScope == ChatScope.EVENT ? "EVENT"
+//                                : currentScope == ChatScope.CLUB  ? "ORG"
+//                                : "GLOBAL";
+//                ChatMessageDTO dto = new ChatMessageDTO(
+//                        currentUserId, "[img]" + absoluteUrl, roomType, currentScopeId);
+//                WebSocketManager.getInstance().send("/app/chat.send", gson.toJson(dto));
+//            }
+//
+//            @Override
+//            public void onError(String reason) {
+//                if (binding == null) return;
+//                Toast.makeText(requireContext(), "Upload failed: " + reason, Toast.LENGTH_LONG).show();
+//            }
+//        });
+//    }
 
     /** Fetches the user's RSVPs and presents an invite picker. */
     private void showInvitePicker() {
