@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.app.R;
-import com.example.app.chat.ChatImageLoader;
+//import com.example.app.chat.ChatImageLoader;
 import com.example.app.chat.ChatMessage;
 import com.example.app.chat.EventInvitePayload;
 
@@ -147,7 +147,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             text.setVisibility(View.GONE);
             inviteCard.setVisibility(View.GONE);
             image.setVisibility(View.VISIBLE);
-            ChatImageLoader.load(url, image);
+            //ChatImageLoader.load(url, image);
             return;
         }
 

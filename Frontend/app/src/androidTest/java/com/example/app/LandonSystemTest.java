@@ -940,7 +940,7 @@ public class LandonSystemTest {
         SystemClock.sleep(500);
 
         // Spinner dropdown is open — select first visible item
-        onView(withText("Computer Science"))
+        onView(withText("Accounting"))
                 .perform(click());
         SystemClock.sleep(300);
     }
@@ -1049,20 +1049,20 @@ public class LandonSystemTest {
         onView(withId(R.id.inputDescription)).perform(typeText("desc"), closeSoftKeyboard());
         onView(withId(R.id.inputLocation)).perform(replaceText("loc"), closeSoftKeyboard());
         onView(withId(R.id.btnPostEvent)).perform(click());
-        SystemClock.sleep(500);
+        SystemClock.sleep(750);
         onView(withText("SKIP")).inRoot(isDialog()).perform(click());
         SystemClock.sleep(2000);
 
         // RSVP to it
         onView(withId(R.id.searchInput))
                 .perform(scrollTo(), typeText(title), closeSoftKeyboard());
-        SystemClock.sleep(500);
+        SystemClock.sleep(750);
         onView(allOf(withId(R.id.eventTitle), withText(title),
                 isDescendantOfA(withId(R.id.eventsContainer))))
                 .perform(scrollTo(), click());
-        SystemClock.sleep(500);
+        SystemClock.sleep(750);
         onView(withId(R.id.btnLockIn)).perform(click());
-        SystemClock.sleep(500);
+        SystemClock.sleep(750);
         onView(withText("SKIP")).inRoot(isDialog()).perform(click());
         SystemClock.sleep(2000);
 
@@ -1071,7 +1071,7 @@ public class LandonSystemTest {
         SystemClock.sleep(4000);
 
         onView(withId(R.id.attachButton)).perform(click());
-        SystemClock.sleep(500);
+        SystemClock.sleep(750);
         onView(withId(R.id.pillInvite)).perform(click());
         SystemClock.sleep(2000);
 

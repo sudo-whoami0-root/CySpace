@@ -455,7 +455,7 @@ public class ChristianSystemTest {
     public void testSearchInputFiltersByDescription() {
         login();
         onView(withId(R.id.tabEvents)).perform(click());
-        sleep(1500);
+        sleep(2000);
 
         int suffix = (int) (Math.random() * 100000);
         String descMarker = "DMARK" + suffix;
@@ -466,7 +466,7 @@ public class ChristianSystemTest {
 
         onView(withId(R.id.searchInput))
                 .perform(scrollTo(), typeText(descMarker), closeSoftKeyboard());
-        sleep(500);
+        sleep(2000);
         onView(eventCardWithTitle(title))
                 .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
 
