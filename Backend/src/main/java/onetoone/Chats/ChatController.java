@@ -65,7 +65,9 @@ public class ChatController {
     @PostMapping("/chat/upload")
     public ResponseEntity<Map<String,String>> uploadImage(@RequestParam("file") MultipartFile file) throws IOException {
         File dir = new File(uploadDir);
-        if(!dir.exists()) dir.mkdirs();
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("Cannot create upload directory: " + uploadDir);
+        }
 
         String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
         Path filePath = Paths.get(uploadDir, filename);
