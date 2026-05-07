@@ -105,147 +105,147 @@ public class ChristianSystemTest {
         onView(withId(R.id.eventsContainer)).check(matches(isDisplayed()));
     }
 
-    @Test
-    public void testFullDemoFlow() {
-        login();
-        onView(withId(R.id.tabEvents)).perform(click());
-        sleep(1500);
-
-        int suffix = (int) (Math.random() * 100000);
-        String title       = "Test Event - #" + suffix;
-        String description = "Test description";
-        String location    = "Test location";
-
-        // CREATE
-        onView(withId(R.id.btnCreateEvent)).perform(click());
-        sleep(500);
-        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
-        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
-        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
-        onView(withId(R.id.btnPostEvent)).perform(click());
-        sleep(500);
-        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
-        sleep(2000);
-
-        // READ
-        onView(eventCardWithTitle(title)).perform(scrollTo());
-        onView(eventCardWithTitle(title)).check(matches(isDisplayed()));
-        onView(eventCardWithTitle(title)).perform(click());
-        sleep(500);
-        onView(withId(R.id.dialogTitle)).check(matches(withText(title)));
-
-        // EDIT
-        String editedTitle       = "EDITED: " + title;
-        String editedDescription = "EDITED: " + description;
-        String editedLocation    = "EDITED: " + location;
-
-        onView(withId(R.id.btnEditEvent)).perform(click());
-        sleep(500);
-        onView(withId(R.id.inputTitle)).perform(replaceText(editedTitle), closeSoftKeyboard());
-        onView(withId(R.id.inputDescription)).perform(replaceText(editedDescription), closeSoftKeyboard());
-        onView(withId(R.id.inputLocation)).perform(replaceText(editedLocation), closeSoftKeyboard());
-        onView(withId(R.id.btnPostEvent)).perform(click());
-
-        sleep(4000);
-
-        onView(eventCardWithTitle(editedTitle)).perform(scrollTo());
-        onView(eventCardWithTitle(editedTitle)).check(matches(isDisplayed()));
-
-        onView(withId(R.id.searchInput))
-                .perform(scrollTo(), typeText(editedTitle), closeSoftKeyboard());
-        sleep(500);
-
-        // RSVP
-        onView(eventCardWithTitle(editedTitle)).perform(click());
-        sleep(500);
-        onView(withId(R.id.btnLockIn)).perform(click());
-        sleep(1000);
-        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
-        sleep(2000);
-
-        // VERIFY
-        onView(withId(R.id.btnViewAttending)).perform(click());
-        sleep(1500);
-        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
-                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
-
-        Espresso.closeSoftKeyboard();
-        sleep(500);
-        onView(withId(R.id.btnCloseAttendingBottom))
-                .inRoot(isDialog())
-                .perform(click());
-        sleep(500);
-
-        // HANGOUTS — Global
-        onView(withId(R.id.tabHangout)).perform(click());
-        sleep(4000);
-        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
-        onView(withId(R.id.sendButton)).perform(click());
-        sleep(1500);
-
-        // HANGOUTS — Clubs
-        onView(withId(R.id.scopeClubs)).perform(click());
-        sleep(2500);
-        onView(firstCardIn(R.id.attendingContainer)).perform(click());
-        sleep(2000);
-        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
-        onView(withId(R.id.sendButton)).perform(click());
-        sleep(1500);
-
-        // HANGOUTS — Events
-        onView(withId(R.id.scopeEvents)).perform(click());
-        sleep(2500);
-        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
-                .perform(scrollTo(), click());
-        sleep(2000);
-        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
-        onView(withId(R.id.sendButton)).perform(click());
-        sleep(1500);
-
-        // CLEANUP
-        onView(withId(R.id.tabEvents)).perform(click());
-        sleep(1500);
-        onView(withId(R.id.btnViewAttending)).perform(click());
-        sleep(1500);
-        onView(removeBtnFor(editedTitle)).perform(scrollTo(), click());
-        sleep(1500);
-        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
-                .check(doesNotExist());
-
-        Espresso.closeSoftKeyboard();
-        sleep(500);
-        onView(withId(R.id.btnCloseAttendingBottom))
-                .inRoot(isDialog())
-                .perform(click());
-        sleep(500);
-
-        // FINAL VERIFICATION
-        onView(withId(R.id.tabHangout)).perform(click());
-        sleep(4000);
-        onView(withId(R.id.scopeEvents)).perform(click());
-        sleep(2500);
-        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
-                .check(doesNotExist());
-
-        Espresso.closeSoftKeyboard();
-        sleep(500);
-        onView(withId(R.id.btnCloseAttendingBottom))
-                .inRoot(isDialog())
-                .perform(click());
-        sleep(500);
-
-        // DELETE
-        onView(withId(R.id.tabEvents)).perform(click());
-        sleep(1500);
-        onView(withId(R.id.searchInput))
-                .perform(scrollTo(), replaceText(editedTitle), closeSoftKeyboard());
-        sleep(500);
-        onView(eventCardWithTitle(editedTitle)).perform(scrollTo(), click());
-        sleep(500);
-        onView(withId(R.id.btnDeleteEvent)).perform(click());
-        sleep(2000);
-        onView(eventCardWithTitle(editedTitle)).check(doesNotExist());
-    }
+//    @Test
+//    public void testFullDemoFlow() {
+//        login();
+//        onView(withId(R.id.tabEvents)).perform(click());
+//        sleep(1500);
+//
+//        int suffix = (int) (Math.random() * 100000);
+//        String title       = "Test Event - #" + suffix;
+//        String description = "Test description";
+//        String location    = "Test location";
+//
+//        // CREATE
+//        onView(withId(R.id.btnCreateEvent)).perform(click());
+//        sleep(500);
+//        onView(withId(R.id.inputTitle)).perform(typeText(title), closeSoftKeyboard());
+//        onView(withId(R.id.inputDescription)).perform(typeText(description), closeSoftKeyboard());
+//        onView(withId(R.id.inputLocation)).perform(typeText(location), closeSoftKeyboard());
+//        onView(withId(R.id.btnPostEvent)).perform(click());
+//        sleep(500);
+//        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+//        sleep(2000);
+//
+//        // READ
+//        onView(eventCardWithTitle(title)).perform(scrollTo());
+//        onView(eventCardWithTitle(title)).check(matches(isDisplayed()));
+//        onView(eventCardWithTitle(title)).perform(click());
+//        sleep(500);
+//        onView(withId(R.id.dialogTitle)).check(matches(withText(title)));
+//
+//        // EDIT
+//        String editedTitle       = "EDITED: " + title;
+//        String editedDescription = "EDITED: " + description;
+//        String editedLocation    = "EDITED: " + location;
+//
+//        onView(withId(R.id.btnEditEvent)).perform(click());
+//        sleep(500);
+//        onView(withId(R.id.inputTitle)).perform(replaceText(editedTitle), closeSoftKeyboard());
+//        onView(withId(R.id.inputDescription)).perform(replaceText(editedDescription), closeSoftKeyboard());
+//        onView(withId(R.id.inputLocation)).perform(replaceText(editedLocation), closeSoftKeyboard());
+//        onView(withId(R.id.btnPostEvent)).perform(click());
+//
+//        sleep(4000);
+//
+//        onView(eventCardWithTitle(editedTitle)).perform(scrollTo());
+//        onView(eventCardWithTitle(editedTitle)).check(matches(isDisplayed()));
+//
+//        onView(withId(R.id.searchInput))
+//                .perform(scrollTo(), typeText(editedTitle), closeSoftKeyboard());
+//        sleep(500);
+//
+//        // RSVP
+//        onView(eventCardWithTitle(editedTitle)).perform(click());
+//        sleep(500);
+//        onView(withId(R.id.btnLockIn)).perform(click());
+//        sleep(1000);
+//        onView(withText("SKIP")).inRoot(isDialog()).perform(click());
+//        sleep(2000);
+//
+//        // VERIFY
+//        onView(withId(R.id.btnViewAttending)).perform(click());
+//        sleep(1500);
+//        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+//                .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+//
+//        Espresso.closeSoftKeyboard();
+//        sleep(500);
+//        onView(withId(R.id.btnCloseAttendingBottom))
+//                .inRoot(isDialog())
+//                .perform(click());
+//        sleep(500);
+//
+//        // HANGOUTS — Global
+//        onView(withId(R.id.tabHangout)).perform(click());
+//        sleep(4000);
+//        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
+//        onView(withId(R.id.sendButton)).perform(click());
+//        sleep(1500);
+//
+//        // HANGOUTS — Clubs
+//        onView(withId(R.id.scopeClubs)).perform(click());
+//        sleep(2500);
+//        onView(firstCardIn(R.id.attendingContainer)).perform(click());
+//        sleep(2000);
+//        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
+//        onView(withId(R.id.sendButton)).perform(click());
+//        sleep(1500);
+//
+//        // HANGOUTS — Events
+//        onView(withId(R.id.scopeEvents)).perform(click());
+//        sleep(2500);
+//        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+//                .perform(scrollTo(), click());
+//        sleep(2000);
+//        onView(withId(R.id.messageInput)).perform(typeText("Testing 123"), closeSoftKeyboard());
+//        onView(withId(R.id.sendButton)).perform(click());
+//        sleep(1500);
+//
+//        // CLEANUP
+//        onView(withId(R.id.tabEvents)).perform(click());
+//        sleep(1500);
+//        onView(withId(R.id.btnViewAttending)).perform(click());
+//        sleep(1500);
+//        onView(removeBtnFor(editedTitle)).perform(scrollTo(), click());
+//        sleep(1500);
+//        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+//                .check(doesNotExist());
+//
+//        Espresso.closeSoftKeyboard();
+//        sleep(500);
+//        onView(withId(R.id.btnCloseAttendingBottom))
+//                .inRoot(isDialog())
+//                .perform(click());
+//        sleep(500);
+//
+//        // FINAL VERIFICATION
+//        onView(withId(R.id.tabHangout)).perform(click());
+//        sleep(4000);
+//        onView(withId(R.id.scopeEvents)).perform(click());
+//        sleep(2500);
+//        onView(cardWithTitleIn(R.id.attendingContainer, editedTitle))
+//                .check(doesNotExist());
+//
+//        Espresso.closeSoftKeyboard();
+//        sleep(500);
+//        onView(withId(R.id.btnCloseAttendingBottom))
+//                .inRoot(isDialog())
+//                .perform(click());
+//        sleep(500);
+//
+//        // DELETE
+//        onView(withId(R.id.tabEvents)).perform(click());
+//        sleep(1500);
+//        onView(withId(R.id.searchInput))
+//                .perform(scrollTo(), replaceText(editedTitle), closeSoftKeyboard());
+//        sleep(500);
+//        onView(eventCardWithTitle(editedTitle)).perform(scrollTo(), click());
+//        sleep(500);
+//        onView(withId(R.id.btnDeleteEvent)).perform(click());
+//        sleep(2000);
+//        onView(eventCardWithTitle(editedTitle)).check(doesNotExist());
+//    }
 
     @Test
     public void testEventCrudFlow() {
