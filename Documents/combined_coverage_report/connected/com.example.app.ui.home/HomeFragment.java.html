@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.home</a> &gt; <span class="el_source">HomeFragment.java</span></div><h1>HomeFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.home;
+
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import android.os.Handler;
+import android.os.Looper;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
+import com.example.app.HomeActivity;
+import com.example.app.R;
+import com.example.app.databinding.FragmentHomeBinding;
+import com.example.app.network.APIHandler;
+
+<span class="fc" id="L24">public class HomeFragment extends Fragment {</span>
+
+    private FragmentHomeBinding binding;
+    private ImageButton menuButton;
+    private String username;
+    private TrendingWebSocketManager wsManager;
+    private TextView trendingTitleText;
+    private TextView trendingDetailsText;
+    private TextView trendingRankBadge;
+    private LinearLayout trendingDots;
+    private TextView eventsLiveCount;
+    private TextView chirpsTodayCount;
+<span class="fc" id="L36">    private List&lt;JSONObject&gt; trendingList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L37">    private int currentIndex = 0;</span>
+<span class="fc" id="L38">    private final Handler handler = new Handler(Looper.getMainLooper());</span>
+<span class="fc" id="L39">    private final Runnable rotateRunnable = new Runnable() {</span>
+        @Override
+        public void run() {
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if (!trendingList.isEmpty()) {</span>
+<span class="fc" id="L43">                int index = currentIndex % trendingList.size();</span>
+<span class="fc" id="L44">                JSONObject event = trendingList.get(index);</span>
+
+<span class="fc" id="L46">                String title = event.optString(&quot;title&quot;);</span>
+<span class="fc" id="L47">                String location = event.optString(&quot;location&quot;);</span>
+<span class="fc" id="L48">                int attending = event.optInt(&quot;attending&quot;);</span>
+
+<span class="fc" id="L50">                int rank = index + 1;</span>
+                String badge;
+<span class="fc bfc" id="L52" title="All 4 branches covered.">                switch (rank) {</span>
+<span class="fc" id="L53">                    case 1: badge = &quot;\uD83E\uDD47&quot;; break; // 🥇</span>
+<span class="fc" id="L54">                    case 2: badge = &quot;\uD83E\uDD48&quot;; break; // 🥈</span>
+<span class="fc" id="L55">                    case 3: badge = &quot;\uD83E\uDD49&quot;; break; // 🥉</span>
+<span class="fc" id="L56">                    default: badge = &quot;#&quot; + rank;</span>
+                }
+
+<span class="fc" id="L59">                trendingRankBadge.setText(badge);</span>
+<span class="fc" id="L60">                trendingTitleText.setText(title);</span>
+<span class="fc" id="L61">                trendingDetailsText.setText(location + &quot;   &quot; + attending + &quot; going&quot;);</span>
+
+<span class="fc" id="L63">                updateDots(index);</span>
+
+<span class="fc" id="L65">                currentIndex++;</span>
+            }
+<span class="fc" id="L67">            handler.postDelayed(this, 2500);</span>
+<span class="fc" id="L68">        }</span>
+    };
+
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             ViewGroup container, Bundle savedInstanceState) {
+<span class="fc" id="L73">        binding = FragmentHomeBinding.inflate(inflater, container, false);</span>
+<span class="fc" id="L74">        View root = binding.getRoot();</span>
+
+<span class="fc" id="L76">        SharedPreferences prefs = requireActivity().getSharedPreferences(&quot;auth&quot;, requireActivity().MODE_PRIVATE);</span>
+<span class="fc" id="L77">        username = prefs.getString(&quot;username&quot;, &quot;&quot;);</span>
+
+<span class="fc" id="L79">        trendingTitleText = root.findViewById(R.id.trendingEventTitle);</span>
+<span class="fc" id="L80">        trendingDetailsText = root.findViewById(R.id.trendingEventDetails);</span>
+<span class="fc" id="L81">        trendingRankBadge = root.findViewById(R.id.trendingRankBadge);</span>
+<span class="fc" id="L82">        trendingDots = root.findViewById(R.id.trendingDots);</span>
+<span class="fc" id="L83">        eventsLiveCount = root.findViewById(R.id.eventsLiveCount);</span>
+<span class="fc" id="L84">        chirpsTodayCount = root.findViewById(R.id.chirpsTodayCount);</span>
+
+<span class="fc" id="L86">        APIHandler api = new APIHandler(getContext());</span>
+<span class="fc" id="L87">        wsManager = new TrendingWebSocketManager();</span>
+
+<span class="fc" id="L89">        api.getTrendingEvents(response -&gt; {</span>
+<span class="fc" id="L90">            trendingList.clear();</span>
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc" id="L92">                trendingList.add(response.optJSONObject(i));</span>
+            }
+<span class="fc" id="L94">            rebuildDots();</span>
+<span class="fc" id="L95">            currentIndex = 0;</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">            if (!trendingList.isEmpty()) {</span>
+<span class="fc" id="L97">                handler.removeCallbacks(rotateRunnable);</span>
+<span class="fc" id="L98">                handler.post(rotateRunnable);</span>
+            }
+<span class="pc" id="L100">        }, error -&gt; Log.e(&quot;TRENDING&quot;, &quot;Failed initial load&quot;));</span>
+
+<span class="pc" id="L102">        wsManager.connect(eventsArray -&gt; requireActivity().runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L103">            trendingList.clear();</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">            for (int i = 0; i &lt; eventsArray.length(); i++) {</span>
+<span class="nc" id="L105">                trendingList.add(eventsArray.optJSONObject(i));</span>
+            }
+<span class="nc" id="L107">            rebuildDots();</span>
+<span class="nc" id="L108">            currentIndex = 0;</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">            if (!trendingList.isEmpty()) {</span>
+<span class="nc" id="L110">                handler.removeCallbacks(rotateRunnable);</span>
+<span class="nc" id="L111">                handler.post(rotateRunnable);</span>
+            }
+<span class="nc" id="L113">        }));</span>
+
+<span class="fc" id="L115">        api.getEvents(events -&gt; {</span>
+<span class="fc" id="L116">            eventsLiveCount.setText(String.valueOf(events.length()));</span>
+<span class="pc" id="L117">        }, error -&gt; Log.e(&quot;HOME&quot;, &quot;Failed to load events count&quot;));</span>
+
+<span class="fc" id="L119">        api.getChatStatsToday(stats -&gt; {</span>
+<span class="fc" id="L120">            long total = stats.optLong(&quot;total&quot;, 0);</span>
+<span class="fc" id="L121">            chirpsTodayCount.setText(formatChirpCount(total));</span>
+<span class="pc" id="L122">        }, error -&gt; Log.e(&quot;HOME&quot;, &quot;Failed to load chat stats&quot;));</span>
+
+<span class="fc" id="L124">        menuButton = requireActivity().findViewById(R.id.menuButton);</span>
+<span class="fc" id="L125">        menuButton.setOnClickListener(v -&gt; ((HomeActivity) requireActivity()).openDrawer());</span>
+
+<span class="fc" id="L127">        return root;</span>
+    }
+
+    private String formatChirpCount(long n) {
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (n &gt;= 1_000_000) return String.format(&quot;%.1fM&quot;, n / 1_000_000.0);</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (n &gt;= 1_000)     return String.format(&quot;%.1fk&quot;, n / 1_000.0);</span>
+<span class="fc" id="L133">        return String.valueOf(n);</span>
+    }
+
+    private void rebuildDots() {
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        if (trendingDots == null) return;</span>
+<span class="fc" id="L138">        trendingDots.removeAllViews();</span>
+<span class="fc" id="L139">        int size = (int) (8 * getResources().getDisplayMetrics().density);</span>
+<span class="fc" id="L140">        int margin = (int) (3 * getResources().getDisplayMetrics().density);</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">        for (int i = 0; i &lt; trendingList.size(); i++) {</span>
+<span class="fc" id="L142">            View dot = new View(getContext());</span>
+<span class="fc" id="L143">            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);</span>
+<span class="fc" id="L144">            lp.setMargins(margin, 0, margin, 0);</span>
+<span class="fc" id="L145">            dot.setLayoutParams(lp);</span>
+<span class="fc" id="L146">            dot.setBackgroundResource(R.drawable.dot_trending_inactive);</span>
+<span class="fc" id="L147">            trendingDots.addView(dot);</span>
+        }
+<span class="fc" id="L149">    }</span>
+
+    private void updateDots(int activeIndex) {
+<span class="pc bpc" id="L152" title="1 of 2 branches missed.">        if (trendingDots == null) return;</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">        for (int i = 0; i &lt; trendingDots.getChildCount(); i++) {</span>
+<span class="fc" id="L154">            View dot = trendingDots.getChildAt(i);</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            dot.setBackgroundResource(i == activeIndex</span>
+<span class="fc" id="L156">                    ? R.drawable.dot_trending_active</span>
+<span class="fc" id="L157">                    : R.drawable.dot_trending_inactive);</span>
+        }
+<span class="fc" id="L159">    }</span>
+
+    @Override
+    public void onDestroyView() {
+<span class="fc" id="L163">        super.onDestroyView();</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        if (wsManager != null) wsManager.disconnect();</span>
+<span class="fc" id="L165">        handler.removeCallbacks(rotateRunnable);</span>
+<span class="fc" id="L166">        binding = null;</span>
+<span class="fc" id="L167">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventInvitePayload.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.chat</a> &gt; <span class="el_source">EventInvitePayload.java</span></div><h1>EventInvitePayload.java</h1><pre class="source lang-java linenums">package com.example.app.chat;
+
+import org.json.JSONObject;
+
+/**
+ * Compact wire-format for an event invite posted in chat. Encoded into the
+ * chatMessage.message field with the [event] prefix so it travels through the
+ * existing STOMP pipeline unchanged.
+ */
+public class EventInvitePayload {
+    public static final String PREFIX = &quot;[event]&quot;;
+
+    public final int id;
+    public final String title;
+    public final String description;
+    public final String date;
+    public final String time;
+    public final String location;
+    public final String category;
+
+    public EventInvitePayload(int id, String title, String description,
+<span class="fc" id="L22">                              String date, String time, String location, String category) {</span>
+<span class="fc" id="L23">        this.id = id;</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        this.title = title == null ? &quot;&quot; : title;</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        this.description = description == null ? &quot;&quot; : description;</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        this.date = date == null ? &quot;&quot; : date;</span>
+<span class="pc bpc" id="L27" title="1 of 2 branches missed.">        this.time = time == null ? &quot;&quot; : time;</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        this.location = location == null ? &quot;&quot; : location;</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        this.category = category == null ? &quot;SOCIAL&quot; : category;</span>
+<span class="fc" id="L30">    }</span>
+
+    public String encode() {
+        try {
+<span class="fc" id="L34">            JSONObject obj = new JSONObject();</span>
+<span class="fc" id="L35">            obj.put(&quot;id&quot;, id);</span>
+<span class="fc" id="L36">            obj.put(&quot;title&quot;, title);</span>
+<span class="fc" id="L37">            obj.put(&quot;description&quot;, description);</span>
+<span class="fc" id="L38">            obj.put(&quot;date&quot;, date);</span>
+<span class="fc" id="L39">            obj.put(&quot;time&quot;, time);</span>
+<span class="fc" id="L40">            obj.put(&quot;location&quot;, location);</span>
+<span class="fc" id="L41">            obj.put(&quot;category&quot;, category);</span>
+<span class="fc" id="L42">            return PREFIX + obj.toString();</span>
+<span class="nc" id="L43">        } catch (Exception e) {</span>
+<span class="nc" id="L44">            return PREFIX + &quot;{}&quot;;</span>
+        }
+    }
+
+    public static EventInvitePayload decode(String content) {
+<span class="pc bpc" id="L49" title="2 of 4 branches missed.">        if (content == null || !content.startsWith(PREFIX)) return null;</span>
+        try {
+<span class="fc" id="L51">            JSONObject obj = new JSONObject(content.substring(PREFIX.length()));</span>
+<span class="fc" id="L52">            return new EventInvitePayload(</span>
+<span class="fc" id="L53">                    obj.optInt(&quot;id&quot;, 0),</span>
+<span class="fc" id="L54">                    obj.optString(&quot;title&quot;, &quot;&quot;),</span>
+<span class="fc" id="L55">                    obj.optString(&quot;description&quot;, &quot;&quot;),</span>
+<span class="fc" id="L56">                    obj.optString(&quot;date&quot;, &quot;&quot;),</span>
+<span class="fc" id="L57">                    obj.optString(&quot;time&quot;, &quot;&quot;),</span>
+<span class="fc" id="L58">                    obj.optString(&quot;location&quot;, &quot;&quot;),</span>
+<span class="fc" id="L59">                    obj.optString(&quot;category&quot;, &quot;SOCIAL&quot;));</span>
+<span class="nc" id="L60">        } catch (Exception e) {</span>
+<span class="nc" id="L61">            return null;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

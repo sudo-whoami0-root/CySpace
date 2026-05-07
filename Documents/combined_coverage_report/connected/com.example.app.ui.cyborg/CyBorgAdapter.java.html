@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CyBorgAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.cyborg</a> &gt; <span class="el_source">CyBorgAdapter.java</span></div><h1>CyBorgAdapter.java</h1><pre class="source lang-java linenums">package com.example.app.ui.cyborg;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.app.R;
+
+import java.util.List;
+
+import io.noties.markwon.Markwon;
+
+public class CyBorgAdapter extends RecyclerView.Adapter&lt;RecyclerView.ViewHolder&gt; {
+
+    public static class Message {
+        public final String text;
+        public final boolean isUser;
+<span class="fc" id="L26">        public Message(String text, boolean isUser) {</span>
+<span class="fc" id="L27">            this.text = text;</span>
+<span class="fc" id="L28">            this.isUser = isUser;</span>
+<span class="fc" id="L29">        }</span>
+    }
+
+    private static final int VIEW_TYPE_USER = 1;
+    private static final int VIEW_TYPE_BOT  = 0;
+
+<span class="fc" id="L35">    private static final float[] BUBBLE_TILTS = { 0.6f, -0.8f, 1.2f, -0.4f, 1.0f, -1.2f, 0.4f };</span>
+<span class="fc" id="L36">    private static final float[] AVATAR_TILTS = { -4f, 3f, -2f, 5f, -3f, 2f, -1f };</span>
+
+    private final Context context;
+    private final List&lt;Message&gt; messages;
+    private final Markwon markwon;
+
+<span class="fc" id="L42">    public CyBorgAdapter(Context context, List&lt;Message&gt; messages) {</span>
+<span class="fc" id="L43">        this.context = context;</span>
+<span class="fc" id="L44">        this.messages = messages;</span>
+<span class="fc" id="L45">        this.markwon = Markwon.create(context);</span>
+<span class="fc" id="L46">    }</span>
+
+    @Override
+    public int getItemViewType(int position) {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        return messages.get(position).isUser ? VIEW_TYPE_USER : VIEW_TYPE_BOT;</span>
+    }
+
+    @NonNull
+    @Override
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+<span class="fc" id="L56">        LayoutInflater inflater = LayoutInflater.from(context);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (viewType == VIEW_TYPE_USER) {</span>
+<span class="fc" id="L58">            return new UserVH(inflater.inflate(R.layout.item_message_own, parent, false));</span>
+        } else {
+<span class="fc" id="L60">            return new BotVH(inflater.inflate(R.layout.item_message_other, parent, false));</span>
+        }
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+<span class="fc" id="L66">        Message msg = messages.get(position);</span>
+<span class="fc" id="L67">        float bubbleTilt = BUBBLE_TILTS[position % BUBBLE_TILTS.length];</span>
+<span class="fc" id="L68">        float avatarTilt = AVATAR_TILTS[position % AVATAR_TILTS.length];</span>
+
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (holder instanceof UserVH) {</span>
+<span class="fc" id="L71">            UserVH h = (UserVH) holder;</span>
+<span class="fc" id="L72">            h.content.setText(msg.text);</span>
+<span class="fc" id="L73">            h.timestamp.setText(&quot;&quot;);</span>
+<span class="fc" id="L74">            h.bubbleContainer.setRotation(bubbleTilt);</span>
+<span class="fc" id="L75">            h.avatar.setRotation(-avatarTilt);</span>
+<span class="fc" id="L76">            h.avatar.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_cy_red));</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">            if (h.reactionsRow != null) h.reactionsRow.removeAllViews();</span>
+<span class="fc" id="L78">        } else {</span>
+<span class="fc" id="L79">            BotVH h = (BotVH) holder;</span>
+<span class="fc" id="L80">            h.senderName.setText(&quot;CyBorg&quot;);</span>
+<span class="fc" id="L81">            h.timestamp.setText(&quot;&quot;);</span>
+<span class="fc" id="L82">            markwon.setMarkdown(h.content, msg.text);</span>
+<span class="fc" id="L83">            h.avatar.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_cyborg));</span>
+<span class="fc" id="L84">            h.avatar.setRotation(avatarTilt);</span>
+<span class="fc" id="L85">            h.bubbleContainer.setRotation(bubbleTilt);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">            if (h.reactionsRow != null) h.reactionsRow.removeAllViews();</span>
+        }
+<span class="fc" id="L88">    }</span>
+
+    @Override
+    public int getItemCount() {
+<span class="fc" id="L92">        return messages.size();</span>
+    }
+
+    static class BotVH extends RecyclerView.ViewHolder {
+        final ImageView avatar;
+        final TextView senderName, content, timestamp;
+        final LinearLayout bubbleContainer, reactionsRow;
+        BotVH(@NonNull View itemView) {
+<span class="fc" id="L100">            super(itemView);</span>
+<span class="fc" id="L101">            avatar          = itemView.findViewById(R.id.msgAvatar);</span>
+<span class="fc" id="L102">            senderName      = itemView.findViewById(R.id.msgSender);</span>
+<span class="fc" id="L103">            content         = itemView.findViewById(R.id.msgContent);</span>
+<span class="fc" id="L104">            timestamp       = itemView.findViewById(R.id.msgTimestamp);</span>
+<span class="fc" id="L105">            bubbleContainer = itemView.findViewById(R.id.bubbleContainer);</span>
+<span class="fc" id="L106">            reactionsRow    = itemView.findViewById(R.id.reactionsRow);</span>
+<span class="fc" id="L107">        }</span>
+    }
+
+    static class UserVH extends RecyclerView.ViewHolder {
+        final ImageView avatar;
+        final TextView content, timestamp;
+        final LinearLayout bubbleContainer, reactionsRow;
+        UserVH(@NonNull View itemView) {
+<span class="fc" id="L115">            super(itemView);</span>
+<span class="fc" id="L116">            avatar          = itemView.findViewById(R.id.msgAvatar);</span>
+<span class="fc" id="L117">            content         = itemView.findViewById(R.id.msgContent);</span>
+<span class="fc" id="L118">            timestamp       = itemView.findViewById(R.id.msgTimestamp);</span>
+<span class="fc" id="L119">            bubbleContainer = itemView.findViewById(R.id.bubbleContainer);</span>
+<span class="fc" id="L120">            reactionsRow    = itemView.findViewById(R.id.reactionsRow);</span>
+<span class="fc" id="L121">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

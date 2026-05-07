@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CyBorgActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.cyborg</a> &gt; <span class="el_source">CyBorgActivity.java</span></div><h1>CyBorgActivity.java</h1><pre class="source lang-java linenums">package com.example.app.ui.cyborg;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.app.R;
+import com.example.app.network.APIHandler;
+
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="fc" id="L22">public class CyBorgActivity extends AppCompatActivity {</span>
+
+    private CyBorgAdapter adapter;
+<span class="fc" id="L25">    private final List&lt;CyBorgAdapter.Message&gt; messages = new ArrayList&lt;&gt;();</span>
+    private RecyclerView recyclerView;
+    private EditText input;
+    private ImageButton sendBtn;
+    private TextView emptyText;
+    private TextView thinkingIndicator;
+    private APIHandler api;
+    private int studentId;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L36">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L37">        setContentView(R.layout.activity_cyborg);</span>
+
+<span class="fc" id="L39">        SharedPreferences prefs = getSharedPreferences(&quot;auth&quot;, Context.MODE_PRIVATE);</span>
+<span class="fc" id="L40">        studentId = prefs.getInt(&quot;userId&quot;, 0);</span>
+
+<span class="fc" id="L42">        api = new APIHandler(this);</span>
+
+<span class="fc" id="L44">        recyclerView = findViewById(R.id.cyborgRecyclerView);</span>
+<span class="fc" id="L45">        input = findViewById(R.id.cyborgInput);</span>
+<span class="fc" id="L46">        sendBtn = findViewById(R.id.cyborgSendButton);</span>
+<span class="fc" id="L47">        emptyText = findViewById(R.id.cyborgEmpty);</span>
+<span class="fc" id="L48">        thinkingIndicator = findViewById(R.id.cyborgThinking);</span>
+<span class="fc" id="L49">        ImageButton backBtn = findViewById(R.id.cyborgBackButton);</span>
+
+<span class="fc" id="L51">        recyclerView.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="fc" id="L52">        adapter = new CyBorgAdapter(this, messages);</span>
+<span class="fc" id="L53">        recyclerView.setAdapter(adapter);</span>
+
+<span class="fc" id="L55">        sendBtn.setOnClickListener(v -&gt; sendMessage());</span>
+<span class="fc" id="L56">        backBtn.setOnClickListener(v -&gt; finish());</span>
+
+<span class="fc" id="L58">        updateEmptyState();</span>
+<span class="fc" id="L59">    }</span>
+
+    private void sendMessage() {
+<span class="fc" id="L62">        String text = input.getText().toString().trim();</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (text.isEmpty()) return;</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (studentId == 0) {</span>
+<span class="nc" id="L65">            Toast.makeText(this, &quot;Not logged in&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L66">            return;</span>
+        }
+
+<span class="fc" id="L69">        messages.add(new CyBorgAdapter.Message(text, true));</span>
+<span class="fc" id="L70">        adapter.notifyItemInserted(messages.size() - 1);</span>
+<span class="fc" id="L71">        input.setText(&quot;&quot;);</span>
+<span class="fc" id="L72">        scrollToBottom();</span>
+<span class="fc" id="L73">        updateEmptyState();</span>
+<span class="fc" id="L74">        showThinking(true);</span>
+
+<span class="fc" id="L76">        api.cyborgChat(text, studentId,</span>
+                response -&gt; {
+<span class="fc" id="L78">                    showThinking(false);</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                    String reply = response != null ? response.trim() : &quot;&quot;;</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                    if (reply.isEmpty()) reply = &quot;(no response)&quot;;</span>
+<span class="fc" id="L81">                    messages.add(new CyBorgAdapter.Message(reply, false));</span>
+<span class="fc" id="L82">                    adapter.notifyItemInserted(messages.size() - 1);</span>
+<span class="fc" id="L83">                    scrollToBottom();</span>
+<span class="fc" id="L84">                },</span>
+                error -&gt; {
+<span class="fc" id="L86">                    showThinking(false);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">                    String msg = status == -1 ? &quot;Network error&quot; : &quot;CyBorg error (&quot; + status + &quot;)&quot;;</span>
+<span class="fc" id="L89">                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L90">                });</span>
+<span class="fc" id="L91">    }</span>
+
+    private void scrollToBottom() {
+<span class="pc bpc" id="L94" title="1 of 2 branches missed.">        if (!messages.isEmpty()) {</span>
+<span class="fc" id="L95">            recyclerView.scrollToPosition(messages.size() - 1);</span>
+        }
+<span class="fc" id="L97">    }</span>
+
+    private void updateEmptyState() {
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        emptyText.setVisibility(messages.isEmpty() ? View.VISIBLE : View.GONE);</span>
+<span class="fc" id="L101">    }</span>
+
+    private void showThinking(boolean show) {
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        thinkingIndicator.setVisibility(show ? View.VISIBLE : View.GONE);</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        sendBtn.setEnabled(!show);</span>
+<span class="fc" id="L106">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

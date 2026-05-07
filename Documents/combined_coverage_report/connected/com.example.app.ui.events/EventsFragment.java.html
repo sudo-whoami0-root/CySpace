@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventsFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.events</a> &gt; <span class="el_source">EventsFragment.java</span></div><h1>EventsFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.events;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.fragment.app.Fragment;
+
+import android.content.Intent;
+import android.provider.CalendarContract;
+
+import java.util.Calendar;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import com.example.app.R;
+import com.example.app.databinding.FragmentEventsBinding;
+import com.example.app.model.Event;
+import com.example.app.model.EventData;
+import com.example.app.network.APIHandler;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+<span class="fc" id="L37">    public class EventsFragment extends Fragment {</span>
+
+        private FragmentEventsBinding binding;
+        private APIHandler api;
+<span class="fc" id="L41">        private String selectedTab = &quot;academic&quot;;</span>
+<span class="fc" id="L42">        private String searchQuery = &quot;&quot;;</span>
+<span class="fc" id="L43">        private final List&lt;Event&gt; backendEvents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L44">        private final List&lt;Event&gt; attendingEvents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L45">        private final List&lt;JSONObject&gt; isuEvents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L46">        private final java.util.Map&lt;Long, String&gt; orgIdToName = new java.util.HashMap&lt;&gt;();</span>
+
+        @Override
+        public View onCreateView(@NonNull LayoutInflater inflater,
+                                 ViewGroup container, Bundle savedInstanceState) {
+<span class="fc" id="L51">            binding = FragmentEventsBinding.inflate(inflater, container, false);</span>
+<span class="fc" id="L52">            return binding.getRoot();</span>
+        }
+
+        @Override
+        public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L57">            super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L59">            api = new APIHandler(requireContext());</span>
+
+<span class="fc" id="L61">            binding.tabAcademic.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L62">                selectedTab = &quot;academic&quot;;</span>
+<span class="fc" id="L63">                updateTabs();</span>
+<span class="fc" id="L64">                refreshEvents();</span>
+<span class="fc" id="L65">            });</span>
+
+<span class="fc" id="L67">            binding.tabSocial.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L68">                selectedTab = &quot;social&quot;;</span>
+<span class="fc" id="L69">                updateTabs();</span>
+<span class="fc" id="L70">                refreshEvents();</span>
+<span class="fc" id="L71">            });</span>
+
+<span class="fc" id="L73">            binding.tabIsu.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L74">                selectedTab = &quot;isu&quot;;</span>
+<span class="fc" id="L75">                updateTabs();</span>
+<span class="fc" id="L76">                refreshEvents();</span>
+<span class="fc" id="L77">            });</span>
+
+<span class="fc" id="L79">            binding.searchInput.addTextChangedListener(new TextWatcher() {</span>
+<span class="fc" id="L80">                @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}</span>
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
+<span class="fc" id="L82">                    searchQuery = s.toString();</span>
+<span class="fc" id="L83">                    refreshEvents();</span>
+<span class="fc" id="L84">                }</span>
+<span class="fc" id="L85">                @Override public void afterTextChanged(Editable s) {}</span>
+            });
+
+<span class="fc" id="L88">            binding.btnCreateEvent.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L89">                EventsCreateDialogFragment dialog = new EventsCreateDialogFragment();</span>
+<span class="fc" id="L90">                dialog.setOnEventCreatedListener(event -&gt; {</span>
+                    // Send to backend
+                    try {
+
+<span class="fc" id="L94">                        int userId = requireContext()</span>
+<span class="fc" id="L95">                                .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L96">                                .getInt(&quot;userId&quot;, -1);</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">                        if (userId == -1) return;</span>
+
+<span class="fc" id="L99">                        JSONObject body = new JSONObject();</span>
+<span class="fc" id="L100">                        body.put(&quot;title&quot;, event.getTitle());</span>
+<span class="fc" id="L101">                        body.put(&quot;description&quot;, event.getDescription());</span>
+<span class="fc" id="L102">                        body.put(&quot;date&quot;, event.getDate());</span>
+<span class="fc" id="L103">                        body.put(&quot;time&quot;, event.getTime());</span>
+<span class="fc" id="L104">                        body.put(&quot;location&quot;, event.getLocation());</span>
+<span class="fc" id="L105">                        body.put(&quot;category&quot;, event.getCategory().name());</span>
+<span class="fc" id="L106">                        body.put(&quot;visibility&quot;, &quot;PUBLIC&quot;);</span>
+<span class="fc" id="L107">                        body.put(&quot;attending&quot;, 0);</span>
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">                        if (event.getOrganizationId() != null) {</span>
+<span class="nc" id="L109">                            body.put(&quot;organizationId&quot;, event.getOrganizationId());</span>
+                        }
+
+<span class="fc" id="L112">                        api.createEvent(userId, body,</span>
+                                response -&gt; {
+<span class="fc" id="L114">                                    loadEventsFromBackend();</span>
+<span class="fc" id="L115">                                    promptAddToCalendar(event);</span>
+<span class="fc" id="L116">                                },</span>
+                                error -&gt; {
+<span class="nc" id="L118">                                    backendEvents.add(event);</span>
+<span class="nc" id="L119">                                    refreshEvents();</span>
+<span class="nc" id="L120">                                    promptAddToCalendar(event);</span>
+<span class="nc" id="L121">                                }</span>
+                        );
+<span class="nc" id="L123">                    } catch (Exception e) {</span>
+<span class="nc" id="L124">                        e.printStackTrace();</span>
+<span class="fc" id="L125">                    }</span>
+<span class="fc" id="L126">                });</span>
+<span class="fc" id="L127">                dialog.show(getParentFragmentManager(), &quot;create&quot;);</span>
+<span class="fc" id="L128">            });</span>
+
+<span class="fc" id="L130">            binding.btnViewAttending.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L131">                EventsAttendingDialogFragment dialog = new EventsAttendingDialogFragment();</span>
+<span class="fc" id="L132">                dialog.setAttendingEvents(attendingEvents);</span>
+<span class="fc" id="L133">                dialog.setOnRsvpRemovedListener(eventId -&gt; {</span>
+<span class="fc" id="L134">                    int userId = requireContext()</span>
+<span class="fc" id="L135">                            .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L136">                            .getInt(&quot;userId&quot;, -1);</span>
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">                    if (userId == -1) return;</span>
+<span class="fc" id="L138">                    api.removeRsvp(userId, eventId,</span>
+<span class="nc bnc" id="L139" title="All 2 branches missed.">                            response -&gt; attendingEvents.removeIf(e -&gt; e.getEventId() == eventId),</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">                            error -&gt; attendingEvents.removeIf(e -&gt; e.getEventId() == eventId)</span>
+                    );
+<span class="fc" id="L142">                });</span>
+<span class="fc" id="L143">                dialog.show(getParentFragmentManager(), &quot;attending&quot;);</span>
+<span class="fc" id="L144">            });</span>
+
+<span class="fc" id="L146">            updateTabs();</span>
+<span class="fc" id="L147">            loadOrgNames();</span>
+<span class="fc" id="L148">            loadEventsFromBackend();</span>
+<span class="fc" id="L149">            loadAttendingFromBackend();</span>
+<span class="fc" id="L150">            loadIsuEvents();</span>
+<span class="fc" id="L151">        }</span>
+
+        private void loadOrgNames() {
+<span class="fc" id="L154">            api.getOrganizations(orgs -&gt; {</span>
+<span class="fc" id="L155">                orgIdToName.clear();</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                for (int i = 0; i &lt; orgs.length(); i++) {</span>
+<span class="fc" id="L157">                    JSONObject org = orgs.optJSONObject(i);</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">                    if (org == null) continue;</span>
+<span class="fc" id="L159">                    long id = org.optLong(&quot;id&quot;, -1);</span>
+<span class="fc" id="L160">                    String name = org.optString(&quot;name&quot;, &quot;&quot;);</span>
+<span class="pc bpc" id="L161" title="2 of 4 branches missed.">                    if (id != -1 &amp;&amp; !name.isEmpty()) orgIdToName.put(id, name);</span>
+                }
+<span class="fc" id="L163">                refreshEvents();</span>
+<span class="pc" id="L164">            }, err -&gt; {});</span>
+<span class="fc" id="L165">        }</span>
+
+        private void loadAttendingFromBackend() {
+<span class="fc" id="L168">            int userId = requireContext()</span>
+<span class="fc" id="L169">                    .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L170">                    .getInt(&quot;userId&quot;, -1);</span>
+
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">            if (userId == -1) return;</span>
+
+<span class="fc" id="L174">            api.getUserRsvps(userId,</span>
+                    response -&gt; {
+<span class="fc" id="L176">                        attendingEvents.clear();</span>
+
+<span class="fc" id="L178">                        int total = response.length();</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">                        if (total == 0) return;</span>
+
+<span class="fc" id="L181">                        final int[] completed = {0}; // track async calls</span>
+
+<span class="fc bfc" id="L183" title="All 2 branches covered.">                        for (int i = 0; i &lt; total; i++) {</span>
+                            try {
+<span class="fc" id="L185">                                JSONObject obj = response.getJSONObject(i);</span>
+                                int eventId;
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">                                if (obj.has(&quot;event&quot;)) {</span>
+<span class="nc" id="L188">                                    JSONObject eventObj = obj.getJSONObject(&quot;event&quot;);</span>
+<span class="nc" id="L189">                                    eventId = eventObj.optInt(&quot;eventId&quot;, 0);</span>
+<span class="nc" id="L190">                                } else {</span>
+<span class="fc" id="L191">                                    eventId = obj.optInt(&quot;eventId&quot;, 0);</span>
+                                }
+<span class="fc" id="L193">                                api.getEvent(eventId,</span>
+                                        eventResponse -&gt; {
+<span class="fc" id="L195">                                            Event event = Event.fromJson(eventResponse);</span>
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">                                            if (event != null) {</span>
+<span class="fc" id="L197">                                                attendingEvents.add(event);</span>
+                                            }
+<span class="fc" id="L199">                                            completed[0]++;</span>
+<span class="fc bfc" id="L200" title="All 2 branches covered.">                                            if (completed[0] == total) {</span>
+<span class="fc" id="L201">                                                requireActivity().runOnUiThread(() -&gt; {</span>
+<span class="fc" id="L202">                                                });</span>
+                                            }
+<span class="fc" id="L204">                                        },</span>
+                                        error -&gt; {
+<span class="nc" id="L206">                                            completed[0]++;</span>
+<span class="nc" id="L207">                                        }</span>
+                                );
+
+<span class="nc" id="L210">                            } catch (Exception e) {</span>
+<span class="nc" id="L211">                                e.printStackTrace();</span>
+<span class="fc" id="L212">                            }</span>
+                        }
+<span class="fc" id="L214">                    },</span>
+<span class="nc" id="L215">                    error -&gt; {}</span>
+            );
+<span class="fc" id="L217">        }</span>
+
+        private void loadEventsFromBackend() {
+<span class="fc" id="L220">            api.getEvents(</span>
+                    response -&gt; {
+                        try {
+<span class="fc" id="L223">                            backendEvents.clear();</span>
+<span class="fc bfc" id="L224" title="All 2 branches covered.">                            for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc" id="L225">                                JSONObject raw = response.getJSONObject(i);</span>
+<span class="fc" id="L226">                                Event event = Event.fromJson(raw);</span>
+<span class="pc bpc" id="L227" title="1 of 2 branches missed.">                                if (event != null) {</span>
+<span class="fc" id="L228">                                    backendEvents.add(event);</span>
+                                } else {
+<span class="nc" id="L230">                                    Log.e(&quot;EVENT_PARSE&quot;, &quot;Failed to parse: &quot; + raw.toString());</span>
+                                }
+                            }
+<span class="fc" id="L233">                            refreshEvents();</span>
+<span class="nc" id="L234">                        } catch (Exception e) {</span>
+<span class="nc" id="L235">                            e.printStackTrace();</span>
+<span class="nc" id="L236">                            fallbackToMock();</span>
+<span class="fc" id="L237">                        }</span>
+<span class="fc" id="L238">                    },</span>
+<span class="nc" id="L239">                    error -&gt; fallbackToMock()</span>
+            );
+<span class="fc" id="L241">        }</span>
+
+        private void fallbackToMock() {
+<span class="nc" id="L244">            backendEvents.clear();</span>
+<span class="nc" id="L245">            backendEvents.addAll(EventData.getMockEvents());</span>
+<span class="nc" id="L246">            refreshEvents();</span>
+<span class="nc" id="L247">        }</span>
+
+        private void updateTabs() {
+<span class="fc" id="L250">            binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="fc" id="L251">            binding.tabAcademic.setTextColor(Color.BLACK);</span>
+<span class="fc" id="L252">            binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="fc" id="L253">            binding.tabSocial.setTextColor(Color.BLACK);</span>
+<span class="fc" id="L254">            binding.tabIsu.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="fc" id="L255">            binding.tabIsu.setTextColor(Color.BLACK);</span>
+
+<span class="pc bpc" id="L257" title="1 of 4 branches missed.">            switch (selectedTab) {</span>
+                case &quot;academic&quot;:
+<span class="fc" id="L259">                    binding.tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);</span>
+<span class="fc" id="L260">                    binding.tabAcademic.setTextColor(Color.WHITE);</span>
+<span class="fc" id="L261">                    break;</span>
+                case &quot;social&quot;:
+<span class="fc" id="L263">                    binding.tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);</span>
+<span class="fc" id="L264">                    binding.tabSocial.setTextColor(Color.BLACK);</span>
+<span class="fc" id="L265">                    break;</span>
+                case &quot;isu&quot;:
+<span class="fc" id="L267">                    binding.tabIsu.setBackgroundResource(R.drawable.bg_tab_academic_active);</span>
+<span class="fc" id="L268">                    binding.tabIsu.setTextColor(Color.WHITE);</span>
+                    break;
+            }
+<span class="fc" id="L271">        }</span>
+
+        private void refreshEvents() {
+<span class="fc" id="L274">            binding.eventsContainer.removeAllViews();</span>
+
+<span class="fc bfc" id="L276" title="All 2 branches covered.">            if (selectedTab.equals(&quot;isu&quot;)) {</span>
+<span class="fc" id="L277">                String today = new SimpleDateFormat(&quot;yyyy-MM-dd&quot;, Locale.US).format(new Date());</span>
+<span class="fc bfc" id="L278" title="All 2 branches covered.">                for (JSONObject obj : isuEvents) {</span>
+<span class="fc" id="L279">                    String title = obj.optString(&quot;title&quot;, &quot;&quot;);</span>
+<span class="fc bfc" id="L280" title="All 2 branches covered.">                    if (title.equalsIgnoreCase(&quot;University Holiday&quot;)) continue;</span>
+
+<span class="fc" id="L282">                    String start = obj.optString(&quot;start&quot;, &quot;&quot;);</span>
+<span class="pc bpc" id="L283" title="1 of 2 branches missed.">                    String date = start.contains(&quot;T&quot;) ? start.split(&quot;T&quot;)[0] : start;</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">                    if (date.compareTo(today) &lt; 0) continue;</span>
+
+<span class="fc" id="L286">                    addIsuEventCard(obj);</span>
+<span class="fc" id="L287">                }</span>
+<span class="fc" id="L288">                return;</span>
+            }
+
+<span class="fc" id="L291">            String query = searchQuery.toLowerCase().trim();</span>
+
+<span class="fc bfc" id="L293" title="All 2 branches covered.">            for (Event event : backendEvents) {</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">                if (!event.getCategory().name().equalsIgnoreCase(selectedTab)) continue;</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">                if (!query.isEmpty()) {</span>
+<span class="fc" id="L296">                    boolean matchesTitle = event.getTitle().toLowerCase().contains(query);</span>
+<span class="fc" id="L297">                    boolean matchesDesc = event.getDescription().toLowerCase().contains(query);</span>
+<span class="fc bfc" id="L298" title="All 4 branches covered.">                    if (!matchesTitle &amp;&amp; !matchesDesc) continue;</span>
+                }
+<span class="fc" id="L300">                addEventCard(event);</span>
+<span class="fc" id="L301">            }</span>
+<span class="fc" id="L302">        }</span>
+
+        private void loadIsuEvents() {
+<span class="fc" id="L305">            api.getIsuEvents(</span>
+                response -&gt; {
+<span class="fc" id="L307">                    isuEvents.clear();</span>
+<span class="fc" id="L308">                    JSONArray events = response.optJSONArray(&quot;events&quot;);</span>
+<span class="pc bpc" id="L309" title="1 of 2 branches missed.">                    if (events != null) {</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">                        for (int i = 0; i &lt; events.length(); i++) {</span>
+<span class="fc" id="L311">                            JSONObject obj = events.optJSONObject(i);</span>
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                            if (obj != null) isuEvents.add(obj);</span>
+                        }
+                    }
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">                    if (selectedTab.equals(&quot;isu&quot;)) refreshEvents();</span>
+<span class="fc" id="L316">                },</span>
+<span class="nc" id="L317">                error -&gt; { /* silently fail — ISU API unavailable */ }</span>
+            );
+<span class="fc" id="L319">        }</span>
+
+        private void addIsuEventCard(JSONObject obj) {
+<span class="fc" id="L322">            View card = LayoutInflater.from(requireContext())</span>
+<span class="fc" id="L323">                    .inflate(R.layout.events_item_card, binding.eventsContainer, false);</span>
+
+<span class="fc" id="L325">            String start = obj.optString(&quot;start&quot;, &quot;&quot;);</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">            String date = start.contains(&quot;T&quot;) ? start.split(&quot;T&quot;)[0] : start;</span>
+<span class="pc bpc" id="L327" title="1 of 2 branches missed.">            String timeFull = start.contains(&quot;T&quot;) ? start.split(&quot;T&quot;)[1] : &quot;&quot;;</span>
+<span class="pc bpc" id="L328" title="1 of 2 branches missed.">            String time = timeFull.length() &gt;= 5 ? timeFull.substring(0, 5) : timeFull;</span>
+
+<span class="fc" id="L330">            String title    = obj.optString(&quot;title&quot;, &quot;&quot;);</span>
+<span class="fc" id="L331">            String desc     = obj.optString(&quot;description&quot;, &quot;&quot;);</span>
+<span class="fc" id="L332">            String location = obj.optString(&quot;location&quot;, &quot;&quot;);</span>
+<span class="fc" id="L333">            String url      = obj.optString(&quot;url&quot;, &quot;&quot;);</span>
+
+            int eventId;
+<span class="fc" id="L336">            try { eventId = Integer.parseInt(obj.optString(&quot;groupId&quot;, &quot;0&quot;)); }</span>
+<span class="pc" id="L337">            catch (Exception e) { eventId = 0; }</span>
+
+<span class="fc" id="L339">            ((TextView) card.findViewById(R.id.eventTitle)).setText(title);</span>
+<span class="fc" id="L340">            ((TextView) card.findViewById(R.id.eventDescription)).setText(desc);</span>
+<span class="fc" id="L341">            ((TextView) card.findViewById(R.id.eventDate)).setText(date);</span>
+<span class="fc" id="L342">            ((TextView) card.findViewById(R.id.eventTime)).setText(time);</span>
+<span class="fc" id="L343">            card.findViewById(R.id.eventCreatorRow).setVisibility(View.GONE);</span>
+
+<span class="fc" id="L345">            final int finalEventId = eventId;</span>
+<span class="fc" id="L346">            card.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L347">                IsuEventDialogFragment dialog = IsuEventDialogFragment.newInstance(</span>
+                        finalEventId, title, desc, date, time, location, url);
+<span class="fc" id="L349">                dialog.setOnRsvpConfirmedListener(confirmedEvent -&gt; {</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">                    if (!isAlreadyAttending(confirmedEvent.getEventId())) {</span>
+<span class="fc" id="L351">                        int userId = requireContext()</span>
+<span class="fc" id="L352">                                .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L353">                                .getInt(&quot;userId&quot;, -1);</span>
+<span class="pc bpc" id="L354" title="1 of 2 branches missed.">                        if (userId == -1) return;</span>
+                        try {
+<span class="fc" id="L356">                            JSONObject body = new JSONObject();</span>
+<span class="fc" id="L357">                            body.put(&quot;title&quot;, title);</span>
+<span class="fc" id="L358">                            body.put(&quot;description&quot;, desc);</span>
+<span class="fc" id="L359">                            body.put(&quot;date&quot;, date);</span>
+<span class="fc" id="L360">                            body.put(&quot;time&quot;, time);</span>
+<span class="fc" id="L361">                            body.put(&quot;location&quot;, location);</span>
+<span class="fc" id="L362">                            api.rsvpToIsuEvent(userId, body,</span>
+<span class="nc" id="L363">                                    response -&gt; attendingEvents.add(confirmedEvent),</span>
+<span class="fc" id="L364">                                    error -&gt; {}</span>
+                            );
+<span class="nc" id="L366">                        } catch (Exception e) {</span>
+<span class="nc" id="L367">                            e.printStackTrace();</span>
+<span class="fc" id="L368">                        }</span>
+                    }
+<span class="fc" id="L370">                });</span>
+<span class="fc" id="L371">                dialog.show(getParentFragmentManager(), &quot;isu_event&quot;);</span>
+<span class="fc" id="L372">            });</span>
+
+<span class="fc" id="L374">            binding.eventsContainer.addView(card);</span>
+<span class="fc" id="L375">        }</span>
+
+        private void addEventCard(Event event) {
+<span class="fc" id="L378">            View card = LayoutInflater.from(requireContext())</span>
+<span class="fc" id="L379">                    .inflate(R.layout.events_item_card, binding.eventsContainer, false);</span>
+
+<span class="fc" id="L381">            TextView title = card.findViewById(R.id.eventTitle);</span>
+<span class="fc" id="L382">            TextView desc = card.findViewById(R.id.eventDescription);</span>
+<span class="fc" id="L383">            TextView date = card.findViewById(R.id.eventDate);</span>
+<span class="fc" id="L384">            TextView time = card.findViewById(R.id.eventTime);</span>
+<span class="fc" id="L385">            TextView creatorName = card.findViewById(R.id.eventCreatorName);</span>
+<span class="fc" id="L386">            View creatorRow = card.findViewById(R.id.eventCreatorRow);</span>
+
+<span class="fc" id="L388">            title.setText(event.getTitle());</span>
+<span class="fc" id="L389">            desc.setText(event.getDescription());</span>
+<span class="fc" id="L390">            date.setText(event.getDate());</span>
+<span class="fc" id="L391">            time.setText(event.getTime());</span>
+
+<span class="fc" id="L393">            String creator = event.getCreator();</span>
+<span class="pc bpc" id="L394" title="2 of 4 branches missed.">            if (creator != null &amp;&amp; !creator.trim().isEmpty()) {</span>
+<span class="fc" id="L395">                creatorName.setText(creator);</span>
+<span class="fc" id="L396">                creatorRow.setVisibility(View.VISIBLE);</span>
+            } else {
+<span class="nc" id="L398">                creatorRow.setVisibility(View.GONE);</span>
+            }
+
+<span class="fc" id="L401">            TextView orgBadge = card.findViewById(R.id.eventOrgBadge);</span>
+<span class="fc" id="L402">            Long orgId = event.getOrganizationId();</span>
+<span class="pc bpc" id="L403" title="1 of 2 branches missed.">            String orgName = orgId != null ? orgIdToName.get(orgId) : null;</span>
+<span class="pc bpc" id="L404" title="3 of 4 branches missed.">            if (orgName != null &amp;&amp; !orgName.isEmpty()) {</span>
+<span class="nc" id="L405">                orgBadge.setText(&quot;REPPING: &quot; + orgName.toUpperCase());</span>
+<span class="nc" id="L406">                orgBadge.setVisibility(View.VISIBLE);</span>
+            } else {
+<span class="fc" id="L408">                orgBadge.setVisibility(View.GONE);</span>
+            }
+
+<span class="fc" id="L411">            card.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L412">                EventsRsvpDialogFragment dialog =</span>
+<span class="fc" id="L413">                        EventsRsvpDialogFragment.newInstance(event);</span>
+
+<span class="fc" id="L415">                dialog.setOnRsvpConfirmedListener(confirmedEvent -&gt; {</span>
+<span class="pc bpc" id="L416" title="1 of 2 branches missed.">                    if (!isAlreadyAttending(confirmedEvent.getEventId())) {</span>
+<span class="fc" id="L417">                        int userId = requireContext()</span>
+<span class="fc" id="L418">                                .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L419">                                .getInt(&quot;userId&quot;, -1);</span>
+<span class="pc bpc" id="L420" title="1 of 2 branches missed.">                        if (userId == -1) return;</span>
+<span class="fc" id="L421">                        api.rsvpToEvent(userId, confirmedEvent.getEventId(),</span>
+                                response -&gt; {
+<span class="fc" id="L423">                                    attendingEvents.add(confirmedEvent);</span>
+<span class="fc" id="L424">                                    promptAddToCalendar(confirmedEvent);</span>
+<span class="fc" id="L425">                                },</span>
+<span class="nc" id="L426">                                error -&gt; {}</span>
+                        );
+                    }
+<span class="fc" id="L429">                });</span>
+
+<span class="fc" id="L431">                dialog.setOnEventDeletedListener(eventId -&gt; {</span>
+                    // The dialog's id was captured when the card was clicked. If the
+                    // backend reassigned the id during a prior PUT, that captured id
+                    // can be stale. Re-resolve by title+date against the freshest
+                    // backendEvents before issuing the DELETE.
+<span class="fc" id="L436">                    int idToDelete = eventId;</span>
+<span class="pc bpc" id="L437" title="1 of 2 branches missed.">                    for (Event e : backendEvents) {</span>
+<span class="fc bfc" id="L438" title="All 2 branches covered.">                        if (e.getTitle().equals(event.getTitle())</span>
+<span class="pc bpc" id="L439" title="1 of 2 branches missed.">                                &amp;&amp; e.getDate().equals(event.getDate())) {</span>
+<span class="fc" id="L440">                            idToDelete = e.getEventId();</span>
+<span class="fc" id="L441">                            break;</span>
+                        }
+<span class="fc" id="L443">                    }</span>
+<span class="fc" id="L444">                    int delRequesterId = requireContext()</span>
+<span class="fc" id="L445">                            .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L446">                            .getInt(&quot;userId&quot;, -1);</span>
+<span class="fc" id="L447">                    android.util.Log.d(&quot;DELETE&quot;, &quot;Deleting event: &quot; + idToDelete</span>
+                            + &quot; (dialog id was &quot; + eventId + &quot;)&quot;);
+<span class="fc" id="L449">                    api.deleteEvent(idToDelete, delRequesterId,</span>
+<span class="nc" id="L450">                            response -&gt; loadEventsFromBackend(),</span>
+<span class="fc" id="L451">                            error -&gt; loadEventsFromBackend()</span>
+                    );
+<span class="fc" id="L453">                });</span>
+
+<span class="fc" id="L455">                dialog.setOnEventEditedListener((eventId, currentEvent) -&gt; {</span>
+<span class="pc bpc" id="L456" title="1 of 2 branches missed.">                    String existingOrgName = currentEvent.getOrganizationId() != null</span>
+<span class="nc" id="L457">                            ? orgIdToName.get(currentEvent.getOrganizationId())</span>
+<span class="fc" id="L458">                            : null;</span>
+<span class="fc" id="L459">                    EventsCreateDialogFragment editDialog =</span>
+<span class="fc" id="L460">                            EventsCreateDialogFragment.newInstanceForEdit(currentEvent, existingOrgName);</span>
+<span class="fc" id="L461">                    editDialog.setOnEventCreatedListener(updatedEvent -&gt; {</span>
+                        try {
+                            // Backend Events entity has creator as User and attendees
+                            // as List&lt;User&gt;; sending creator as a String or attendees
+                            // as an empty array makes Jackson reject the body with 400
+                            // and the update silently fails. Match the CREATE shape
+                            // (which only sends primitives) so the partial-update path
+                            // in EventService.updateEvent runs cleanly.
+<span class="fc" id="L469">                            JSONObject body = new JSONObject();</span>
+<span class="fc" id="L470">                            body.put(&quot;title&quot;, updatedEvent.getTitle());</span>
+<span class="fc" id="L471">                            body.put(&quot;description&quot;, updatedEvent.getDescription());</span>
+<span class="fc" id="L472">                            body.put(&quot;date&quot;, updatedEvent.getDate());</span>
+<span class="fc" id="L473">                            body.put(&quot;time&quot;, updatedEvent.getTime());</span>
+<span class="fc" id="L474">                            body.put(&quot;location&quot;, updatedEvent.getLocation());</span>
+<span class="fc" id="L475">                            body.put(&quot;category&quot;, updatedEvent.getCategory().name());</span>
+<span class="fc" id="L476">                            body.put(&quot;visibility&quot;, &quot;PUBLIC&quot;);</span>
+<span class="fc" id="L477">                            body.put(&quot;attending&quot;, 0);</span>
+<span class="pc bpc" id="L478" title="1 of 2 branches missed.">                            if (updatedEvent.getOrganizationId() != null) {</span>
+<span class="nc" id="L479">                                body.put(&quot;organizationId&quot;, updatedEvent.getOrganizationId());</span>
+                            }
+<span class="fc" id="L481">                            int updRequesterId = requireContext()</span>
+<span class="fc" id="L482">                                    .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE)</span>
+<span class="fc" id="L483">                                    .getInt(&quot;userId&quot;, -1);</span>
+<span class="fc" id="L484">                            api.updateEvent(eventId, updRequesterId, body,</span>
+<span class="fc" id="L485">                                    response -&gt; loadEventsFromBackend(),</span>
+<span class="nc" id="L486">                                    error -&gt; loadEventsFromBackend()</span>
+                            );
+<span class="nc" id="L488">                        } catch (Exception e) {</span>
+<span class="nc" id="L489">                            e.printStackTrace();</span>
+<span class="fc" id="L490">                        }</span>
+<span class="fc" id="L491">                    });</span>
+<span class="fc" id="L492">                    editDialog.show(getParentFragmentManager(), &quot;edit&quot;);</span>
+<span class="fc" id="L493">                });</span>
+
+<span class="fc" id="L495">                dialog.show(getParentFragmentManager(), &quot;rsvp&quot;);</span>
+<span class="fc" id="L496">            });</span>
+
+<span class="fc" id="L498">            binding.eventsContainer.addView(card);</span>
+<span class="fc" id="L499">        }</span>
+
+        private void promptAddToCalendar(Event event) {
+<span class="pc bpc" id="L502" title="1 of 2 branches missed.">            if (getContext() == null) return;</span>
+<span class="fc" id="L503">            new AlertDialog.Builder(requireContext())</span>
+<span class="fc" id="L504">                    .setTitle(&quot;Add to Google Calendar?&quot;)</span>
+<span class="fc" id="L505">                    .setMessage(event.getTitle())</span>
+<span class="fc" id="L506">                    .setPositiveButton(&quot;ADD&quot;, (d, w) -&gt; {</span>
+                        try {
+<span class="nc" id="L508">                            String[] dateParts = event.getDate().split(&quot;-&quot;);</span>
+<span class="nc" id="L509">                            String[] timeParts = event.getTime().split(&quot;:&quot;);</span>
+<span class="nc" id="L510">                            Calendar start = Calendar.getInstance();</span>
+<span class="nc" id="L511">                            start.set(</span>
+<span class="nc" id="L512">                                    Integer.parseInt(dateParts[0]),</span>
+<span class="nc" id="L513">                                    Integer.parseInt(dateParts[1]) - 1,</span>
+<span class="nc" id="L514">                                    Integer.parseInt(dateParts[2]),</span>
+<span class="nc" id="L515">                                    Integer.parseInt(timeParts[0]),</span>
+<span class="nc" id="L516">                                    Integer.parseInt(timeParts[1]),</span>
+                                    0
+                            );
+<span class="nc" id="L519">                            long startMs = start.getTimeInMillis();</span>
+<span class="nc" id="L520">                            long endMs   = startMs + 60 * 60 * 1000; // +1 hour</span>
+
+<span class="nc" id="L522">                            Intent intent = new Intent(Intent.ACTION_INSERT)</span>
+<span class="nc" id="L523">                                    .setData(CalendarContract.Events.CONTENT_URI)</span>
+<span class="nc" id="L524">                                    .putExtra(CalendarContract.Events.TITLE, event.getTitle())</span>
+<span class="nc" id="L525">                                    .putExtra(CalendarContract.Events.DESCRIPTION, event.getDescription())</span>
+<span class="nc" id="L526">                                    .putExtra(CalendarContract.Events.EVENT_LOCATION, event.getLocation())</span>
+<span class="nc" id="L527">                                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMs)</span>
+<span class="nc" id="L528">                                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMs);</span>
+<span class="nc" id="L529">                            startActivity(intent);</span>
+<span class="nc" id="L530">                        } catch (Exception e) {</span>
+<span class="nc" id="L531">                            e.printStackTrace();</span>
+<span class="nc" id="L532">                        }</span>
+<span class="nc" id="L533">                    })</span>
+<span class="fc" id="L534">                    .setNegativeButton(&quot;SKIP&quot;, null)</span>
+<span class="fc" id="L535">                    .show();</span>
+<span class="fc" id="L536">        }</span>
+
+        private boolean isAlreadyAttending(int eventId) {
+<span class="fc bfc" id="L539" title="All 2 branches covered.">            for (Event e : attendingEvents) {</span>
+<span class="pc bpc" id="L540" title="1 of 2 branches missed.">                if (e.getEventId() == eventId) return true;</span>
+<span class="fc" id="L541">            }</span>
+<span class="fc" id="L542">            return false;</span>
+        }
+
+        @Override
+        public void onDestroyView() {
+<span class="fc" id="L547">            super.onDestroyView();</span>
+<span class="fc" id="L548">            binding = null;</span>
+<span class="fc" id="L549">        }</span>
+    }
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

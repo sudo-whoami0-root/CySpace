@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EventsCreateDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.events</a> &gt; <span class="el_source">EventsCreateDialogFragment.java</span></div><h1>EventsCreateDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.events;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.OvershootInterpolator;
+import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+import com.example.app.model.Event;
+import com.example.app.model.RoleResolver;
+import com.example.app.model.RoleResolver.OrgRef;
+import com.google.android.gms.common.api.Status;
+import com.google.android.libraries.places.api.model.Place;
+import com.google.android.libraries.places.widget.Autocomplete;
+import com.google.android.libraries.places.widget.AutocompleteActivity;
+import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
+
+import java.util.Arrays;
+
+<span class="fc" id="L38">public class EventsCreateDialogFragment extends DialogFragment {</span>
+
+    private static final String ARG_EVENT_ID = &quot;eventId&quot;;
+    private static final String ARG_TITLE = &quot;title&quot;;
+    private static final String ARG_DESC = &quot;desc&quot;;
+    private static final String ARG_DATE = &quot;date&quot;;
+    private static final String ARG_TIME = &quot;time&quot;;
+    private static final String ARG_LOCATION = &quot;location&quot;;
+    private static final String ARG_CATEGORY = &quot;category&quot;;
+    private static final String ARG_ORG_ID = &quot;organizationId&quot;;
+    private static final String ARG_ORG_NAME = &quot;organizationName&quot;;
+
+    public interface OnEventCreatedListener {
+        void onEventCreated(Event event);
+    }
+
+    private OnEventCreatedListener listener;
+<span class="fc" id="L55">    private String selectedCategory = &quot;academic&quot;;</span>
+<span class="fc" id="L56">    private Long selectedOrgId = null;</span>
+<span class="fc" id="L57">    private String selectedOrgName = null;</span>
+<span class="fc" id="L58">    private String selectedBaseLocation = &quot;&quot;;</span>
+
+    private android.widget.EditText locationField;
+
+    private ActivityResultLauncher&lt;Intent&gt; placeLauncher;
+
+    public void setOnEventCreatedListener(OnEventCreatedListener listener) {
+<span class="fc" id="L65">        this.listener = listener;</span>
+<span class="fc" id="L66">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L70">        super.onCreate(savedInstanceState);</span>
+
+<span class="fc" id="L72">        setStyle(DialogFragment.STYLE_NORMAL, android.R.style.Theme_DeviceDefault_Light_NoActionBar_Fullscreen);</span>
+
+<span class="fc" id="L74">        placeLauncher = registerForActivityResult(</span>
+                new ActivityResultContracts.StartActivityForResult(),
+                result -&gt; {
+<span class="nc" id="L77">                    Log.d(&quot;PLACES&quot;, &quot;Result code: &quot; + result.getResultCode());</span>
+<span class="nc bnc" id="L78" title="All 4 branches missed.">                    if (result.getResultCode() == android.app.Activity.RESULT_OK &amp;&amp; result.getData() != null) {</span>
+<span class="nc" id="L79">                        Place place = Autocomplete.getPlaceFromIntent(result.getData());</span>
+<span class="nc bnc" id="L80" title="All 2 branches missed.">                        selectedBaseLocation = place.getAddress() != null ? place.getAddress() : &quot;&quot;;</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">                        if (locationField != null) {</span>
+<span class="nc" id="L82">                            locationField.setText(selectedBaseLocation);</span>
+                        }
+<span class="nc bnc" id="L84" title="All 2 branches missed.">                    } else if (result.getResultCode() == AutocompleteActivity.RESULT_ERROR) {</span>
+<span class="nc" id="L85">                        Status status = Autocomplete.getStatusFromIntent(result.getData());</span>
+<span class="nc" id="L86">                        Log.e(&quot;PLACES&quot;, &quot;Error: &quot; + status.getStatusMessage());</span>
+                    }
+<span class="nc" id="L88">                }</span>
+        );
+<span class="fc" id="L90">    }</span>
+
+    @Override
+    public void onStart() {
+<span class="fc" id="L94">        super.onStart();</span>
+
+<span class="pc bpc" id="L96" title="2 of 4 branches missed.">        if (getDialog() != null &amp;&amp; getDialog().getWindow() != null) {</span>
+<span class="fc" id="L97">            getDialog().getWindow().setSoftInputMode(</span>
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN |
+                            android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+            );
+        }
+<span class="fc" id="L102">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L109">        return inflater.inflate(R.layout.events_create_dialog, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L114">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L116">        android.widget.EditText inputTitle = view.findViewById(R.id.inputTitle);</span>
+<span class="fc" id="L117">        android.widget.EditText inputDesc = view.findViewById(R.id.inputDescription);</span>
+<span class="fc" id="L118">        android.widget.EditText inputRoom = view.findViewById(R.id.inputRoom);</span>
+
+<span class="fc" id="L120">        locationField = view.findViewById(R.id.inputLocation);</span>
+
+<span class="fc" id="L122">        TextView tabAcademic = view.findViewById(R.id.createTabAcademic);</span>
+<span class="fc" id="L123">        TextView tabSocial = view.findViewById(R.id.createTabSocial);</span>
+<span class="fc" id="L124">        TextView btnPost = view.findViewById(R.id.btnPostEvent);</span>
+<span class="fc" id="L125">        TextView btnCancel = view.findViewById(R.id.btnCancelCreate);</span>
+<span class="fc" id="L126">        ImageView btnClose = view.findViewById(R.id.btnCloseCreate);</span>
+
+        // Location: allow direct typing as a fallback. Tap the icon next to the field
+        // (or long-press the field) to launch the Places picker when it's working.
+<span class="fc" id="L130">        locationField.setFocusableInTouchMode(true);</span>
+<span class="fc" id="L131">        locationField.setCursorVisible(true);</span>
+
+<span class="fc" id="L133">        locationField.setOnLongClickListener(v -&gt; {</span>
+<span class="nc" id="L134">            List&lt;Place.Field&gt; fields = Arrays.asList(</span>
+                    Place.Field.ID,
+                    Place.Field.NAME,
+                    Place.Field.ADDRESS,
+                    Place.Field.LAT_LNG
+            );
+<span class="nc" id="L140">            Intent intent = new Autocomplete.IntentBuilder(</span>
+                    AutocompleteActivityMode.FULLSCREEN,
+                    fields
+<span class="nc" id="L143">            ).build(requireActivity());</span>
+<span class="nc" id="L144">            placeLauncher.launch(intent);</span>
+<span class="nc" id="L145">            return true;</span>
+        });
+
+<span class="fc" id="L148">        Spinner spinnerMonth = view.findViewById(R.id.spinnerMonth);</span>
+<span class="fc" id="L149">        Spinner spinnerDay = view.findViewById(R.id.spinnerDay);</span>
+<span class="fc" id="L150">        Spinner spinnerYear = view.findViewById(R.id.spinnerYear);</span>
+
+<span class="fc" id="L152">        String[] months = {&quot;JAN&quot;,&quot;FEB&quot;,&quot;MAR&quot;,&quot;APR&quot;,&quot;MAY&quot;,&quot;JUN&quot;,&quot;JUL&quot;,&quot;AUG&quot;,&quot;SEP&quot;,&quot;OCT&quot;,&quot;NOV&quot;,&quot;DEC&quot;};</span>
+<span class="fc" id="L153">        spinnerMonth.setAdapter(makeAdapter(months));</span>
+
+<span class="fc" id="L155">        List&lt;String&gt; days = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        for (int d = 1; d &lt;= 31; d++) days.add(String.valueOf(d));</span>
+<span class="fc" id="L157">        spinnerDay.setAdapter(makeAdapter(days.toArray(new String[0])));</span>
+
+<span class="fc" id="L159">        int currentYear = Calendar.getInstance().get(Calendar.YEAR);</span>
+<span class="fc" id="L160">        List&lt;String&gt; years = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">        for (int y = currentYear; y &lt;= currentYear + 5; y++) years.add(String.valueOf(y));</span>
+<span class="fc" id="L162">        spinnerYear.setAdapter(makeAdapter(years.toArray(new String[0])));</span>
+
+<span class="fc" id="L164">        Spinner spinnerHour = view.findViewById(R.id.spinnerHour);</span>
+<span class="fc" id="L165">        Spinner spinnerMinute = view.findViewById(R.id.spinnerMinute);</span>
+
+<span class="fc" id="L167">        List&lt;String&gt; hours = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">        for (int h = 0; h &lt;= 23; h++) hours.add(String.format(&quot;%02d&quot;, h));</span>
+<span class="fc" id="L169">        spinnerHour.setAdapter(makeAdapter(hours.toArray(new String[0])));</span>
+
+<span class="fc" id="L171">        spinnerMinute.setAdapter(makeAdapter(new String[]{&quot;00&quot;,&quot;15&quot;,&quot;30&quot;,&quot;45&quot;}));</span>
+
+<span class="fc" id="L173">        Calendar now = Calendar.getInstance();</span>
+<span class="fc" id="L174">        spinnerMonth.setSelection(now.get(Calendar.MONTH));</span>
+<span class="fc" id="L175">        spinnerDay.setSelection(now.get(Calendar.DAY_OF_MONTH) - 1);</span>
+<span class="fc" id="L176">        spinnerYear.setSelection(0);</span>
+<span class="fc" id="L177">        spinnerHour.setSelection(now.get(Calendar.HOUR_OF_DAY));</span>
+<span class="fc" id="L178">        spinnerMinute.setSelection(now.get(Calendar.MINUTE) / 15);</span>
+
+<span class="fc" id="L180">        Bundle args = getArguments();</span>
+<span class="fc bfc" id="L181" title="All 2 branches covered.">        if (args != null) {</span>
+<span class="fc" id="L182">            inputTitle.setText(args.getString(ARG_TITLE, &quot;&quot;));</span>
+<span class="fc" id="L183">            inputDesc.setText(args.getString(ARG_DESC, &quot;&quot;));</span>
+
+<span class="fc" id="L185">            selectedBaseLocation = args.getString(ARG_LOCATION, &quot;&quot;);</span>
+
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">            if (locationField != null) {</span>
+<span class="fc" id="L188">                locationField.setText(selectedBaseLocation);</span>
+            }
+
+<span class="fc" id="L191">            selectedCategory = args.getString(ARG_CATEGORY, &quot;ACADEMIC&quot;).toLowerCase();</span>
+<span class="fc" id="L192">            btnPost.setText(&quot;SAVE CHANGES&quot;);</span>
+        }
+
+<span class="fc" id="L195">        tabAcademic.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L196">            selectedCategory = &quot;academic&quot;;</span>
+<span class="nc" id="L197">            tabAcademic.setBackgroundResource(R.drawable.bg_tab_academic_active);</span>
+<span class="nc" id="L198">            tabAcademic.setTextColor(Color.WHITE);</span>
+<span class="nc" id="L199">            tabSocial.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="nc" id="L200">            tabSocial.setTextColor(Color.BLACK);</span>
+<span class="nc" id="L201">        });</span>
+
+<span class="fc" id="L203">        tabSocial.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L204">            selectedCategory = &quot;social&quot;;</span>
+<span class="fc" id="L205">            tabSocial.setBackgroundResource(R.drawable.bg_tab_social_active);</span>
+<span class="fc" id="L206">            tabSocial.setTextColor(Color.BLACK);</span>
+<span class="fc" id="L207">            tabAcademic.setBackgroundResource(R.drawable.bg_tab_inactive);</span>
+<span class="fc" id="L208">            tabAcademic.setTextColor(Color.BLACK);</span>
+<span class="fc" id="L209">        });</span>
+
+<span class="pc" id="L211">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L212">        btnCancel.setOnClickListener(v -&gt; dismiss());</span>
+
+        // Rep your club?
+<span class="fc" id="L215">        View repRow = view.findViewById(R.id.repYourClubRow);</span>
+<span class="fc" id="L216">        TextView btnRepYes = view.findViewById(R.id.btnRepYes);</span>
+<span class="fc" id="L217">        TextView btnRepNo = view.findViewById(R.id.btnRepNo);</span>
+<span class="fc" id="L218">        TextView repLabel = view.findViewById(R.id.repSelectionLabel);</span>
+
+<span class="fc" id="L220">        android.content.SharedPreferences auth = requireContext()</span>
+<span class="fc" id="L221">                .getSharedPreferences(&quot;auth&quot;, android.content.Context.MODE_PRIVATE);</span>
+<span class="fc" id="L222">        int userId = auth.getInt(&quot;userId&quot;, -1);</span>
+<span class="fc" id="L223">        boolean admin = RoleResolver.isAdmin(auth);</span>
+
+        // Pre-fill from edit args so the &quot;REPPING&quot; state survives reopen.
+<span class="fc" id="L226">        Bundle repArgs = getArguments();</span>
+<span class="pc bpc" id="L227" title="1 of 4 branches missed.">        if (repArgs != null &amp;&amp; repArgs.containsKey(ARG_ORG_ID)) {</span>
+<span class="nc" id="L228">            selectedOrgId = repArgs.getLong(ARG_ORG_ID);</span>
+<span class="nc" id="L229">            selectedOrgName = repArgs.getString(ARG_ORG_NAME, &quot;&quot;);</span>
+<span class="nc" id="L230">            repRow.setVisibility(View.VISIBLE);</span>
+<span class="nc bnc" id="L231" title="All 4 branches missed.">            if (selectedOrgName != null &amp;&amp; !selectedOrgName.isEmpty()) {</span>
+<span class="nc" id="L232">                repLabel.setText(&quot;REPPING: &quot; + selectedOrgName.toUpperCase());</span>
+<span class="nc" id="L233">                repLabel.setVisibility(View.VISIBLE);</span>
+            }
+        }
+
+<span class="pc bpc" id="L237" title="1 of 2 branches missed.">        if (userId != -1) {</span>
+<span class="fc" id="L238">            RoleResolver.fetchEligibleOrgs(requireContext(), userId, admin, eligible -&gt; {</span>
+<span class="pc bpc" id="L239" title="3 of 6 branches missed.">                if (!isAdded() || eligible == null || eligible.isEmpty()) return;</span>
+<span class="fc" id="L240">                final ArrayList&lt;OrgRef&gt; eligibleList = new ArrayList&lt;&gt;(eligible);</span>
+<span class="fc" id="L241">                repRow.setVisibility(View.VISIBLE);</span>
+
+<span class="fc" id="L243">                btnRepYes.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L244">                    OrgPickerDialogFragment picker = OrgPickerDialogFragment.newInstance(eligibleList);</span>
+<span class="nc" id="L245">                    picker.setOnOrgPickedListener((orgId, orgName) -&gt; {</span>
+<span class="nc" id="L246">                        selectedOrgId = orgId;</span>
+<span class="nc" id="L247">                        selectedOrgName = orgName;</span>
+<span class="nc" id="L248">                        repLabel.setText(&quot;REPPING: &quot; + orgName.toUpperCase());</span>
+<span class="nc" id="L249">                        repLabel.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L250">                    });</span>
+<span class="nc" id="L251">                    picker.show(getParentFragmentManager(), &quot;org_picker&quot;);</span>
+<span class="nc" id="L252">                });</span>
+
+<span class="fc" id="L254">                btnRepNo.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L255">                    selectedOrgId = null;</span>
+<span class="nc" id="L256">                    selectedOrgName = null;</span>
+<span class="nc" id="L257">                    repLabel.setVisibility(View.GONE);</span>
+<span class="nc" id="L258">                });</span>
+<span class="fc" id="L259">            });</span>
+        }
+
+        // POST IT
+<span class="fc" id="L263">        btnPost.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L264">            String title = inputTitle.getText().toString().trim();</span>
+<span class="fc" id="L265">            String desc = inputDesc.getText().toString().trim();</span>
+<span class="fc" id="L266">            String room = inputRoom.getText().toString().trim();</span>
+
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">            if (title.isEmpty()) {</span>
+<span class="nc" id="L269">                inputTitle.setHintTextColor(Color.parseColor(&quot;#C8102E&quot;));</span>
+<span class="nc" id="L270">                return;</span>
+            }
+
+            // Prefer the Places-picker result, fall back to whatever the user typed.
+<span class="fc bfc" id="L274" title="All 2 branches covered.">            String baseLocation = !selectedBaseLocation.isEmpty()</span>
+<span class="fc" id="L275">                    ? selectedBaseLocation</span>
+<span class="fc" id="L276">                    : locationField.getText().toString().trim();</span>
+<span class="pc bpc" id="L277" title="1 of 2 branches missed.">            if (baseLocation.isEmpty()) baseLocation = &quot;TBD&quot;;</span>
+
+<span class="pc bpc" id="L279" title="1 of 2 branches missed.">            String location = room.isEmpty()</span>
+<span class="fc" id="L280">                    ? baseLocation</span>
+<span class="pc" id="L281">                    : baseLocation + &quot; - Room &quot; + room;</span>
+
+<span class="fc" id="L283">            int selectedYear = Integer.parseInt((String) spinnerYear.getSelectedItem());</span>
+<span class="fc" id="L284">            int selectedMonth = spinnerMonth.getSelectedItemPosition() + 1;</span>
+<span class="fc" id="L285">            int selectedDay = spinnerDay.getSelectedItemPosition() + 1;</span>
+<span class="fc" id="L286">            int selectedHour = spinnerHour.getSelectedItemPosition();</span>
+<span class="fc" id="L287">            int selectedMin = spinnerMinute.getSelectedItemPosition() * 15;</span>
+
+<span class="fc" id="L289">            String date = String.format(&quot;%04d-%02d-%02d&quot;, selectedYear, selectedMonth, selectedDay);</span>
+<span class="fc" id="L290">            String time = String.format(&quot;%02d:%02d&quot;, selectedHour, selectedMin);</span>
+
+<span class="fc" id="L292">            Event event = new Event(</span>
+                    -1,
+                    title,
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">                    desc.isEmpty() ? &quot;No description.&quot; : desc,</span>
+                    date,
+                    time,
+                    location,
+                    0,
+<span class="fc" id="L300">                    Event.Category.valueOf(selectedCategory.toUpperCase())</span>
+            );
+
+<span class="pc bpc" id="L303" title="1 of 2 branches missed.">            if (selectedOrgId != null) {</span>
+<span class="nc" id="L304">                event.setOrganizationId(selectedOrgId);</span>
+            }
+
+<span class="pc bpc" id="L307" title="1 of 2 branches missed.">            if (listener != null) listener.onEventCreated(event);</span>
+<span class="fc" id="L308">            dismiss();</span>
+<span class="fc" id="L309">        });</span>
+
+<span class="fc" id="L311">        View popup = view.findViewById(R.id.createPopupContainer);</span>
+<span class="fc" id="L312">        popup.setScaleX(0.8f);</span>
+<span class="fc" id="L313">        popup.setScaleY(0.8f);</span>
+<span class="fc" id="L314">        popup.setAlpha(0f);</span>
+<span class="fc" id="L315">        popup.setRotation(-8f);</span>
+<span class="fc" id="L316">        popup.animate()</span>
+<span class="fc" id="L317">                .scaleX(1f)</span>
+<span class="fc" id="L318">                .scaleY(1f)</span>
+<span class="fc" id="L319">                .alpha(1f)</span>
+<span class="fc" id="L320">                .rotation(0f)</span>
+<span class="fc" id="L321">                .setDuration(300)</span>
+<span class="fc" id="L322">                .setInterpolator(new OvershootInterpolator(0.8f))</span>
+<span class="fc" id="L323">                .start();</span>
+<span class="fc" id="L324">    }</span>
+
+    public static EventsCreateDialogFragment newInstanceForEdit(Event event) {
+<span class="nc" id="L327">        return newInstanceForEdit(event, null);</span>
+    }
+
+    public static EventsCreateDialogFragment newInstanceForEdit(Event event, String existingOrgName) {
+<span class="fc" id="L331">        EventsCreateDialogFragment frag = new EventsCreateDialogFragment();</span>
+<span class="fc" id="L332">        Bundle args = new Bundle();</span>
+<span class="fc" id="L333">        args.putInt(ARG_EVENT_ID, event.getEventId());</span>
+<span class="fc" id="L334">        args.putString(ARG_TITLE, event.getTitle());</span>
+<span class="fc" id="L335">        args.putString(ARG_DESC, event.getDescription());</span>
+<span class="fc" id="L336">        args.putString(ARG_DATE, event.getDate());</span>
+<span class="fc" id="L337">        args.putString(ARG_TIME, event.getTime());</span>
+<span class="fc" id="L338">        args.putString(ARG_LOCATION, event.getLocation());</span>
+<span class="fc" id="L339">        args.putString(ARG_CATEGORY, event.getCategory().name());</span>
+<span class="pc bpc" id="L340" title="1 of 2 branches missed.">        if (event.getOrganizationId() != null) {</span>
+<span class="nc" id="L341">            args.putLong(ARG_ORG_ID, event.getOrganizationId());</span>
+<span class="nc bnc" id="L342" title="All 2 branches missed.">            if (existingOrgName != null) args.putString(ARG_ORG_NAME, existingOrgName);</span>
+        }
+<span class="fc" id="L344">        frag.setArguments(args);</span>
+<span class="fc" id="L345">        return frag;</span>
+    }
+
+    private ArrayAdapter&lt;String&gt; makeAdapter(String[] items) {
+<span class="fc" id="L349">        ArrayAdapter&lt;String&gt; adapter = new ArrayAdapter&lt;&gt;(</span>
+<span class="fc" id="L350">                requireContext(),</span>
+                R.layout.layout_spinner_item,
+                items
+        );
+<span class="fc" id="L354">        adapter.setDropDownViewResource(R.layout.layout_spinner_item);</span>
+<span class="fc" id="L355">        return adapter;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

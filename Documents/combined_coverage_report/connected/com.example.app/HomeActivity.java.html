@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app</a> &gt; <span class="el_source">HomeActivity.java</span></div><h1>HomeActivity.java</h1><pre class="source lang-java linenums">package com.example.app;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import com.google.android.libraries.places.api.Places;
+import com.android.volley.VolleyError;
+import com.example.app.network.APIHandler;
+import com.example.app.ui.ProfileActivity;
+import com.example.app.ui.organizations.OrganizationsActivity;
+
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.ui.AppBarConfiguration;
+import androidx.navigation.ui.NavigationUI;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.app.databinding.ActivityHomeBinding;
+
+<span class="fc" id="L31">public class HomeActivity extends AppCompatActivity {</span>
+
+    private AppBarConfiguration mAppBarConfiguration;
+    private DrawerLayout drawerLayout;
+    private NavController navController;
+
+    private LinearLayout tabHangout;
+    private LinearLayout tabHome;
+    private LinearLayout tabEvents;
+    private FrameLayout containerHangout, containerHome, containerEvents;
+    private View activeBgHangout, activeBgHome, activeBgEvents;
+    private ImageView iconHangout, iconHome, iconEvents;
+    private TextView labelHangout, labelHome, labelEvents;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L47">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L48">        ActivityHomeBinding binding = ActivityHomeBinding.inflate(getLayoutInflater());</span>
+<span class="fc" id="L49">        setContentView(binding.getRoot());</span>
+
+<span class="fc" id="L51">        drawerLayout = binding.drawerLayout;</span>
+
+<span class="fc" id="L53">        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()</span>
+<span class="fc" id="L54">                .findFragmentById(R.id.nav_host_fragment_content_home);</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        assert navHostFragment != null;</span>
+<span class="fc" id="L56">        navController = navHostFragment.getNavController();</span>
+
+<span class="fc" id="L58">        mAppBarConfiguration = new AppBarConfiguration.Builder(</span>
+                R.id.nav_home, R.id.nav_hangout, R.id.nav_events, R.id.nav_settings)
+<span class="fc" id="L60">                .setOpenableLayout(binding.drawerLayout)</span>
+<span class="fc" id="L61">                .build();</span>
+
+<span class="fc" id="L63">        wireDrawer();</span>
+
+        // Dynamic title
+<span class="fc" id="L66">        TextView navTitle = findViewById(R.id.navTitle);</span>
+<span class="fc" id="L67">        com.example.app.ui.NavController customNav = new com.example.app.ui.NavController(navTitle);</span>
+<span class="fc" id="L68">        customNav.setPage(&quot;home&quot;);</span>
+<span class="fc" id="L69">        navController.addOnDestinationChangedListener((controller, destination, arguments) -&gt; {</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            if (destination.getId() == R.id.nav_home) customNav.setPage(&quot;home&quot;);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            else if (destination.getId() == R.id.nav_hangout) customNav.setPage(&quot;hangout&quot;);</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            else if (destination.getId() == R.id.nav_events) customNav.setPage(&quot;events&quot;);</span>
+<span class="fc" id="L73">        });</span>
+
+        // Bottom Nav
+<span class="fc" id="L76">        tabHangout = findViewById(R.id.tabHangout);</span>
+<span class="fc" id="L77">        tabHome = findViewById(R.id.tabHome);</span>
+<span class="fc" id="L78">        tabEvents = findViewById(R.id.tabEvents);</span>
+
+<span class="fc" id="L80">        containerHangout = findViewById(R.id.iconContainerHangout);</span>
+<span class="fc" id="L81">        containerHome = findViewById(R.id.iconContainerHome);</span>
+<span class="fc" id="L82">        containerEvents = findViewById(R.id.iconContainerEvents);</span>
+
+<span class="fc" id="L84">        activeBgHangout = findViewById(R.id.activeBgHangout);</span>
+<span class="fc" id="L85">        activeBgHome = findViewById(R.id.activeBgHome);</span>
+<span class="fc" id="L86">        activeBgEvents = findViewById(R.id.activeBgEvents);</span>
+
+<span class="fc" id="L88">        iconHangout = findViewById(R.id.iconHangout);</span>
+<span class="fc" id="L89">        iconHome = findViewById(R.id.iconHome);</span>
+<span class="fc" id="L90">        iconEvents = findViewById(R.id.iconEvents);</span>
+
+<span class="fc" id="L92">        labelHangout = findViewById(R.id.labelHangout);</span>
+<span class="fc" id="L93">        labelHome = findViewById(R.id.labelHome);</span>
+<span class="fc" id="L94">        labelEvents = findViewById(R.id.labelEvents);</span>
+
+<span class="fc" id="L96">        activateTab(tabHome, containerHome, activeBgHome, iconHome, labelHome);</span>
+
+<span class="fc" id="L98">        tabHangout.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L99">            navController.navigate(R.id.nav_hangout);</span>
+<span class="fc" id="L100">            resetTab(tabHome, containerHome, activeBgHome, iconHome, labelHome);</span>
+<span class="fc" id="L101">            resetTab(tabEvents, containerEvents, activeBgEvents, iconEvents, labelEvents);</span>
+<span class="fc" id="L102">            activateTab(tabHangout, containerHangout, activeBgHangout, iconHangout, labelHangout);</span>
+<span class="fc" id="L103">        });</span>
+
+<span class="fc" id="L105">        tabHome.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L106">            navController.navigate(R.id.nav_home);</span>
+<span class="fc" id="L107">            resetTab(tabHangout, containerHangout, activeBgHangout, iconHangout, labelHangout);</span>
+<span class="fc" id="L108">            resetTab(tabEvents, containerEvents, activeBgEvents, iconEvents, labelEvents);</span>
+<span class="fc" id="L109">            activateTab(tabHome, containerHome, activeBgHome, iconHome, labelHome);</span>
+<span class="fc" id="L110">        });</span>
+
+<span class="fc" id="L112">        tabEvents.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L113">            navController.navigate(R.id.nav_events);</span>
+<span class="fc" id="L114">            resetTab(tabHangout, containerHangout, activeBgHangout, iconHangout, labelHangout);</span>
+<span class="fc" id="L115">            resetTab(tabHome, containerHome, activeBgHome, iconHome, labelHome);</span>
+<span class="fc" id="L116">            activateTab(tabEvents, containerEvents, activeBgEvents, iconEvents, labelEvents);</span>
+<span class="fc" id="L117">        });</span>
+
+<span class="fc" id="L119">        handleNavIntent(getIntent());</span>
+<span class="fc" id="L120">    }</span>
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+<span class="fc" id="L124">        super.onNewIntent(intent);</span>
+<span class="fc" id="L125">        setIntent(intent);</span>
+<span class="fc" id="L126">        handleNavIntent(intent);</span>
+<span class="fc" id="L127">    }</span>
+
+    private void handleNavIntent(Intent intent) {
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">        if (intent == null) return;</span>
+<span class="fc" id="L131">        String target = intent.getStringExtra(ProfileActivity.EXTRA_NAV_TARGET);</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        if (target == null) return;</span>
+<span class="nc bnc" id="L133" title="All 4 branches missed.">        switch (target) {</span>
+<span class="nc" id="L134">            case ProfileActivity.NAV_HANGOUT: tabHangout.performClick(); break;</span>
+<span class="nc" id="L135">            case ProfileActivity.NAV_EVENTS: tabEvents.performClick(); break;</span>
+<span class="nc" id="L136">            case ProfileActivity.NAV_HOME: tabHome.performClick(); break;</span>
+        }
+<span class="nc" id="L138">        intent.removeExtra(ProfileActivity.EXTRA_NAV_TARGET);</span>
+<span class="nc" id="L139">    }</span>
+
+    private void wireDrawer() {
+<span class="fc" id="L142">        ImageButton closeBtn = findViewById(R.id.drawerCloseButton);</span>
+<span class="fc" id="L143">        LinearLayout profileItem = findViewById(R.id.drawerItemProfile);</span>
+<span class="fc" id="L144">        LinearLayout clubsItem = findViewById(R.id.drawerItemClubs);</span>
+<span class="fc" id="L145">        LinearLayout mapItem = findViewById(R.id.drawerItemMap);</span>
+<span class="fc" id="L146">        LinearLayout cyborgItem = findViewById(R.id.drawerItemCyborg);</span>
+<span class="fc" id="L147">        LinearLayout adminItem = findViewById(R.id.drawerItemAdmin);</span>
+<span class="fc" id="L148">        LinearLayout settingsItem = findViewById(R.id.drawerItemSettings);</span>
+<span class="fc" id="L149">        LinearLayout deleteItem = findViewById(R.id.drawerItemDelete);</span>
+<span class="fc" id="L150">        LinearLayout logoutItem = findViewById(R.id.drawerItemLogout);</span>
+
+<span class="fc" id="L152">        closeBtn.setOnClickListener(v -&gt; closeDrawer());</span>
+
+<span class="fc" id="L154">        cyborgItem.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L155">            closeDrawer();</span>
+<span class="fc" id="L156">            startActivity(new Intent(getApplicationContext(),</span>
+                    com.example.app.ui.cyborg.CyBorgActivity.class));
+<span class="fc" id="L158">        });</span>
+
+<span class="fc" id="L160">        profileItem.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L161">            closeDrawer();</span>
+<span class="fc" id="L162">            Intent intent = new Intent(getApplicationContext(), ProfileActivity.class);</span>
+<span class="fc" id="L163">            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);</span>
+<span class="fc" id="L164">            startActivity(intent);</span>
+<span class="fc" id="L165">        });</span>
+
+<span class="fc" id="L167">        clubsItem.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L168">            closeDrawer();</span>
+<span class="fc" id="L169">            startActivity(new Intent(getApplicationContext(), OrganizationsActivity.class));</span>
+<span class="fc" id="L170">        });</span>
+
+<span class="fc" id="L172">        mapItem.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L173">            closeDrawer();</span>
+<span class="fc" id="L174">            startActivity(new Intent(getApplicationContext(), MapActivity.class));</span>
+<span class="fc" id="L175">        });</span>
+
+<span class="fc" id="L177">        adminItem.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L178">            closeDrawer();</span>
+<span class="nc" id="L179">            startActivity(new Intent(getApplicationContext(),</span>
+                    com.example.app.ui.admin.AdminPanelActivity.class));
+<span class="nc" id="L181">        });</span>
+
+<span class="fc" id="L183">        settingsItem.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L184">            Toast.makeText(this, &quot;Settings coming soon&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L185">            closeDrawer();</span>
+<span class="nc" id="L186">        });</span>
+
+<span class="fc" id="L188">        deleteItem.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L189">            closeDrawer();</span>
+<span class="nc" id="L190">            SharedPreferences prefs = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE);</span>
+<span class="nc" id="L191">            String username = prefs.getString(&quot;username&quot;, &quot;&quot;);</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">            if (username.isEmpty()) {</span>
+<span class="nc" id="L193">                Toast.makeText(this, &quot;Not logged in — please log in again&quot;, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L194">                return;</span>
+            }
+<span class="nc" id="L196">            APIHandler api = new APIHandler(this);</span>
+<span class="nc" id="L197">            api.deleteRequestByCredentials(username,</span>
+<span class="nc" id="L198">                    response -&gt; startActivity(new Intent(this, DeleteActivity.class)),</span>
+                    (VolleyError error) -&gt; {
+<span class="nc bnc" id="L200" title="All 2 branches missed.">                        int status = error.networkResponse != null ? error.networkResponse.statusCode : -1;</span>
+<span class="nc" id="L201">                        String body = &quot;&quot;;</span>
+<span class="nc bnc" id="L202" title="All 4 branches missed.">                        if (error.networkResponse != null &amp;&amp; error.networkResponse.data != null) {</span>
+<span class="nc" id="L203">                            body = new String(error.networkResponse.data);</span>
+                        }
+<span class="nc" id="L205">                        Log.e(&quot;DELETE&quot;, &quot;Request failed status=&quot; + status + &quot; body=&quot; + body, error);</span>
+<span class="nc bnc" id="L206" title="All 2 branches missed.">                        String msg = status == 404 ? &quot;Account not found&quot;</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">                                : status == -1 ? &quot;Network error — check connection&quot;</span>
+<span class="nc bnc" id="L208" title="All 2 branches missed.">                                : status &gt;= 500 ? &quot;Server error (&quot; + status + &quot;) — email service may be down&quot;</span>
+<span class="nc" id="L209">                                : &quot;Delete request failed (&quot; + status + &quot;)&quot;;</span>
+<span class="nc" id="L210">                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L211">                    });</span>
+<span class="nc" id="L212">        });</span>
+
+<span class="fc" id="L214">        logoutItem.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L215">            closeDrawer();</span>
+<span class="fc" id="L216">            getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE).edit().clear().apply();</span>
+<span class="fc" id="L217">            Intent intent = new Intent(getApplicationContext(), MainActivity.class);</span>
+<span class="fc" id="L218">            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);</span>
+<span class="fc" id="L219">            startActivity(intent);</span>
+<span class="fc" id="L220">        });</span>
+<span class="fc" id="L221">    }</span>
+
+    private void activateTab(LinearLayout tab, FrameLayout container, View bg, ImageView icon, TextView label) {
+<span class="fc" id="L224">        int size = dpToPx(64);</span>
+<span class="fc" id="L225">        ViewGroup.LayoutParams params = container.getLayoutParams();</span>
+<span class="fc" id="L226">        params.width = size;</span>
+<span class="fc" id="L227">        params.height = size;</span>
+<span class="fc" id="L228">        container.setLayoutParams(params);</span>
+<span class="fc" id="L229">        container.setRotation(-2f);</span>
+<span class="fc" id="L230">        bg.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L231">        icon.setSelected(true);</span>
+<span class="fc" id="L232">        label.setVisibility(View.GONE);</span>
+<span class="fc" id="L233">        tab.setTranslationY(-dpToPx(8));</span>
+<span class="fc" id="L234">    }</span>
+
+    private void resetTab(LinearLayout tab, FrameLayout container, View bg, ImageView icon, TextView label) {
+<span class="fc" id="L237">        int size = dpToPx(32);</span>
+<span class="fc" id="L238">        ViewGroup.LayoutParams params = container.getLayoutParams();</span>
+<span class="fc" id="L239">        params.width = size;</span>
+<span class="fc" id="L240">        params.height = size;</span>
+<span class="fc" id="L241">        container.setLayoutParams(params);</span>
+<span class="fc" id="L242">        container.setRotation(0f);</span>
+<span class="fc" id="L243">        bg.setVisibility(View.GONE);</span>
+<span class="fc" id="L244">        icon.setSelected(false);</span>
+<span class="fc" id="L245">        label.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L246">        tab.setTranslationY(0);</span>
+<span class="fc" id="L247">    }</span>
+
+    private int dpToPx(int dp) {
+<span class="fc" id="L250">        return (int) (dp * getResources().getDisplayMetrics().density);</span>
+    }
+
+@Override
+    public boolean onSupportNavigateUp() {
+<span class="nc" id="L255">        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()</span>
+<span class="nc" id="L256">                .findFragmentById(R.id.nav_host_fragment_content_home);</span>
+<span class="nc" id="L257">        NavController navController = navHostFragment.getNavController();</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        return NavigationUI.navigateUp(navController, mAppBarConfiguration)</span>
+<span class="nc bnc" id="L259" title="All 2 branches missed.">                || super.onSupportNavigateUp();</span>
+    }
+
+    public void openDrawer() {
+<span class="fc" id="L263">        drawerLayout.openDrawer(GravityCompat.START);</span>
+<span class="fc" id="L264">    }</span>
+
+    public void closeDrawer() {
+<span class="fc" id="L267">        drawerLayout.closeDrawer(GravityCompat.START);</span>
+<span class="fc" id="L268">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

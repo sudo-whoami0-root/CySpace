@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoleResolver.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.model</a> &gt; <span class="el_source">RoleResolver.java</span></div><h1>RoleResolver.java</h1><pre class="source lang-java linenums">package com.example.app.model;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Parcel;
+import android.os.Parcelable;
+
+import com.android.volley.Response;
+import com.example.app.network.APIHandler;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class RoleResolver {
+
+<span class="fc" id="L19">    public enum OrgRole { MEMBER, STAFF, ORGANIZER }</span>
+
+    private RoleResolver() {}
+
+    public static boolean isAdmin(SharedPreferences auth) {
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if (auth == null) return false;</span>
+<span class="fc" id="L25">        return &quot;ADMIN&quot;.equalsIgnoreCase(auth.getString(&quot;role&quot;, &quot;USER&quot;));</span>
+    }
+
+    public static OrgRole resolveOrgRoleFromCreator(int userId, JSONObject org) {
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        if (org == null) return OrgRole.MEMBER;</span>
+<span class="fc" id="L30">        JSONObject creator = org.optJSONObject(&quot;creator&quot;);</span>
+<span class="pc bpc" id="L31" title="1 of 4 branches missed.">        if (creator != null &amp;&amp; creator.optInt(&quot;id&quot;, -1) == userId) {</span>
+<span class="fc" id="L32">            return OrgRole.ORGANIZER;</span>
+        }
+<span class="fc" id="L34">        return OrgRole.MEMBER;</span>
+    }
+
+    public static OrgRole resolveOrgRoleFromRolesArray(int userId, JSONArray rolesArr) {
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        if (rolesArr == null) return OrgRole.MEMBER;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        for (int i = 0; i &lt; rolesArr.length(); i++) {</span>
+<span class="fc" id="L40">            JSONObject entry = rolesArr.optJSONObject(i);</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">            if (entry == null) continue;</span>
+<span class="fc" id="L42">            JSONObject user = entry.optJSONObject(&quot;user&quot;);</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            int entryUserId = user != null ? user.optInt(&quot;id&quot;, -1) : -1;</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if (entryUserId != userId) continue;</span>
+
+<span class="nc" id="L46">            String roleStr = entry.optString(&quot;role&quot;, &quot;MEMBER&quot;).toUpperCase();</span>
+<span class="nc bnc" id="L47" title="All 3 branches missed.">            switch (roleStr) {</span>
+<span class="nc" id="L48">                case &quot;ORGANIZER&quot;: return OrgRole.ORGANIZER;</span>
+<span class="nc" id="L49">                case &quot;STAFF&quot;:     return OrgRole.STAFF;</span>
+<span class="nc" id="L50">                default:          return OrgRole.MEMBER;</span>
+            }
+        }
+<span class="fc" id="L53">        return OrgRole.MEMBER;</span>
+    }
+
+    public static boolean canManageOrg(OrgRole role, boolean admin) {
+<span class="nc bnc" id="L57" title="All 4 branches missed.">        return admin || role == OrgRole.ORGANIZER;</span>
+    }
+
+    public static boolean canCreateOrgEvent(OrgRole role, boolean admin) {
+<span class="nc bnc" id="L61" title="All 6 branches missed.">        return admin || role == OrgRole.ORGANIZER || role == OrgRole.STAFF;</span>
+    }
+
+    public interface EligibleOrgsCallback {
+        void onResult(List&lt;OrgRef&gt; eligible);
+    }
+
+    /**
+     * Fetches all orgs and resolves each one's role for the given user.
+     * Orgs where the user is STAFF or ORGANIZER are returned. Admins get every org.
+     * Fan-out: 1 call to /organizations + N calls to /organizations/{id}/roles.
+     */
+    public static void fetchEligibleOrgs(Context context, int userId, boolean admin,
+                                         EligibleOrgsCallback cb) {
+<span class="fc" id="L75">        APIHandler api = new APIHandler(context);</span>
+<span class="fc" id="L76">        api.getOrganizations(orgs -&gt; {</span>
+<span class="fc" id="L77">            List&lt;OrgRef&gt; eligible = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L78">            int total = orgs.length();</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">            if (total == 0) {</span>
+<span class="nc" id="L80">                cb.onResult(eligible);</span>
+<span class="nc" id="L81">                return;</span>
+            }
+<span class="fc" id="L83">            int[] remaining = { total };</span>
+
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            for (int i = 0; i &lt; total; i++) {</span>
+<span class="fc" id="L86">                JSONObject org = orgs.optJSONObject(i);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                if (org == null) {</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">                    if (--remaining[0] == 0) cb.onResult(eligible);</span>
+                    continue;
+                }
+
+<span class="fc" id="L92">                long orgId = org.optLong(&quot;id&quot;, -1);</span>
+<span class="fc" id="L93">                String orgName = org.optString(&quot;name&quot;, &quot;&quot;);</span>
+<span class="fc" id="L94">                OrgRole creatorRole = resolveOrgRoleFromCreator(userId, org);</span>
+
+<span class="pc bpc" id="L96" title="1 of 4 branches missed.">                if (admin || creatorRole == OrgRole.ORGANIZER) {</span>
+<span class="fc" id="L97">                    synchronized (eligible) { eligible.add(new OrgRef(orgId, orgName)); }</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">                    if (--remaining[0] == 0) cb.onResult(eligible);</span>
+                    continue;
+                }
+
+<span class="fc" id="L102">                api.getOrganizationRoles(orgId,</span>
+                        (Response.Listener&lt;JSONArray&gt;) rolesArr -&gt; {
+<span class="fc" id="L104">                            OrgRole role = resolveOrgRoleFromRolesArray(userId, rolesArr);</span>
+<span class="pc bpc" id="L105" title="2 of 4 branches missed.">                            if (role == OrgRole.STAFF || role == OrgRole.ORGANIZER) {</span>
+<span class="nc" id="L106">                                synchronized (eligible) { eligible.add(new OrgRef(orgId, orgName)); }</span>
+                            }
+<span class="fc bfc" id="L108" title="All 2 branches covered.">                            if (--remaining[0] == 0) cb.onResult(eligible);</span>
+<span class="fc" id="L109">                        },</span>
+                        err -&gt; {
+<span class="nc bnc" id="L111" title="All 2 branches missed.">                            if (--remaining[0] == 0) cb.onResult(eligible);</span>
+<span class="nc" id="L112">                        });</span>
+            }
+<span class="pc" id="L114">        }, err -&gt; cb.onResult(new ArrayList&lt;&gt;()));</span>
+<span class="fc" id="L115">    }</span>
+
+    public static final class OrgRef implements Parcelable {
+        public final long id;
+        public final String name;
+
+<span class="fc" id="L121">        public OrgRef(long id, String name) {</span>
+<span class="fc" id="L122">            this.id = id;</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">            this.name = name == null ? &quot;&quot; : name;</span>
+<span class="fc" id="L124">        }</span>
+
+<span class="nc" id="L126">        protected OrgRef(Parcel in) {</span>
+<span class="nc" id="L127">            id = in.readLong();</span>
+<span class="nc" id="L128">            name = in.readString();</span>
+<span class="nc" id="L129">        }</span>
+
+<span class="nc" id="L131">        @Override public int describeContents() { return 0; }</span>
+
+        @Override
+        public void writeToParcel(Parcel dest, int flags) {
+<span class="nc" id="L135">            dest.writeLong(id);</span>
+<span class="nc" id="L136">            dest.writeString(name);</span>
+<span class="nc" id="L137">        }</span>
+
+<span class="fc" id="L139">        public static final Creator&lt;OrgRef&gt; CREATOR = new Creator&lt;OrgRef&gt;() {</span>
+<span class="nc" id="L140">            @Override public OrgRef createFromParcel(Parcel in) { return new OrgRef(in); }</span>
+<span class="nc" id="L141">            @Override public OrgRef[] newArray(int size) { return new OrgRef[size]; }</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

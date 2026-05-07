@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrganizationsCreateDialogFragment.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app.ui.organizations</a> &gt; <span class="el_source">OrganizationsCreateDialogFragment.java</span></div><h1>OrganizationsCreateDialogFragment.java</h1><pre class="source lang-java linenums">package com.example.app.ui.organizations;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.example.app.R;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+<span class="fc" id="L20">public class OrganizationsCreateDialogFragment extends DialogFragment {</span>
+
+    public interface OnOrganizationCreatedListener {
+        void onOrganizationCreated(JSONObject org);
+    }
+
+    private OnOrganizationCreatedListener listener;
+
+    public void setOnOrganizationCreatedListener(OnOrganizationCreatedListener listener) {
+<span class="fc" id="L29">        this.listener = listener;</span>
+<span class="fc" id="L30">    }</span>
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+<span class="fc" id="L34">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L35">        setStyle(DialogFragment.STYLE_NO_FRAME, android.R.style.Theme_Translucent_NoTitleBar);</span>
+<span class="fc" id="L36">    }</span>
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L43">        return inflater.inflate(R.layout.dialog_create_organization, container, false);</span>
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+<span class="fc" id="L48">        super.onViewCreated(view, savedInstanceState);</span>
+
+<span class="fc" id="L50">        EditText nameInput = view.findViewById(R.id.org_name_input);</span>
+<span class="fc" id="L51">        EditText descriptionInput = view.findViewById(R.id.org_description_input);</span>
+<span class="fc" id="L52">        TextView titleBadge = view.findViewById(R.id.dialogTitleBadge);</span>
+<span class="fc" id="L53">        TextView btnPost = view.findViewById(R.id.btnPostOrg);</span>
+<span class="fc" id="L54">        TextView btnCancel = view.findViewById(R.id.btnCancelCreate);</span>
+<span class="fc" id="L55">        ImageView btnClose = view.findViewById(R.id.btnCloseCreate);</span>
+
+<span class="fc" id="L57">        titleBadge.setText(R.string.orgs_create_title);</span>
+<span class="fc" id="L58">        btnPost.setText(R.string.orgs_post);</span>
+
+<span class="fc" id="L60">        btnPost.setOnClickListener(v -&gt; {</span>
+<span class="fc" id="L61">            String name = nameInput.getText().toString().trim();</span>
+<span class="fc" id="L62">            String description = descriptionInput.getText().toString().trim();</span>
+
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">            if (name.isEmpty()) {</span>
+<span class="nc" id="L65">                nameInput.setError(&quot;Name required&quot;);</span>
+<span class="nc" id="L66">                return;</span>
+            }
+
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">            if (listener != null) {</span>
+<span class="fc" id="L70">                JSONObject org = new JSONObject();</span>
+                try {
+<span class="fc" id="L72">                    org.put(&quot;name&quot;, name);</span>
+<span class="fc" id="L73">                    org.put(&quot;description&quot;, description);</span>
+<span class="nc" id="L74">                } catch (JSONException e) {</span>
+<span class="nc" id="L75">                    e.printStackTrace();</span>
+<span class="fc" id="L76">                }</span>
+<span class="fc" id="L77">                listener.onOrganizationCreated(org);</span>
+            }
+<span class="fc" id="L79">            dismiss();</span>
+<span class="fc" id="L80">        });</span>
+
+<span class="pc" id="L82">        btnCancel.setOnClickListener(v -&gt; dismiss());</span>
+<span class="pc" id="L83">        btnClose.setOnClickListener(v -&gt; dismiss());</span>
+<span class="fc" id="L84">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>

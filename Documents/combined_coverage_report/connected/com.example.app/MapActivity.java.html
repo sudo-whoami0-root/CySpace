@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MapActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.app</a> &gt; <span class="el_source">MapActivity.java</span></div><h1>MapActivity.java</h1><pre class="source lang-java linenums">package com.example.app;
+
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.location.Address;
+import android.location.Geocoder;
+import android.util.Log;
+import android.view.View;
+import android.widget.HorizontalScrollView;
+import android.widget.TextView;
+import com.example.app.network.APIHandler;
+import org.json.JSONObject;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.app.model.Event;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+<span class="fc" id="L38">public class MapActivity extends AppCompatActivity implements OnMapReadyCallback {</span>
+
+    // Default map center — update to your campus coordinates
+<span class="fc" id="L41">    private static final LatLng DEFAULT_CENTER = new LatLng(42.0267, -93.6465);</span>
+    private static final float DEFAULT_ZOOM = 14f;
+
+<span class="fc" id="L44">    private final List&lt;Integer&gt; rsvpedEventIds = new ArrayList&lt;&gt;();</span>
+    private APIHandler api;
+    private GoogleMap googleMap;
+    private BottomSheetBehavior&lt;View&gt; bottomSheetBehavior;
+<span class="fc" id="L48">    private final ExecutorService executor = Executors.newFixedThreadPool(4);</span>
+<span class="fc" id="L49">    private final Handler mainHandler = new Handler(Looper.getMainLooper());</span>
+
+    // Keeps track of which markers belong to which events
+<span class="fc" id="L52">    private final Map&lt;Marker, Event&gt; markerEventMap = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L54">    private List&lt;Event&gt; allEvents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L55">    private String activeFilter = &quot;ALL&quot;; // ALL, ACADEMIC, SOCIAL, RSVP</span>
+
+    // Bottom sheet views
+    private TextView bsTitle, bsDate, bsTime, bsLocation, bsCategory;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L62">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L63">        setContentView(R.layout.activity_map);</span>
+
+<span class="fc" id="L65">        setupBottomSheet();</span>
+<span class="fc" id="L66">        setupFilterTabs();</span>
+
+<span class="fc" id="L68">        SupportMapFragment mapFragment = (SupportMapFragment)</span>
+<span class="fc" id="L69">                getSupportFragmentManager().findFragmentById(R.id.map);</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        if (mapFragment != null) {</span>
+<span class="fc" id="L71">            mapFragment.getMapAsync(this);</span>
+        }
+<span class="fc" id="L73">        api = new APIHandler(this);</span>
+        // Fetch events from your existing API/repository
+<span class="fc" id="L75">        loadEvents();</span>
+
+<span class="fc" id="L77">        findViewById(R.id.btnCloseMap).setOnClickListener(v -&gt; finish());</span>
+<span class="fc" id="L78">    }</span>
+
+    private void setupBottomSheet() {
+<span class="fc" id="L81">        View bottomSheet = findViewById(R.id.bottomSheet);</span>
+<span class="fc" id="L82">        bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);</span>
+<span class="fc" id="L83">        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);</span>
+<span class="fc" id="L84">        bottomSheetBehavior.setPeekHeight(300);</span>
+
+        // Add this
+<span class="fc" id="L87">        HorizontalScrollView filterTabs = findViewById(R.id.filterTabsScrollView);</span>
+<span class="fc" id="L88">        bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {</span>
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+<span class="nc bnc" id="L91" title="All 2 branches missed.">                if (newState == BottomSheetBehavior.STATE_HIDDEN) {</span>
+<span class="nc" id="L92">                    filterTabs.animate().alpha(1f).setDuration(200).start();</span>
+<span class="nc" id="L93">                    filterTabs.setVisibility(View.VISIBLE);</span>
+                } else {
+<span class="nc" id="L95">                    filterTabs.animate().alpha(0f).setDuration(200).withEndAction(() -&gt;</span>
+<span class="nc" id="L96">                            filterTabs.setVisibility(View.GONE)).start();</span>
+                }
+<span class="nc" id="L98">            }</span>
+
+            @Override
+<span class="nc" id="L101">            public void onSlide(@NonNull View bottomSheet, float slideOffset) {}</span>
+        });
+
+        // rest of your existing code
+<span class="fc" id="L105">        bsTitle    = bottomSheet.findViewById(R.id.bsTitle);</span>
+<span class="fc" id="L106">        bsDate     = bottomSheet.findViewById(R.id.bsDate);</span>
+<span class="fc" id="L107">        bsTime     = bottomSheet.findViewById(R.id.bsTime);</span>
+<span class="fc" id="L108">        bsLocation = bottomSheet.findViewById(R.id.bsLocation);</span>
+<span class="fc" id="L109">        bsCategory = bottomSheet.findViewById(R.id.bsCategory);</span>
+<span class="fc" id="L110">    }</span>
+
+    private void setupFilterTabs() {
+<span class="fc" id="L113">        TextView tabAll      = findViewById(R.id.tabAll);</span>
+<span class="fc" id="L114">        TextView tabAcademic = findViewById(R.id.tabAcademic);</span>
+<span class="fc" id="L115">        TextView tabSocial   = findViewById(R.id.tabSocial);</span>
+<span class="fc" id="L116">        TextView tabRsvp     = findViewById(R.id.tabRsvp);</span>
+
+<span class="fc" id="L118">        tabAll.setOnClickListener(v -&gt; applyFilter(&quot;ALL&quot;, tabAll, tabAcademic, tabSocial, tabRsvp));</span>
+<span class="fc" id="L119">        tabAcademic.setOnClickListener(v -&gt; applyFilter(&quot;ACADEMIC&quot;, tabAll, tabAcademic, tabSocial, tabRsvp));</span>
+<span class="fc" id="L120">        tabSocial.setOnClickListener(v -&gt; applyFilter(&quot;SOCIAL&quot;, tabAll, tabAcademic, tabSocial, tabRsvp));</span>
+<span class="fc" id="L121">        tabRsvp.setOnClickListener(v -&gt; applyFilter(&quot;RSVP&quot;, tabAll, tabAcademic, tabSocial, tabRsvp));</span>
+<span class="fc" id="L122">    }</span>
+
+    private void applyFilter(String filter, TextView... tabs) {
+<span class="fc" id="L125">        activeFilter = filter;</span>
+<span class="fc" id="L126">        Log.d(&quot;MAP_FILTER&quot;, &quot;Active filter set to: &quot; + activeFilter);</span>
+
+        // Reset all tabs then highlight the active one
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (TextView tab : tabs) tab.setAlpha(0.4f);</span>
+<span class="pc bpc" id="L130" title="1 of 5 branches missed.">        switch (filter) {</span>
+<span class="fc" id="L131">            case &quot;ALL&quot;:      tabs[0].setAlpha(1f); break;</span>
+<span class="fc" id="L132">            case &quot;ACADEMIC&quot;: tabs[1].setAlpha(1f); break;</span>
+<span class="fc" id="L133">            case &quot;SOCIAL&quot;:   tabs[2].setAlpha(1f); break;</span>
+<span class="fc" id="L134">            case &quot;RSVP&quot;:     tabs[3].setAlpha(1f); break;</span>
+        }
+
+<span class="fc" id="L137">        refreshMarkers();</span>
+<span class="fc" id="L138">    }</span>
+
+    @Override
+    public void onMapReady(@NonNull GoogleMap map) {
+<span class="fc" id="L142">        googleMap = map;</span>
+<span class="fc" id="L143">        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(DEFAULT_CENTER, DEFAULT_ZOOM));</span>
+<span class="fc" id="L144">        googleMap.getUiSettings().setZoomControlsEnabled(true);</span>
+
+<span class="fc" id="L146">        googleMap.setOnMarkerClickListener(marker -&gt; {</span>
+<span class="nc" id="L147">            Event event = markerEventMap.get(marker);</span>
+<span class="nc bnc" id="L148" title="All 2 branches missed.">            if (event != null) showBottomSheet(event);</span>
+<span class="nc" id="L149">            return true;</span>
+        });
+
+        // Close bottom sheet when tapping the map
+<span class="fc" id="L153">        googleMap.setOnMapClickListener(latLng -&gt;</span>
+<span class="nc" id="L154">                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN));</span>
+
+        // Drop markers if events loaded before map was ready
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (!allEvents.isEmpty()) refreshMarkers();</span>
+<span class="fc" id="L158">    }</span>
+
+    private void loadEvents() {
+<span class="fc" id="L161">        int userId = getSharedPreferences(&quot;auth&quot;, MODE_PRIVATE).getInt(&quot;userId&quot;, -1);</span>
+
+        // Load all events for pins
+<span class="fc" id="L164">        api.getEvents(</span>
+                response -&gt; {
+                    try {
+<span class="fc" id="L167">                        allEvents.clear();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                        for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc" id="L169">                            Event event = Event.fromJson(response.getJSONObject(i));</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                            if (event != null) allEvents.add(event);</span>
+                        }
+<span class="fc" id="L172">                        refreshMarkers();</span>
+<span class="nc" id="L173">                    } catch (Exception e) {</span>
+<span class="nc" id="L174">                        e.printStackTrace();</span>
+<span class="fc" id="L175">                    }</span>
+<span class="fc" id="L176">                },</span>
+<span class="nc" id="L177">                error -&gt; Log.e(&quot;MAP&quot;, &quot;Failed to load events: &quot; + error.toString())</span>
+        );
+
+        // Load RSVPed event IDs for the RSVP filter
+<span class="pc bpc" id="L181" title="1 of 2 branches missed.">        if (userId == -1) return;</span>
+<span class="fc" id="L182">        api.getUserRsvps(userId,</span>
+                response -&gt; {
+                    try {
+<span class="fc" id="L185">                        rsvpedEventIds.clear();</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">                        for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc" id="L187">                            JSONObject obj = response.getJSONObject(i);</span>
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">                            JSONObject eventObj = obj.has(&quot;event&quot;) ? obj.getJSONObject(&quot;event&quot;) : obj;</span>
+<span class="fc" id="L189">                            rsvpedEventIds.add(eventObj.optInt(&quot;eventId&quot;, -1));</span>
+                        }
+<span class="nc" id="L191">                    } catch (Exception e) {</span>
+<span class="nc" id="L192">                        e.printStackTrace();</span>
+<span class="fc" id="L193">                    }</span>
+<span class="fc" id="L194">                },</span>
+<span class="nc" id="L195">                error -&gt; Log.e(&quot;MAP&quot;, &quot;Failed to load RSVPs: &quot; + error.toString())</span>
+        );
+<span class="fc" id="L197">    }</span>
+
+    // Call this whenever new events arrive (e.g. from STOMP)
+    public void onEventsUpdated(List&lt;Event&gt; events) {
+<span class="nc" id="L201">        allEvents = events;</span>
+<span class="nc" id="L202">        mainHandler.post(this::refreshMarkers);</span>
+<span class="nc" id="L203">    }</span>
+
+    private void refreshMarkers() {
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">        if (googleMap == null) return;</span>
+
+<span class="fc" id="L208">        googleMap.clear();</span>
+<span class="fc" id="L209">        markerEventMap.clear();</span>
+<span class="fc" id="L210">        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);</span>
+
+<span class="fc" id="L212">        List&lt;Event&gt; filtered = getFilteredEvents();</span>
+
+<span class="fc bfc" id="L214" title="All 2 branches covered.">        for (Event event : filtered) {</span>
+<span class="fc" id="L215">            geocodeAndPlaceMarker(event);</span>
+<span class="fc" id="L216">        }</span>
+<span class="fc" id="L217">    }</span>
+
+    private List&lt;Event&gt; getFilteredEvents() {
+<span class="fc" id="L220">        Log.d(&quot;MAP_FILTER&quot;, &quot;Filtering with: &quot; + activeFilter + &quot;, total events: &quot; + allEvents.size());</span>
+<span class="fc" id="L221">        List&lt;Event&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        for (Event event : allEvents) {</span>
+<span class="fc" id="L223">            Log.d(&quot;MAP_FILTER&quot;, &quot;Event: &quot; + event.getTitle() + &quot; category: &quot; + event.getCategory().name());</span>
+<span class="fc bfc" id="L224" title="All 4 branches covered.">            switch (activeFilter) {</span>
+                case &quot;ACADEMIC&quot;:
+<span class="fc bfc" id="L226" title="All 2 branches covered.">                    if (event.getCategory() == Event.Category.ACADEMIC) result.add(event);</span>
+                    break;
+                case &quot;SOCIAL&quot;:
+<span class="fc bfc" id="L229" title="All 2 branches covered.">                    if (event.getCategory() == Event.Category.SOCIAL) result.add(event);</span>
+                    break;
+                case &quot;RSVP&quot;:
+<span class="fc bfc" id="L232" title="All 2 branches covered.">                    if (rsvpedEventIds.contains(event.getEventId())) result.add(event);</span>
+                    break;
+                case &quot;ALL&quot;:
+                default:
+<span class="fc" id="L236">                    result.add(event);</span>
+                    break;
+            }
+<span class="fc" id="L239">        }</span>
+<span class="fc" id="L240">        Log.d(&quot;MAP_FILTER&quot;, &quot;Filtered result count: &quot; + result.size());</span>
+<span class="fc" id="L241">        return result;</span>
+    }
+
+    private void geocodeAndPlaceMarker(Event event) {
+<span class="fc" id="L245">        executor.execute(() -&gt; {</span>
+            try {
+<span class="fc" id="L247">                Geocoder geocoder = new Geocoder(this, Locale.getDefault());</span>
+<span class="fc" id="L248">                List&lt;Address&gt; addresses = geocoder.getFromLocationName(event.getLocation(), 1);</span>
+
+<span class="pc bpc" id="L250" title="1 of 4 branches missed.">                if (addresses != null &amp;&amp; !addresses.isEmpty()) {</span>
+<span class="fc" id="L251">                    Address address = addresses.get(0);</span>
+<span class="fc" id="L252">                    LatLng latLng = new LatLng(address.getLatitude(), address.getLongitude());</span>
+
+<span class="fc" id="L254">                    mainHandler.post(() -&gt; {</span>
+<span class="pc bpc" id="L255" title="1 of 2 branches missed.">                        if (googleMap == null) return;</span>
+
+<span class="fc bfc" id="L257" title="All 2 branches covered.">                        float markerColor = event.getCategory() == Event.Category.ACADEMIC</span>
+<span class="fc" id="L258">                                ? BitmapDescriptorFactory.HUE_RED</span>
+<span class="fc" id="L259">                                : BitmapDescriptorFactory.HUE_YELLOW;</span>
+
+<span class="fc" id="L261">                        MarkerOptions options = new MarkerOptions()</span>
+<span class="fc" id="L262">                                .position(latLng)</span>
+<span class="fc" id="L263">                                .title(event.getTitle())</span>
+<span class="fc" id="L264">                                .icon(BitmapDescriptorFactory.defaultMarker(markerColor));</span>
+
+<span class="fc" id="L266">                        Marker marker = googleMap.addMarker(options);</span>
+<span class="pc bpc" id="L267" title="1 of 2 branches missed.">                        if (marker != null) markerEventMap.put(marker, event);</span>
+<span class="fc" id="L268">                    });</span>
+                }
+<span class="nc" id="L270">            } catch (IOException e) {</span>
+<span class="nc" id="L271">                e.printStackTrace();</span>
+<span class="fc" id="L272">            }</span>
+<span class="fc" id="L273">        });</span>
+<span class="fc" id="L274">    }</span>
+
+    private void showBottomSheet(Event event) {
+<span class="nc" id="L277">        bsTitle.setText(event.getTitle());</span>
+<span class="nc" id="L278">        bsDate.setText(event.getDate());</span>
+<span class="nc" id="L279">        bsTime.setText(event.getTime());</span>
+<span class="nc" id="L280">        bsLocation.setText(event.getLocation());</span>
+<span class="nc" id="L281">        bsCategory.setText(event.getCategory().name());</span>
+
+        // Color the category badge to match your existing style
+<span class="nc bnc" id="L284" title="All 2 branches missed.">        if (event.getCategory() == Event.Category.ACADEMIC) {</span>
+<span class="nc" id="L285">            bsCategory.setBackgroundColor(Color.parseColor(&quot;#C8102E&quot;)); // CycloneRed</span>
+<span class="nc" id="L286">            bsCategory.setTextColor(Color.WHITE);</span>
+        } else {
+<span class="nc" id="L288">            bsCategory.setBackgroundColor(Color.parseColor(&quot;#F1BE48&quot;)); // ISU Gold</span>
+<span class="nc" id="L289">            bsCategory.setTextColor(Color.BLACK);</span>
+        }
+
+<span class="nc" id="L292">        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);</span>
+<span class="nc" id="L293">    }</span>
+
+    @Override
+    protected void onDestroy() {
+<span class="fc" id="L297">        super.onDestroy();</span>
+<span class="fc" id="L298">        executor.shutdown();</span>
+<span class="fc" id="L299">    }</span>
+
+    private String getCurrentUsername() {
+<span class="nc" id="L302">        return getSharedPreferences(&quot;user_prefs&quot;, MODE_PRIVATE)</span>
+<span class="nc" id="L303">                .getString(&quot;username&quot;, &quot;&quot;);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span>Generated by the Android Gradle plugin 9.0.1</div></body></html>
