@@ -56,26 +56,26 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    83.3%
+    81.8%
   </span>
   <span class="absValue">
-    (10/12)
+    (9/11)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    100%
+    58.3%
   </span>
   <span class="absValue">
-    (2/2)
+    (7/12)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    87.5%
+    74.1%
   </span>
   <span class="absValue">
-    (14/16)
+    (20/27)
   </span>
 </td>
 </tr>
@@ -139,7 +139,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 <b class="fc">&nbsp;        return eventService.getTrendingEvents();</b>
 &nbsp;    }
 &nbsp;
-&nbsp;    // ---------------------- Post methods -----------------------------
+&nbsp;
 &nbsp;
 &nbsp;    //creates event
 &nbsp;    @PostMapping(&quot;/events/users/{studentId}&quot;)
@@ -153,26 +153,47 @@ Current scope:     <a href="../../index.html">all classes</a>
 <b class="fc">&nbsp;        return &quot;broadcast sent&quot;;</b>
 &nbsp;    }
 &nbsp;
-&nbsp;    // -----------------------PUT methods -------------------------------
+&nbsp;    //PUT methods
 &nbsp;
 &nbsp;    //updates a event
 &nbsp;    @PutMapping(&quot;/events/{id}&quot;)
-&nbsp;    public Events updateEvent(@PathVariable long id, @RequestBody Events event){
-<b class="fc">&nbsp;        return eventService.updateEvent(id, event);</b>
+&nbsp;    public ResponseEntity&lt;?&gt; updateEvent(@PathVariable long id,
+&nbsp;                                         @RequestParam int requesterId,
+&nbsp;                                         @RequestBody Events event) {
+<b class="fc">&nbsp;        Events existingEvent = eventService.getEventByID(id);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (existingEvent == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Event not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Events updatedEvent = eventService.updateEvent(id, event, requesterId);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (updatedEvent == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;You do not have permission to update this event&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(updatedEvent);</b>
 &nbsp;    }
 &nbsp;
-&nbsp;    //-----------------------DELETE METHODS ----------------------------------
 &nbsp;
-&nbsp;    //deletes an event
 &nbsp;    @DeleteMapping(&quot;/events/{id}&quot;)
-&nbsp;    public String deleteEvent(@PathVariable long id){
-<b class="fc">&nbsp;        return eventService.deleteEvent(id);</b>
-&nbsp;    }
+&nbsp;    public ResponseEntity&lt;String&gt; deleteEvent(@PathVariable long id,
+&nbsp;                                              @RequestParam int requesterId) {
+<b class="fc">&nbsp;        String result = eventService.deleteEvent(id, requesterId);</b>
 &nbsp;
-&nbsp;    @PostMapping(&quot;/events/trending/rebuild&quot;)
-&nbsp;    public String rebuildTrendingEvents() {
-<b class="fc">&nbsp;        eventService.rebuildTrendingEventsTable();</b>
-<b class="fc">&nbsp;        return &quot;Trending events table rebuilt successfully&quot;;</b>
+<b class="pc">&nbsp;        if (result.equals(&quot;This event does not exist, try another ID&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(result);</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (result.equals(&quot;User does not exist, try again&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(result);</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (result.equals(&quot;You do not have permission to delete this event&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(result);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(result);</b>
 &nbsp;    }
 &nbsp;
 &nbsp;
@@ -204,7 +225,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-05-05 18:40</div>
+    <div style="float:right;">generated on 2026-05-06 09:26</div>
 </div>
 </body>
 </html>

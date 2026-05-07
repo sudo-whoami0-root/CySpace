@@ -45,26 +45,26 @@ Current scope:     <a href="../../index.html">all classes</a>
   <td class="name">EventService</td>
 <td class="coverageStat">
   <span class="percent">
-    83.3%
+    75%
   </span>
   <span class="absValue">
-    (15/18)
+    (15/20)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    44.8%
+    39%
   </span>
   <span class="absValue">
-    (26/58)
+    (32/82)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    77.9%
+    65.5%
   </span>
   <span class="absValue">
-    (88/113)
+    (91/139)
   </span>
 </td>
 </tr>
@@ -75,26 +75,26 @@ Current scope:     <a href="../../index.html">all classes</a>
   <td class="name"><strong>Total</strong></td>
 <td class="coverageStat">
   <span class="percent">
-    83.3%
+    75%
   </span>
   <span class="absValue">
-    (15/18)
+    (15/20)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    44.8%
+    39%
   </span>
   <span class="absValue">
-    (26/58)
+    (32/82)
   </span>
 </td>
 <td class="coverageStat">
   <span class="percent">
-    77.9%
+    65.5%
   </span>
   <span class="absValue">
-    (88/113)
+    (91/139)
   </span>
 </td>
 </tr>
@@ -209,10 +209,22 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    }
 &nbsp;
 &nbsp;    //update event (PATCH)
-&nbsp;    public Events updateEvent(long id, Events req) {
+&nbsp;//update event (PATCH)
+&nbsp;    public Events updateEvent(long id, Events req, int requesterId) {
 <b class="fc">&nbsp;        Events event = eventsRepository.findByEventId(id);</b>
 &nbsp;
-<b class="pc">&nbsp;        if (event == null || req == null) return null;</b>
+<b class="pc">&nbsp;        if (event == null || req == null) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        User requester = userRepository.findById(requesterId);</b>
+<b class="pc">&nbsp;        if (requester == null) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (!canManageEvent(event, requester)) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
 &nbsp;
 <b class="pc">&nbsp;        if (req.getTitle() != null) event.setTitle(req.getTitle());</b>
 <b class="pc">&nbsp;        if (req.getDescription() != null) event.setDescription(req.getDescription());</b>
@@ -221,20 +233,27 @@ Current scope:     <a href="../../index.html">all classes</a>
 <b class="pc">&nbsp;        if (req.getLocation() != null) event.setLocation(req.getLocation());</b>
 <b class="pc">&nbsp;        if (req.getVisibility() != null) event.setVisibility(req.getVisibility());</b>
 <b class="pc">&nbsp;        if (req.getCategory() != null) event.setCategory(req.getCategory());</b>
-<b class="pc">&nbsp;        if (req.getOrganizationId() != null) event.setOrganizationId(req.getOrganizationId());</b>
 &nbsp;
 <b class="fc">&nbsp;        Events updated = eventsRepository.save(event);</b>
 <b class="fc">&nbsp;        upsertTrendingEvent(updated);</b>
 <b class="fc">&nbsp;        broadcastTrendingEvents();</b>
 <b class="fc">&nbsp;        return updated;</b>
 &nbsp;    }
-&nbsp;
 &nbsp;    //delete event (del)
 &nbsp;    @Transactional
-&nbsp;    public String deleteEvent(long id) {
+&nbsp;    public String deleteEvent(long id, int requesterId) {
 <b class="fc">&nbsp;        Events event = eventsRepository.findByEventId(id);</b>
 <b class="pc">&nbsp;        if (event == null) {</b>
 <b class="nc">&nbsp;            return &quot;This event does not exist, try another ID&quot;;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        User requester = userRepository.findById(requesterId);</b>
+<b class="pc">&nbsp;        if (requester == null) {</b>
+<b class="nc">&nbsp;            return &quot;User does not exist, try again&quot;;</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (!canManageEvent(event, requester)) {</b>
+<b class="nc">&nbsp;            return &quot;You do not have permission to delete this event&quot;;</b>
 &nbsp;        }
 &nbsp;
 <b class="fc">&nbsp;        trendingEventsRepository.deleteByEvent_EventId(id);</b>
@@ -242,10 +261,8 @@ Current scope:     <a href="../../index.html">all classes</a>
 <b class="fc">&nbsp;        entityManager.createNativeQuery(&quot;DELETE FROM event_attendees WHERE event_id = ?1&quot;)</b>
 <b class="fc">&nbsp;                .setParameter(1, event.getEventId())</b>
 <b class="fc">&nbsp;                .executeUpdate();</b>
+&nbsp;
 <b class="fc">&nbsp;        eventsRepository.delete(event);</b>
-&nbsp;
-&nbsp;
-&nbsp;
 &nbsp;
 <b class="fc">&nbsp;        broadcastTrendingEvents();</b>
 <b class="fc">&nbsp;        return &quot;Success, event has been deleted! ID:&quot; + id;</b>
@@ -320,13 +337,13 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    }
 &nbsp;
 &nbsp;    private int getOrganizationMemberCount(Long organizationId) {
-<b class="fc">&nbsp;        if (organizationId == null) {</b>
+<b class="pc">&nbsp;        if (organizationId == null) {</b>
 <b class="fc">&nbsp;            return 1;</b>
 &nbsp;        }
 &nbsp;
-<b class="fc">&nbsp;        return organizationRepository.findById(organizationId)</b>
-<b class="fc">&nbsp;                .map(org -&gt; Math.max(org.getMembers().size(), 1))</b>
-<b class="fc">&nbsp;                .orElse(1);</b>
+<b class="nc">&nbsp;        return organizationRepository.findById(organizationId)</b>
+<b class="nc">&nbsp;                .map(org -&gt; Math.max(org.getMembers().size(), 1))</b>
+<b class="nc">&nbsp;                .orElse(1);</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    private double calculateTrendScore(Events event, int orgMemberCount) {
@@ -371,14 +388,45 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;    }
 &nbsp;
 &nbsp;    public void rebuildTrendingEventsTable() {
-<b class="fc">&nbsp;        List&lt;Events&gt; allEvents = eventsRepository.findAll();</b>
+<b class="nc">&nbsp;        List&lt;Events&gt; allEvents = eventsRepository.findAll();</b>
 &nbsp;
-<b class="fc">&nbsp;        trendingEventsRepository.deleteAll();</b>
+<b class="nc">&nbsp;        trendingEventsRepository.deleteAll();</b>
 &nbsp;
-<b class="fc">&nbsp;        for (Events event : allEvents) {</b>
-<b class="fc">&nbsp;            upsertTrendingEvent(event);</b>
+<b class="nc">&nbsp;        for (Events event : allEvents) {</b>
+<b class="nc">&nbsp;            upsertTrendingEvent(event);</b>
 &nbsp;        }
 &nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    private boolean canManageEvent(Events event, User requester) {
+<b class="pc">&nbsp;        if (event == null || requester == null) {</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (&quot;ADMIN&quot;.equalsIgnoreCase(requester.getRole())) {</b>
+<b class="nc">&nbsp;            return true;</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (event.getOrganizationId() == null) {</b>
+<b class="pc">&nbsp;            return event.getCreator() != null &amp;&amp;</b>
+<b class="pc">&nbsp;                    event.getCreator().getId() == requester.getId();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Organization organization = organizationRepository.findById(event.getOrganizationId()).orElse(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (organization == null) {</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return organizationMemberRepository</b>
+<b class="nc">&nbsp;                .findByOrganizationAndUser(organization, requester)</b>
+<b class="nc">&nbsp;                .map(member -&gt;</b>
+<b class="nc">&nbsp;                        member.getRole() == OrganizationRole.ORGANIZER ||</b>
+<b class="nc">&nbsp;                                member.getRole() == OrganizationRole.STAFF</b>
+&nbsp;                )
+<b class="nc">&nbsp;                .orElse(false);</b>
+&nbsp;    }
+&nbsp;
 &nbsp;}
 </code>
 </pre>
@@ -403,7 +451,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-05-05 18:40</div>
+    <div style="float:right;">generated on 2026-05-06 09:26</div>
 </div>
 </body>
 </html>

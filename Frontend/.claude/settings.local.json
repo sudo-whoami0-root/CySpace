@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(./gradlew :app:compileDebugJavaWithJavac --console=plain)"
+      "Bash(./gradlew :app:compileDebugJavaWithJavac --console=plain)",
+      "Bash(./gradlew :app:assembleDebug -q)"
     ]
   }
 }

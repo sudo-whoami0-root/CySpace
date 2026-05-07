@@ -144,6 +144,7 @@ public class HomeActivity extends AppCompatActivity {
         LinearLayout clubsItem = findViewById(R.id.drawerItemClubs);
         LinearLayout mapItem = findViewById(R.id.drawerItemMap);
         LinearLayout cyborgItem = findViewById(R.id.drawerItemCyborg);
+        LinearLayout adminItem = findViewById(R.id.drawerItemAdmin);
         LinearLayout settingsItem = findViewById(R.id.drawerItemSettings);
         LinearLayout deleteItem = findViewById(R.id.drawerItemDelete);
         LinearLayout logoutItem = findViewById(R.id.drawerItemLogout);
@@ -171,6 +172,12 @@ public class HomeActivity extends AppCompatActivity {
         mapItem.setOnClickListener(v -> {
             closeDrawer();
             startActivity(new Intent(getApplicationContext(), MapActivity.class));
+        });
+
+        adminItem.setOnClickListener(v -> {
+            closeDrawer();
+            startActivity(new Intent(getApplicationContext(),
+                    com.example.app.ui.admin.AdminPanelActivity.class));
         });
 
         settingsItem.setOnClickListener(v -> {

@@ -213,6 +213,7 @@ public class AarivSystemTest {
                 .path("eventId");
 
         given()
+                .queryParam("requesterId", userId)
                 .when()
                 .delete("/events/" + eventId)
                 .then()
